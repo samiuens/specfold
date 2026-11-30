@@ -45,7 +45,7 @@ agent: implementer
 
 - [x] 3.1 Cover D2 failing on a broken `permissions.unattended` block, without a code change
   - Done when: `npx vitest run test/doctor-checks.test.ts` covers specfold-doctor#broken-configuration, specfold-doctor#unknown-profile, specfold-doctor#autonomy-setting-error and specfold-doctor#unattended-setting-error
-- [ ] 3.2 Plan `.claude/settings.unattended.json` in D8 next to `.claude/settings.json`, with the conflict, out-of-date and ok messages of design.md, building test files through `planPermissions` and `planUnattended`
+- [x] 3.2 Plan `.claude/settings.unattended.json` in D8 next to `.claude/settings.json`, with the conflict, out-of-date and ok messages of design.md, building test files through `planPermissions` and `planUnattended`
   - Done when: `npx vitest run test/doctor-checks.test.ts` covers specfold-doctor#rules-out-of-date, specfold-doctor#invalid-setting, specfold-doctor#not-a-claude-code-repository and specfold-doctor#unattended-rules-missing, and `npm run check` in `tools/specfold` passes
 
 ## 4. Init and install report
