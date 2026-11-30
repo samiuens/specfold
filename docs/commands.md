@@ -156,6 +156,14 @@ Create a concept from its type's template.
 specfold new <type> <path> [--title <text>] [--description <text>] [--by <actor>] [--json]
 ```
 
+## next
+
+Name the next change for an unattended run; --claim records it, --release clears it.
+
+```sh
+specfold next [--claim | --release] [--json]
+```
+
 ## parallel
 
 Set or show your personal limit on subagents running at the same time.
