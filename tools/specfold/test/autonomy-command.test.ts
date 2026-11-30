@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { run, tempDir } from "./helpers.ts";
@@ -54,5 +54,53 @@ describe("specfold autonomy show", () => {
     const r = await run(["autonomy", "show", "missing-change"], repo());
     expect(r.code).toBe(2);
     expect(r.stderr).toContain("missing-change");
+  });
+});
+
+describe("specfold autonomy set", () => {
+  it("keeps comments and other lines", async () => {
+    // spec: specfold-autonomy#comments-kept
+    const before = `${BASE}# what agents decide alone\nautonomy:\n  # start safe\n  level: off # for now\n  max_assumptions: 5\n`;
+    const dir = repo();
+    writeFileSync(join(dir, "specfold.yaml"), before);
+    const r = await run(["autonomy", "set", "balanced", "--json"], dir);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({ ok: true, level: "balanced", changed: true });
+    expect(readFileSync(join(dir, "specfold.yaml"), "utf8")).toBe(
+      before.replace("level: off", "level: balanced"),
+    );
+    const again = await run(["autonomy", "set", "balanced"], dir);
+    expect(again.stdout).toContain("already set");
+  });
+
+  it("inserts level first into a mapping without one", async () => {
+    const dir = repo("autonomy:\n    max_assumptions: 5\n");
+    expect((await run(["autonomy", "set", "broad"], dir)).code).toBe(0);
+    expect(readFileSync(join(dir, "specfold.yaml"), "utf8")).toBe(
+      `${BASE}autonomy:\n    level: broad\n    max_assumptions: 5\n`,
+    );
+  });
+
+  it("fills a null autonomy key", async () => {
+    const dir = repo("autonomy:\n");
+    expect((await run(["autonomy", "set", "strict"], dir)).code).toBe(0);
+    expect(readFileSync(join(dir, "specfold.yaml"), "utf8")).toBe(`${BASE}autonomy:\n  level: strict\n`);
+  });
+
+  it("appends a block when autonomy is missing", async () => {
+    // spec: specfold-autonomy#block-appended
+    const dir = repo();
+    const r = await run(["autonomy", "set", "strict"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("specfold.yaml");
+    expect(readFileSync(join(dir, "specfold.yaml"), "utf8")).toBe(`${BASE}autonomy:\n  level: strict\n`);
+  });
+
+  it("refuses an unknown level", async () => {
+    // spec: specfold-autonomy#unknown-level-refused
+    const dir = repo();
+    const r = await run(["autonomy", "set", "yolo"], dir);
+    expect(r.code).toBe(2);
+    expect(readFileSync(join(dir, "specfold.yaml"), "utf8")).toBe(BASE);
   });
 });

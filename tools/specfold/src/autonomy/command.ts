@@ -1,8 +1,42 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { isMap, isScalar, parseDocument } from "yaml";
 import { register } from "../cli.ts";
-import { UsageError } from "../errors.ts";
-import { requireConfig } from "../repo.ts";
+import { EnvError, UsageError } from "../errors.ts";
+import { CONFIG_FILE, requireConfig } from "../repo.ts";
 import { changeDir } from "../tasks/command.ts";
+import { Splice } from "../yaml.ts";
 import { effectiveFrame } from "./effective.ts";
+import { isLevel, LEVELS, type Level } from "./frame.ts";
+
+/** Sets `autonomy.level` in specfold.yaml, keeping every other line; returns whether the file changed. */
+function writeLevel(root: string, level: Level): boolean {
+  const path = join(root, CONFIG_FILE);
+  const source = readFileSync(path, "utf8");
+  const doc = parseDocument(source);
+  const splice = new Splice(CONFIG_FILE, path, source);
+  const autonomy = doc.get("autonomy", true);
+  if (isMap(autonomy) && !autonomy.flow) {
+    const current = autonomy.get("level", true);
+    if (isScalar(current) && current.value === level) return false;
+    if (autonomy.has("level")) splice.replace(current, level);
+    else {
+      // insert as the first entry, at the mapping's indentation
+      const key = autonomy.items[0]?.key as { range?: [number, number] } | undefined;
+      if (!key?.range) throw new EnvError(`${CONFIG_FILE}: set 'autonomy.level' by hand`);
+      const start = key.range[0];
+      const pad = start - (source.lastIndexOf("\n", start - 1) + 1);
+      splice.replace(key, `level: ${level}\n${" ".repeat(pad)}${source.slice(start, key.range[1])}`);
+    }
+  } else if (doc.has("autonomy") && isScalar(autonomy) && autonomy.value === null) {
+    splice.fill(autonomy, `  level: ${level}`);
+  } else if (!doc.has("autonomy")) {
+    splice.append(`autonomy:\n  level: ${level}`);
+  } else
+    throw new EnvError(`${CONFIG_FILE}: 'autonomy' is not a block mapping; set 'autonomy.level' by hand`);
+  splice.commit((d) => d.getIn(["autonomy", "level"]) === level);
+  return true;
+}
 
 register({
   name: "autonomy",
@@ -14,7 +48,20 @@ register({
     if (sub !== "set" && sub !== "show") throw new UsageError("missing or unknown subcommand: show or set");
     const config = requireConfig(io.cwd);
     const json = (data: Record<string, unknown>) => io.stdout(`${JSON.stringify(data, null, 2)}\n`);
-    if (sub === "set") throw new UsageError("autonomy set is not available yet");
+    if (sub === "set") {
+      if (args.length !== 1 || !isLevel(args[0]))
+        throw new UsageError(`autonomy set takes one level (${LEVELS.join(", ")}), got '${args.join(" ")}'`);
+      const level = args[0];
+      const changed = writeLevel(config.root, level);
+      if (values.json) json({ ok: true, level, changed });
+      else
+        io.stdout(
+          changed
+            ? `autonomy level: ${level}, written to ${CONFIG_FILE}\n`
+            : `autonomy level: ${level}, already set\n`,
+        );
+      return 0;
+    }
     if (args.length > 1) throw new UsageError(`unexpected argument '${args[1]}'`);
     const change = args[0];
     if (change !== undefined) changeDir(config, change);
