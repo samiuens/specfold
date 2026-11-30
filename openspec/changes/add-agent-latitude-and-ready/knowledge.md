@@ -42,6 +42,10 @@ ops:
     path: backlog/add-park-and-question-inbox.md
     type: Backlog Item
     summary: Agents log decided assumptions for the PR, park a change outside the frame, and collect questions in specfold questions.
+  - op: update
+    path: architecture/agent-layer.md
+    type: Component
+    summary: sf-interview, sf-plan and the planner ask about the autonomy frame and mark approved plans ready.
   - op: create
     path: backlog/add-refresh-check.md
     type: Backlog Item

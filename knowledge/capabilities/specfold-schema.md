@@ -28,6 +28,7 @@ OpenSpec's `spec-driven` schema has no artifact for the user's confirmed wish or
 - The tasks template carries the task breakdown ([task breakdown](/decisions/task-breakdown.md)) and a `Workflow follow-up` step for `specfold sync` ([write before, sync after](/decisions/write-knowledge-before-sync-after.md)).
 - The design template ends with `## Commitments`: each open deferred commitment the change touches as a link with `: kept` or `: blocked: <reason>`, or `none`. The instruction stays upstream's; the template's comment and the config's `design` rule ask for the section, and gate rule G17 reads it ([specfold commitments](/capabilities/specfold-commitments.md)).
 - Changes pin their schema in `.openspec.yaml`, so changes proposed before the switch stay on `spec-driven` until they are moved over by hand.
+- The brief template has an optional `Agent latitude` section with `decide: []` and `park: []` before `Confirmation`, and the instruction asks the user once whether the change should deviate from the repository's autonomy frame ([specfold autonomy](/capabilities/specfold-autonomy.md)). The empty lists keep an untouched template valid.
 
 # Related
 

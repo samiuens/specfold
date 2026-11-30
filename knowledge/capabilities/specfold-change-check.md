@@ -26,6 +26,8 @@ OpenSpec treats `requires` as advisory and never looks at custom artifacts, so o
 - **`create` may name an existing file of the same type,** because the Knowledge task group writes concepts before archive ([write before, sync after](/decisions/write-knowledge-before-sync-after.md)).
 - **Template placeholders count as empty,** because HTML comments are removed before checking. An untouched template therefore never passes.
 - **The knowledge rules take an `archived` option,** so `specfold sync` re-checks an archived change with the same code.
+- **Latitude is part of the brief (B5).** A brief's optional `Agent latitude` section is checked for known category ids, no hard-floor category in `decide` and no id in both lists ([specfold autonomy](/capabilities/specfold-autonomy.md)). B5 fails the change check, but the gate reports it as a `G13` warning until the next major.
+- **Ready is checked here and marked here.** `--ready` adds R1-R5 to the usual findings: strict OpenSpec validation, a `Done when:` that names a command in backticks or a known scenario id, declared `x-depends-on` (an empty list counts, archived changes count), a recorded `x-base` that HEAD contains, and a frame that resolves. `--mark` writes `x-ready` only when everything passes, and computes `x-base` as the merge base with `origin/HEAD` or `origin/main` first when none is recorded, so marking a fresh change needs one command ([ready is an explicit marker](/decisions/explicit-ready-marker.md)).
 
 # Related
 
