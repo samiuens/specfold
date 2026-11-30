@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkChangeReady } from "../change/command.ts";
-import { activeChangeNames, readChangeMeta } from "../change/ready.ts";
+import { activeChangeNames, dependsOn, readChangeMeta } from "../change/ready.ts";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
 import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
@@ -49,6 +49,27 @@ function changeRows(config: Config, cwd: string): ChangeRow[] {
   });
 }
 
+/** Ready changes, each after every listed change it depends on, ties by name (Kahn's algorithm). */
+function readyOrder(config: Config, rows: ChangeRow[]): { change: string; dependsOn: string[] }[] {
+  const active = new Set(rows.map((r) => r.change));
+  const ready = rows.filter((r) => r.state === "ready").map((r) => r.change);
+  const listed = new Set(ready);
+  const deps = new Map(
+    ready.map((name) => [name, (dependsOn(readChangeMeta(config, name)) ?? []).filter((d) => active.has(d))]),
+  );
+  const placed = new Set<string>();
+  const out: { change: string; dependsOn: string[] }[] = [];
+  while (out.length < ready.length) {
+    const open = ready.filter((n) => !placed.has(n));
+    const free = open.filter((n) => (deps.get(n) ?? []).every((d) => !listed.has(d) || placed.has(d)));
+    // a cycle fails R3, so it is never ready; should one appear, the rest follow by name
+    const next = (free.length > 0 ? free : open).sort()[0] as string;
+    placed.add(next);
+    out.push({ change: next, dependsOn: deps.get(next) ?? [] });
+  }
+  return out;
+}
+
 /** Short sha of the commit carrying each task's trailer on HEAD; empty outside a git repository. */
 function commitsByTask(config: Config, change: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -72,12 +93,28 @@ function nextLine(p: Progress): string {
 register({
   name: "status",
   summary: "show task progress per group and the next open task",
-  usage: "specfold status [<change>] [--json]",
-  options: { json: { type: "boolean" } },
+  usage: "specfold status [<change>] [--ready] [--json]",
+  options: { json: { type: "boolean" }, ready: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     if (positionals.length > 1) throw new UsageError(`unexpected argument '${positionals[1]}'`);
-    const config = requireConfig(io.cwd);
     const [change] = positionals;
+    if (values.ready && change !== undefined)
+      throw new UsageError("--ready lists every ready change and takes no change");
+    const config = requireConfig(io.cwd);
+
+    if (values.ready) {
+      const changes = readyOrder(config, changeRows(config, io.cwd));
+      if (values.json) io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
+      else if (changes.length === 0) io.stdout("no ready changes\n");
+      else {
+        const width = Math.max(0, ...changes.map((c) => c.change.length));
+        const lines = changes.map((c) =>
+          c.dependsOn.length > 0 ? `${c.change.padEnd(width)}  after ${c.dependsOn.join(", ")}` : c.change,
+        );
+        io.stdout(`${lines.join("\n")}\n`);
+      }
+      return 0;
+    }
 
     if (change === undefined) {
       const rows = changeRows(config, io.cwd);
