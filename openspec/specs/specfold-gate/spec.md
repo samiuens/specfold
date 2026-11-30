@@ -109,11 +109,15 @@ The gate SHALL warn with rule `G12` for every finding of audit rules A1 and A2 i
 - **THEN** a `G12` warning is reported and the gate still exits with 0
 
 ### Requirement: G13 brief confirmed
-For every active change the diff touches, the gate SHALL block with rule `G13` for each brief-rule error (B0-B4) of `specfold change check`.
+For every active change the diff touches, the gate SHALL block with rule `G13` for each brief-rule error B0-B4 of `specfold change check`, and warn with rule `G13` for each `B5` error.
 
 #### Scenario: Unconfirmed brief
 - **WHEN** a touched change's brief has an empty `confirmed_by`
 - **THEN** a blocking `G13` finding is reported
+
+#### Scenario: Latitude error warns
+- **WHEN** the diff touches an active change whose brief delegates `security` in its `Agent latitude` section
+- **THEN** a `G13` warning names `security` and no blocking `G13` finding is reported for it
 
 ### Requirement: G14 code references resolve
 The gate SHALL block with rule `G14` for every `see knowledge:` reference in a changed file that names a missing concept, and warn for one naming a deprecated concept. Dangling references in unchanged files SHALL only warn.
@@ -328,3 +332,14 @@ When the base commit has no `specfold.yaml`, the gate SHALL skip G19 as it skips
 #### Scenario: Knowledge migration PR
 - **WHEN** the base has no `specfold.yaml` and the branch adds it with `profile: knowledge` together with a change to `ansible/site.yml`
 - **THEN** no `G19` finding is reported and the output names the branch an adoption PR
+
+### Requirement: G20 ready changes stay ready
+For every active change the diff adds or changes that carries `x-ready` in its `.openspec.yaml`, the gate SHALL warn with rule `G20` for each error of `specfold change check <change> --ready`, naming the change and the failing rule.
+
+#### Scenario: Marked change no longer ready
+- **WHEN** the diff changes a task of a change marked ready so that its `Done when:` holds no code span or scenario id
+- **THEN** a `G20` warning names the change and `R2`, and the gate does not block for it
+
+#### Scenario: Unmarked change ignored
+- **WHEN** the diff touches an active change without `x-ready` that has no `x-base`
+- **THEN** no `G20` finding is reported
