@@ -5,17 +5,38 @@ import { gitSucceeds } from "../git.ts";
 import { matchesAny } from "../glob.ts";
 import { localBase } from "../hooks/base.ts";
 import type { Config } from "../repo.ts";
-import { readCommits } from "../tasks/git.ts";
+import { type Commit, readCommits, taskIdsFor } from "../tasks/git.ts";
 import { parseTasks } from "../tasks/parse.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
 import { checkKnowledge, deltaCapabilities } from "./knowledge.ts";
-import { readChangeMeta } from "./ready.ts";
+import { dependsOn, readChangeMeta } from "./ready.ts";
 
 /** The knowledge bundle folder under the repository root; its concepts count only through knowledge.md. */
 const BUNDLE = "knowledge";
 
 /** Generated files nearly every merge touches; they never make a plan stale. */
 export const DEFAULT_REFRESH_IGNORE = ["knowledge/**/index.md", "knowledge/log.md"];
+
+const ARCHIVE = "openspec/changes/archive/";
+const DATED = /^\d{4}-\d{2}-\d{2}-/;
+
+/** True when `path` lies in the archive folder of `change`, dated or not, as `isArchived` names them. */
+function inArchiveOf(path: string, change: string): boolean {
+  if (!path.startsWith(ARCHIVE)) return false;
+  const folder = path.slice(ARCHIVE.length).split("/")[0] as string;
+  return folder === change || (DATED.test(folder) && folder.replace(DATED, "") === change);
+}
+
+/** A commit the plan already expects: one of the change itself or of a declared dependency. */
+function expected(commit: Commit, change: string, deps: string[]): boolean {
+  return [change, ...deps].some(
+    (name) =>
+      taskIdsFor(commit, name).length > 0 ||
+      commit.files.some(
+        (f) => f.startsWith(`openspec/changes/${name}/`) || (name !== change && inArchiveOf(f, name)),
+      ),
+  );
+}
 
 export interface RefreshOptions {
   /** The base the ready check resolved: the recorded `x-base`, else the one `--mark` will write. */
@@ -37,7 +58,8 @@ export function checkRefresh(config: Config, change: string, opts: RefreshOption
 
   const ref = localBase(config.root);
   if (!ref) return [];
-  const commits = readCommits(config.root, `${base}..${ref}`);
+  const deps = dependsOn(meta) ?? [];
+  const commits = readCommits(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
 
   const specs = new Map(deltaCapabilities(dir).map((cap) => [`openspec/specs/${cap}/spec.md`, cap]));
   const concepts = new Set(
