@@ -109,6 +109,11 @@ tasks:
   max_files_per_task: 5
   max_tasks_per_group: 8
 
+# Globs of files a merge may change without making a ready change stale (specfold change check R7);
+# knowledge/**/index.md and knowledge/log.md are always ignored. List generated files here.
+# refresh:
+#   ignore: []
+
 # Token budgets of the always-loaded set (AGENTS.md, CLAUDE.md, config context, skill descriptions,
 # SessionStart output); `specfold stats` reports them and gate rule G11 warns when a PR exceeds one.
 stats:
