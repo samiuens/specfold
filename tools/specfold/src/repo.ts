@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { parse } from "yaml";
 import { type AutonomySetting, parseAutonomy } from "./autonomy/frame.ts";
 import { EnvError } from "./errors.ts";
+import { resolveUnattended } from "./permissions/unattended.ts";
 
 export const CONFIG_FILE = "specfold.yaml";
 
@@ -215,6 +216,8 @@ export function loadConfig(root: string): Config {
       : stringList(agents.targets, "agents.targets").map((t) => repoFolder(t, "agents.targets"));
   const autonomy = parseAutonomy(data.autonomy);
   if (!autonomy.setting) throw new EnvError(`${CONFIG_FILE}: ${autonomy.errors.join("; ")}`);
+  const unattended = resolveUnattended(data.permissions).errors;
+  if (unattended.length > 0) throw new EnvError(`${CONFIG_FILE}: ${unattended.join("; ")}`);
   return {
     root,
     profile: parseProfile(data.profile),
