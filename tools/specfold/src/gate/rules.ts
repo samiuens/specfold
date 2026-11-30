@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { auditBundle } from "../audit/rules.ts";
 import { parseFile, parseText } from "../bundle.ts";
-import { checkChange } from "../change/command.ts";
+import { checkChange, checkChangeReady } from "../change/command.ts";
+import { readChangeMeta } from "../change/ready.ts";
 import { conceptDependencies, coveredBy } from "../drift/deps.ts";
 import { EnvError } from "../errors.ts";
 import type { Finding } from "../findings.ts";
@@ -239,6 +240,20 @@ export const g13: GateRule = (ctx) =>
         f.rule === "B5" ? { ...fromChange("G13", f), effect: "warn" as const } : fromChange("G13", f),
       ),
   );
+
+/** G20: every error of `specfold change check <change> --ready` for each touched active change marked ready. */
+export const g20: GateRule = (ctx) =>
+  ctx.diff.activeChanges
+    .filter((change) => readChangeMeta(ctx.config, change).ready !== undefined)
+    .flatMap((change) =>
+      checkChangeReady(ctx.config, ctx.bundleRoot, change, { openspec: ctx.openspec })
+        .filter((f) => f.severity === "error")
+        .map((f) => ({
+          ...fromChange("G20", f),
+          effect: "warn" as const,
+          message: `${change} is marked ready but fails ${f.rule}: ${f.message}`,
+        })),
+    );
 
 /** G18: `specfold tasks check <change> --base <ref>` for every touched active change with a tasks.md. */
 export const g18: GateRule = (ctx) =>
@@ -603,6 +618,7 @@ export const RULES: GateRule[] = [
   g17,
   g18,
   g19,
+  g20,
 ];
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -620,7 +636,7 @@ export function sortGateFindings(findings: GateFinding[]): GateFinding[] {
 }
 
 /** Rules about OpenSpec specs and changes; the knowledge profile does not run them. */
-export const OPENSPEC_RULES = new Set<GateRule>([g3, g4, g5, g6, g13, g15, g18]);
+export const OPENSPEC_RULES = new Set<GateRule>([g3, g4, g5, g6, g13, g15, g18, g20]);
 
 /** Rules only the knowledge profile runs. */
 export const KNOWLEDGE_RULES = new Set<GateRule>([g19]);
