@@ -1,85 +1,11 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { checkChangeReady } from "../change/command.ts";
-import { activeChangeNames, dependsOn, readChangeMeta } from "../change/ready.ts";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
-import { type OpenQuestions, openQuestions } from "../questions/files.ts";
-import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
-import { changeDir } from "./command.ts";
+import type { OpenQuestions } from "../questions/files.ts";
+import { hintLine, queueSummary } from "../queue/hint.ts";
+import { type Config, requireConfig } from "../repo.ts";
 import { readCommits, taskIdsFor } from "./git.ts";
-import { parseTasks, type TasksFile } from "./parse.ts";
 import { type Progress, progressOf } from "./progress.ts";
-
-function readTasks(config: Config, change: string): TasksFile | undefined {
-  const path = join(changeDir(config, change), "tasks.md");
-  return existsSync(path) ? parseTasks(readFileSync(path, "utf8")) : undefined;
-}
-
-type ChangeState = "parked" | "done" | "in-progress" | "needs-refresh" | "ready" | "planning";
-
-interface ChangeRow {
-  change: string;
-  progress: Progress | undefined;
-  state: ChangeState;
-  /** Failing ready rule ids of a change marked `x-ready`, unique and sorted; empty otherwise. */
-  readyFails: string[];
-  /** The open questions of a parked change; unset otherwise. */
-  questions?: OpenQuestions;
-}
-
-/**
- * The state of each active change; a parked change (an open question or a malformed `questions.md`) is
- * `parked` ahead of every other state, and only unparked changes marked `x-ready` run the ready check.
- * A marked, unstarted change with an `R7` error needs a refresh, whatever else fails.
- */
-function changeRows(config: Config, cwd: string): ChangeRow[] {
-  let bundleRoot: string | undefined;
-  return activeChangeNames(config).map((name) => {
-    const tasks = readTasks(config, name);
-    const progress = tasks && progressOf(tasks);
-    const questions = openQuestions(config, name);
-    if (questions.open.length > 0 || questions.problems.length > 0)
-      return { change: name, progress, state: "parked", readyFails: [], questions };
-    if (progress && progress.total > 0 && progress.done === progress.total)
-      return { change: name, progress, state: "done", readyFails: [] };
-    if (progress && progress.done > 0)
-      return { change: name, progress, state: "in-progress", readyFails: [] };
-    if (readChangeMeta(config, name).ready === undefined)
-      return { change: name, progress, state: "planning", readyFails: [] };
-    bundleRoot ??= resolveBundleRoot(cwd, undefined, config);
-    const fails = [
-      ...new Set(
-        checkChangeReady(config, bundleRoot, name)
-          .filter((f) => f.severity === "error")
-          .map((f) => f.rule),
-      ),
-    ].sort();
-    const state = fails.includes("R7") ? "needs-refresh" : fails.length > 0 ? "planning" : "ready";
-    return { change: name, progress, state, readyFails: fails };
-  });
-}
-
-/** Ready changes, each after every listed change it depends on, ties by name (Kahn's algorithm). */
-function readyOrder(config: Config, rows: ChangeRow[]): { change: string; dependsOn: string[] }[] {
-  const active = new Set(rows.map((r) => r.change));
-  const ready = rows.filter((r) => r.state === "ready").map((r) => r.change);
-  const listed = new Set(ready);
-  const deps = new Map(
-    ready.map((name) => [name, (dependsOn(readChangeMeta(config, name)) ?? []).filter((d) => active.has(d))]),
-  );
-  const placed = new Set<string>();
-  const out: { change: string; dependsOn: string[] }[] = [];
-  while (out.length < ready.length) {
-    const open = ready.filter((n) => !placed.has(n));
-    const free = open.filter((n) => (deps.get(n) ?? []).every((d) => !listed.has(d) || placed.has(d)));
-    // a cycle fails R3, so it is never ready; should one appear, the rest follow by name
-    const next = (free.length > 0 ? free : open).sort()[0] as string;
-    placed.add(next);
-    out.push({ change: next, dependsOn: deps.get(next) ?? [] });
-  }
-  return out;
-}
+import { changeRows, readTasks, readyOrder } from "./states.ts";
 
 /** Short sha of the commit carrying each task's trailer on HEAD; empty outside a git repository. */
 function commitsByTask(config: Config, change: string): Map<string, string> {
@@ -119,22 +45,30 @@ register({
       throw new UsageError("--ready lists every ready change and takes no change");
     const config = requireConfig(io.cwd);
 
-    if (values.ready) {
-      const changes = readyOrder(config, changeRows(config, io.cwd));
-      if (values.json) io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
-      else if (changes.length === 0) io.stdout("no ready changes\n");
-      else {
-        const width = Math.max(0, ...changes.map((c) => c.change.length));
-        const lines = changes.map((c) =>
-          c.dependsOn.length > 0 ? `${c.change.padEnd(width)}  after ${c.dependsOn.join(", ")}` : c.change,
-        );
-        io.stdout(`${lines.join("\n")}\n`);
-      }
-      return 0;
-    }
-
-    if (change === undefined) {
+    if (values.ready || change === undefined) {
       const rows = changeRows(config, io.cwd);
+      const order = readyOrder(config, rows);
+      const queue = queueSummary(config, order.length);
+      const hint = hintLine(queue);
+      const print = (lines: string[]) =>
+        io.stdout(`${[...lines, ...(hint === undefined ? [] : [hint])].join("\n")}\n`);
+
+      if (values.ready) {
+        if (values.json) io.stdout(`${JSON.stringify({ changes: order, queue }, null, 2)}\n`);
+        else if (order.length === 0) print(["no ready changes"]);
+        else {
+          const width = Math.max(0, ...order.map((c) => c.change.length));
+          print(
+            order.map((c) =>
+              c.dependsOn.length > 0
+                ? `${c.change.padEnd(width)}  after ${c.dependsOn.join(", ")}`
+                : c.change,
+            ),
+          );
+        }
+        return 0;
+      }
+
       if (values.json) {
         const changes = rows.map(({ change: name, progress: p, state, readyFails, questions }) => ({
           ...(p
@@ -144,7 +78,7 @@ register({
             ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length }
             : {}),
         }));
-        io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
+        io.stdout(`${JSON.stringify({ changes, queue }, null, 2)}\n`);
       } else {
         const width = Math.max(0, ...rows.map((r) => r.change.length));
         const stateWidth = Math.max(0, ...rows.map((r) => r.state.length));
@@ -157,7 +91,7 @@ register({
             ...(questions ? [questionsNote(questions)] : []),
           ].join("  "),
         );
-        io.stdout(lines.length > 0 ? `${lines.join("\n")}\n` : "no active changes\n");
+        print(lines.length > 0 ? lines : ["no active changes"]);
       }
       return 0;
     }

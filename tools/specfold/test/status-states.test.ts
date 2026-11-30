@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { requireConfig } from "../src/repo.ts";
+import { changeRows } from "../src/tasks/states.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
 import { run } from "./helpers.ts";
 
@@ -66,6 +68,7 @@ interface StatusJson {
 
 describe("status: change states", () => {
   // spec: specfold-tasks#states-per-change
+  // spec: specfold-queue#low-hint-in-status
   it("gives each active change its state", async () => {
     const root = repo((base) => {
       const a = changeAs("a");
@@ -87,14 +90,30 @@ describe("status: change states", () => {
     ]);
     expect(out.changes[0]).toMatchObject({ done: 2, total: 4 });
     const text = await run(["status"], root);
-    expect(text.stdout).toBe(
-      [
+    expect(text).toMatchObject({
+      code: 0,
+      stdout: [
         "a  in-progress  2/4  next: 2.1 Mail the receipt",
         "b  planning     no tasks.md",
         "c  ready        0/3  next: 1.1 Add guest payment",
+        "hint: 1 ready, below queue.low 2: plan more changes",
         "",
       ].join("\n"),
-    );
+    });
+  });
+
+  // spec: specfold-queue#no-hint-between-the-marks
+  it("prints no hint between the water marks", async () => {
+    const root = repo((base) => ({
+      ...changeAs("a", `x-base: ${base}\n${MARK}`),
+      ...changeAs("b", `x-base: ${base}\n${MARK}`),
+      ...changeAs("c", `x-base: ${base}\n${MARK}`),
+    }));
+    const text = await run(["status"], root);
+    expect(text.code).toBe(0);
+    expect(text.stdout.split("\n").filter((l) => l.startsWith("hint:"))).toEqual([]);
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout);
+    expect(out.queue).toEqual({ ready: 3, low: 2, high: 8, hint: null });
   });
 
   it("shows a change with every task ticked as done", async () => {
@@ -122,7 +141,9 @@ describe("status: change states", () => {
     commit(root, changeAs("c", `x-base: ${base}\n${MARK}`), "plan");
 
     const result = await run(["status"], root);
-    expect(result.stdout).toBe("c  planning  0/3  next: 1.1 Add guest payment  ready marker fails: R4\n");
+    expect(result.stdout).toBe(
+      "c  planning  0/3  next: 1.1 Add guest payment  ready marker fails: R4\nhint: 0 ready, below queue.low 2: plan more changes\n",
+    );
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes).toEqual([
       expect.objectContaining({ change: "c", state: "planning", readyFails: ["R4"] }),
@@ -155,7 +176,9 @@ describe("status: change states", () => {
     }));
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes).toEqual([expect.objectContaining({ change: "c", state: "parked", readyFails: [] })]);
-    expect((await run(["status", "--ready"], root)).stdout).toBe("no ready changes\n");
+    expect((await run(["status", "--ready"], root)).stdout).toBe(
+      "no ready changes\nhint: 0 ready, below queue.low 2: plan more changes\n",
+    );
   });
 
   it("does not park a change whose questions are all answered", async () => {
@@ -180,7 +203,8 @@ describe("status: change states", () => {
     const text = await run(["status"], root);
     expect(text).toMatchObject({
       code: 0,
-      stdout: "a  parked  0/3  next: 1.1 Add guest payment  2 open questions\n",
+      stdout:
+        "a  parked  0/3  next: 1.1 Add guest payment  2 open questions\nhint: 0 ready, below queue.low 2: plan more changes\n",
     });
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes).toEqual([
@@ -195,7 +219,9 @@ describe("status: change states", () => {
       "openspec/changes/a/questions.md": questionsFile(["## Q1\n\nno block here\n"]),
     }));
     const text = await run(["status"], root);
-    expect(text.stdout).toBe("a  parked  0/3  next: 1.1 Add guest payment  questions.md malformed\n");
+    expect(text.stdout).toBe(
+      "a  parked  0/3  next: 1.1 Add guest payment  questions.md malformed\nhint: 0 ready, below queue.low 2: plan more changes\n",
+    );
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes).toEqual([
       expect.objectContaining({ change: "a", state: "parked", openQuestions: null }),
@@ -217,13 +243,35 @@ describe("status: change states", () => {
     const result = await run(["status"], root);
     expect(result).toMatchObject({
       code: 0,
-      stdout: "c  needs-refresh  0/3  next: 1.1 Add guest payment  ready marker fails: R7\n",
+      stdout:
+        "c  needs-refresh  0/3  next: 1.1 Add guest payment  ready marker fails: R7\nhint: 0 ready, below queue.low 2: plan more changes\n",
     });
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes).toEqual([
       expect.objectContaining({ change: "c", state: "needs-refresh", readyFails: ["R7"] }),
     ]);
-    expect((await run(["status", "--ready"], root)).stdout).toBe("no ready changes\n");
+    expect((await run(["status", "--ready"], root)).stdout).toBe(
+      "no ready changes\nhint: 0 ready, below queue.low 2: plan more changes\n",
+    );
+  });
+
+  it("lists the R7 paths of a needs-refresh row in refreshPaths and none for every other row", () => {
+    const root = repo((base) => {
+      const a = changeAs("a");
+      a["openspec/changes/a/tasks.md"] = tick(a["openspec/changes/a/tasks.md"] as string, ["1.1"]);
+      return { ...a, ...changeAs("c", `x-base: ${base}\n${MARK}`), ...changeAs("p") };
+    });
+    merge(root, {
+      "src/mail/send.ts": "export const send = 1;\n",
+      "src/checkout/pay.ts": "export const pay = 1;\n",
+    });
+    merge(root, { "src/checkout/pay.ts": "export const pay = 2;\n" });
+
+    expect(changeRows(requireConfig(root), root).map((r) => [r.change, r.state, r.refreshPaths])).toEqual([
+      ["a", "in-progress", []],
+      ["c", "needs-refresh", ["src/checkout/pay.ts", "src/mail/send.ts"]],
+      ["p", "planning", []],
+    ]);
   });
 
   it("gives needs-refresh ahead of planning and lists every failing rule", async () => {
@@ -283,12 +331,35 @@ describe("status --ready", () => {
         { change: "b-second", dependsOn: [] },
         { change: "a-first", dependsOn: ["b-second"] },
       ],
+      queue: { ready: 2, low: 2, high: 8, hint: null },
     });
   });
 
+  // spec: specfold-queue#queue-in-status-json
+  it("adds the queue summary to its JSON", async () => {
+    const root = gateRepo({
+      "specfold.yaml":
+        "types: [Term, Decision, Reference, Capability]\nsource_globs: ['src/**']\nqueue:\n  low: 0\n  high: 1\n",
+    });
+    linkOpenspec(root);
+    commit(root, changeAs("r", `x-base: ${git(root, "rev-parse", "main").trim()}\n${MARK}`), "plan");
+    const out = JSON.parse((await run(["status", "--ready", "--json"], root)).stdout);
+    expect(out).toEqual({
+      changes: [{ change: "r", dependsOn: [] }],
+      queue: { ready: 1, low: 0, high: 1, hint: "high" },
+    });
+  });
+
+  // spec: specfold-queue#empty-ready-list-with-hint
   it("says so when no change is ready", async () => {
     const root = repo(() => changeAs("c-planned"));
-    expect(await run(["status", "--ready"], root)).toMatchObject({ code: 0, stdout: "no ready changes\n" });
-    expect(JSON.parse((await run(["status", "--ready", "--json"], root)).stdout)).toEqual({ changes: [] });
+    expect(await run(["status", "--ready"], root)).toMatchObject({
+      code: 0,
+      stdout: "no ready changes\nhint: 0 ready, below queue.low 2: plan more changes\n",
+    });
+    expect(JSON.parse((await run(["status", "--ready", "--json"], root)).stdout)).toEqual({
+      changes: [],
+      queue: { ready: 0, low: 2, high: 8, hint: "low" },
+    });
   });
 });
