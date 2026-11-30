@@ -85,7 +85,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 6.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
+- [x] 6.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [ ] 6.2 Describe R7, the state `needs-refresh` and `--refresh` in the Ready paragraph of `docs/workflow.md`
   - Done when: `grep -n "needs-refresh" docs/workflow.md` prints a line
