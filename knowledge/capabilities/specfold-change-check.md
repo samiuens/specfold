@@ -3,7 +3,7 @@ type: Capability
 title: specfold change check
 description: Why change check is the enforcement of brief.md and knowledge.md, and where its contract lives.
 status: draft
-change: 2026-11-30-add-park-and-question-inbox
+change: 2026-11-30-add-refresh-check
 resource: ../../openspec/specs/specfold-change-check/spec.md
 spec: openspec/specs/specfold-change-check/spec.md
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T17:50:02+01:00 }
@@ -20,6 +20,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/proposal.md
   - id: design-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/design.md
+  - id: proposal-2026-11-30-add-refresh-check
+    resource: ../../openspec/changes/archive/2026-11-30-add-refresh-check/proposal.md
+  - id: design-2026-11-30-add-refresh-check
+    resource: ../../openspec/changes/archive/2026-11-30-add-refresh-check/design.md
 ---
 
 # Why
