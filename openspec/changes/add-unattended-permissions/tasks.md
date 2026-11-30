@@ -57,9 +57,9 @@ scenarios: [specfold-init#permissions-rendered, specfold-migrate#default-permiss
 agent: implementer
 ```
 
-- [ ] 4.1 Report `.claude/settings.unattended.json` in init as design.md "init and migrate install" describes: an action line when the sync writes it, a skipped entry naming it on a conflict, and a dry-run line after the `.claude/settings.json` line
+- [x] 4.1 Report `.claude/settings.unattended.json` in init as design.md "init and migrate install" describes: an action line when the sync writes it, a skipped entry naming it on a conflict, and a dry-run line after the `.claude/settings.json` line
   - Done when: `npx vitest run test/init.test.ts` covers specfold-init#permissions-rendered with the unattended file holding the `push` rules in `permissions.deny`, and the dry run prints `.claude/settings.unattended.json: would run permissions sync`
-- [ ] 4.2 Report `.claude/settings.unattended.json` in `migrate install`: an action line when the sync writes it and a conflict naming it
+- [x] 4.2 Report `.claude/settings.unattended.json` in `migrate install`: an action line when the sync writes it and a conflict naming it
   - Done when: `npx vitest run test/migrate-install.test.ts` covers specfold-migrate#default-permissions-installed with the unattended file present, and `npm run check` in `tools/specfold` passes
 
 ## 5. Settings comments and docs

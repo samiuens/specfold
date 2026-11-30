@@ -211,14 +211,34 @@ describe("specfold init", () => {
   // spec: specfold-init#permissions-rendered
   it("renders the permission rules", async () => {
     const root = templateRepo(TS_PROJECT);
-    expect((await run(["init"], root)).code).toBe(0);
+    const result = await run(["init"], root);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toMatch(
+      /^\.claude\/settings\.unattended\.json: run permissions sync \(\d+ rule changes\)$/m,
+    );
     expect((await run(["permissions", "sync", "--check"], root)).code).toBe(0);
     expect(JSON.parse(read(root, ".claude/settings.json")).permissions.ask).toContain("Bash(git push *)");
+    expect(JSON.parse(read(root, ".claude/settings.unattended.json")).permissions.deny).toContain(
+      "Bash(git push *)",
+    );
+  });
+
+  it("reports a broken unattended settings file as skipped and writes no rules", async () => {
+    const root = templateRepo({ ...TS_PROJECT, ".claude/settings.unattended.json": "not json\n" });
+    const result = await run(["init"], root);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain(
+      ".claude/settings.unattended.json: skipped: permissions sync: .claude/settings.unattended.json is not valid JSON\n",
+    );
+    expect(result.stdout).not.toContain("run permissions sync");
+    expect(read(root, ".claude/settings.unattended.json")).toBe("not json\n");
   });
 
   it("lists the permissions sync in a dry run", async () => {
     const result = await run(["init", "--dry-run"], templateRepo(TS_PROJECT));
-    expect(result.stdout).toContain(".claude/settings.json: would run permissions sync\n");
+    expect(result.stdout).toContain(
+      ".claude/settings.json: would run permissions sync\n.claude/settings.unattended.json: would run permissions sync\n",
+    );
   });
 
   // spec: specfold-init#rerun

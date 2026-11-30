@@ -79,6 +79,7 @@ register({
           : []),
         { path: ".agents/skills", action: "run agents sync" },
         { path: ".claude/settings.json", action: "run permissions sync" },
+        { path: ".claude/settings.unattended.json", action: "run permissions sync" },
         { path: "git hooks", action: "run hooks install" },
         ...(plan.limit !== undefined
           ? [{ path: LOCAL_SETTINGS, action: `set subagent limit to ${plan.limit}` }]
