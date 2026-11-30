@@ -58,6 +58,7 @@
   * Referenced from code: tools/specfold/src/hooks/install.ts:267
   * Referenced from code: tools/specfold/src/yaml.ts:58
 * [The brand is Ink & Vermilion](brand-ink-and-vermilion.md) - Specfold's visual identity: warm paper, near-black ink, one vermilion accent, a two-sheet mark, IBM Plex Sans and JetBrains Mono; kit only.
+* [The CLI picks the next change, the sf-run skill runs it](queue-runner.md) - specfold next picks the next change and records one claim; the sf-run skill runs it; branches keep run results out of the queue; water marks only hint.
 * [The framework is called Specfold](naming-specfold.md) - Specfold replaces the working names (kb, okf-openspec-kit); the CLI is specfold with alias sf, skills use the sf- prefix.
 * [Tool-neutral first, Claude Code extras on top](tool-neutral-first.md) - The workflow runs on AGENTS.md, .agents/skills/, the CLI and CI; Claude Code hooks, subagents and skills are additions.
 * [Upgrade file classes](upgrade-file-classes.md) - Which files an upgrade replaces, merges three ways or never touches, and why the installed release is the merge base.
