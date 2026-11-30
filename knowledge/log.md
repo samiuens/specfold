@@ -12,6 +12,7 @@
 * **Change**: 2026-11-30-add-refresh-check: created 1, updated 5, deprecated 0
 * **Retro**: 2026-11-30-add-refresh-check: 0 answers
 * **Change**: add-unattended-permissions: created 1, updated 5, deprecated 0 (the unattended permissions profile, drafted before archive)
+* **Change**: 2026-11-30-add-unattended-permissions: created 1, updated 5, deprecated 0
 
 ## 2026-11-15
 
