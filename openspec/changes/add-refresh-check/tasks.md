@@ -11,7 +11,7 @@ agent: implementer
 
 - [x] 1.1 Read `refresh.ignore` in `loadConfig` as `Config.refreshIgnore` (`[]` when unset, `stringList` otherwise), and add the field to the `Config` literals of `test/repo.test.ts` and `test/change-knowledge.test.ts`
   - Done when: `npx vitest run test/repo.test.ts test/change-knowledge.test.ts` covers specfold-change-check#ignore-list-that-is-not-a-list, and `npm run check` in `tools/specfold` passes
-- [ ] 1.2 List both bundles, the template manifest and `docs/commands.md` under `refresh.ignore` in the kit's `specfold.yaml`, and add the commented `refresh` block with an empty `ignore` list to `template/specfold.yaml`
+- [x] 1.2 List both bundles, the template manifest and `docs/commands.md` under `refresh.ignore` in the kit's `specfold.yaml`, and add the commented `refresh` block with an empty `ignore` list to `template/specfold.yaml`
   - Done when: `grep -n "docs/commands.md" specfold.yaml` prints the ignore entry, `grep -n "# refresh:" template/specfold.yaml` prints a line, and `npx vitest run test/repo.test.ts test/init.test.ts` passes
 
 ## 2. Ready rule R7
