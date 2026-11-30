@@ -3,7 +3,31 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkPlannedChange } from "../src/change/command.ts";
 import { requireConfig } from "../src/repo.ts";
+import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
 import { run, tempDir } from "./helpers.ts";
+
+const META = "openspec/changes/demo/.openspec.yaml";
+const MARKER = "x-ready: { by: human:samiuens, at: 2026-11-30T09:00:00Z }\n";
+
+/** A repository on `work` with the ready `demo` change planned against `main`, with `origin/main`; returns the base. */
+function plannedRepo(marked: boolean): { root: string; base: string } {
+  const root = gateRepo();
+  linkOpenspec(root);
+  const base = git(root, "rev-parse", "main").trim();
+  const plan = readyChange();
+  plan[META] += `x-base: ${base}\n${marked ? MARKER : ""}`;
+  commit(root, plan, "plan demo");
+  git(root, "update-ref", "refs/remotes/origin/main", "main");
+  return { root, base };
+}
+
+/** Commits `files` on `main` as a merge would bring them and points `origin/main` at it. */
+function mergeOnMain(root: string, files: Record<string, string>): void {
+  git(root, "checkout", "-q", "main");
+  commit(root, files, "merged");
+  git(root, "update-ref", "refs/remotes/origin/main", "main");
+  git(root, "checkout", "-q", "work");
+}
 
 const CHANGE = "openspec/changes/demo";
 
@@ -107,5 +131,27 @@ describe("change check: command", () => {
     expect(planned()).toEqual([]);
     mutate(repo, "brief.md", "confirmed_by: human:samiuens", "confirmed_by:");
     expect(planned().map((f) => f.rule)).toEqual(["B2"]);
+  });
+
+  // spec: specfold-change-check#clone-without-origin
+  it("prints the R7 warning and passes without origin/HEAD or origin/main", async () => {
+    const { root } = plannedRepo(true);
+    git(root, "update-ref", "-d", "refs/remotes/origin/main");
+    const result = await run(["change", "check", "demo", "--ready"], root);
+    expect(result.stdout).toMatch(
+      new RegExp(`^${META} R7 cannot check for merges since x-base: no origin/HEAD or origin/main`),
+    );
+    expect(result.stdout).toContain("change check demo: 0 errors, 1 warning\n");
+    expect(result.code).toBe(0);
+  });
+
+  it("checks R7 on a change being marked, though it carries no x-ready yet", async () => {
+    const { root } = plannedRepo(false);
+    mergeOnMain(root, { "src/mail/send.ts": "export const send = 1;\n" });
+    expect((await run(["change", "check", "demo", "--ready"], root)).code).toBe(0);
+    const result = await run(["change", "check", "demo", "--ready", "--mark"], root);
+    expect(result.stdout).toContain(" R7 src/mail/send.ts changed on");
+    expect(result.stdout).toContain(`not marked: demo is not ready`);
+    expect(result.code).toBe(1);
   });
 });

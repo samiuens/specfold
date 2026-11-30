@@ -49,7 +49,7 @@ export function checkPlannedChange(config: Config, bundleRoot: string, change: s
     : findings.filter((f) => f.rule.startsWith("B"));
 }
 
-/** `checkChange` plus the ready rules R1-R6, ordered the same way. */
+/** `checkChange` plus the ready rules R1-R7, ordered the same way. */
 export function checkChangeReady(
   config: Config,
   bundleRoot: string,
@@ -89,7 +89,7 @@ register({
     const base =
       values.mark && (typeof recorded !== "string" || recorded === "") ? plannedBase(config) : undefined;
     const findings = values.ready
-      ? checkChangeReady(config, bundleRoot, name, { base })
+      ? checkChangeReady(config, bundleRoot, name, { base, marking: values.mark === true })
       : checkChange(config, bundleRoot, name);
     const errors = findings.filter((f) => f.severity === "error").length;
     const warnings = findings.length - errors;
@@ -106,7 +106,10 @@ register({
         `${JSON.stringify({ ok: errors === 0, change, errors, warnings, findings, ...(values.mark ? { marked: marked ?? null } : {}) }, null, 2)}\n`,
       );
     } else {
-      const lines = findings.filter((f) => f.severity === "error").map(taskFindingLine);
+      // ready-rule warnings (R7 without a default branch) are printed too; other warnings stay summary-only
+      const lines = findings
+        .filter((f) => f.severity === "error" || f.rule.startsWith("R"))
+        .map(taskFindingLine);
       lines.push(`change check ${change}: ${plural(errors, "error")}, ${plural(warnings, "warning")}`);
       if (values.mark)
         lines.push(

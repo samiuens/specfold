@@ -45,7 +45,7 @@ scenarios: [specfold-change-check#clean-change, specfold-change-check#unknown-ch
 agent: implementer
 ```
 
-- [ ] 3.1 Name R1-R7 in `checkChangeReady`, pass `marking` with `--mark`, and print ready-rule warning lines without `--json`
+- [x] 3.1 Name R1-R7 in `checkChangeReady`, pass `marking` with `--mark`, and print ready-rule warning lines without `--json`
   - Done when: `npx vitest run test/change-check.test.ts` covers specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#json-output and specfold-change-check#clone-without-origin
 - [ ] 3.2 Add `--refresh` to the usage line: a usage error without `--mark`, the refusal when the merge base has not moved, else the check against the new merge base and the rewritten `x-base` and `x-ready`
   - Done when: `npx vitest run test/change-check.test.ts` covers specfold-change-check#refresh-without-mark, specfold-change-check#refresh-after-merging-the-default-branch and specfold-change-check#refresh-without-a-new-merge-base
