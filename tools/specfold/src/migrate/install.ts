@@ -19,6 +19,7 @@ import { OMP_CONFIG } from "../omp/config.ts";
 import { openspecBinary } from "../openspec.ts";
 import { SETTINGS_FILE } from "../permissions/render.ts";
 import { planLines, syncPermissions } from "../permissions/sync.ts";
+import { UNATTENDED_FILE } from "../permissions/unattended.ts";
 import { profileFiles } from "../profile.ts";
 import {
   CONFIG_FILE,
@@ -474,10 +475,13 @@ export function installKit(o: InstallOptions): InstallResult {
     const permissions = syncPermissions(settings, false);
     const target = claude ? SETTINGS_FILE : OMP_CONFIG;
     if (permissions.conflict) conflict(SETTINGS_FILE, `permissions sync: ${permissions.conflict}`);
+    else if (permissions.unattended.conflict)
+      conflict(UNATTENDED_FILE, `permissions sync: ${permissions.unattended.conflict}`);
     else if (permissions.problems.length > 0)
       conflict(target, `permissions sync: ${planLines(permissions).join("; ")}`);
     else {
       if (permissions.text !== undefined) act(SETTINGS_FILE, "run permissions sync");
+      if (permissions.unattended.text !== undefined) act(UNATTENDED_FILE, "run permissions sync");
       if (permissions.omp?.text !== undefined) act(OMP_CONFIG, "run permissions sync");
     }
   }
