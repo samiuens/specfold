@@ -4,11 +4,16 @@ import { run } from "./helpers.ts";
 
 const MARK = "x-ready: { by: human:alice, at: 2026-11-30T09:00:00+01:00 }\n";
 
-/** The files of the ready `demo` change under another name, with `extraMeta` appended to its `.openspec.yaml`. */
-function changeAs(name: string, extraMeta = ""): Record<string, string> {
+/**
+ * The files of the ready `demo` change under another name, with `extraMeta` appended to its
+ * `.openspec.yaml` and `deps` as its `x-depends-on`.
+ */
+function changeAs(name: string, extraMeta = "", deps: string[] = []): Record<string, string> {
+  const meta = (content: string) =>
+    content.replace("x-depends-on: []\n", `x-depends-on: [${deps.join(", ")}]\n`) + extraMeta;
   const files = Object.entries(readyChange()).map(([rel, content]) =>
     rel.startsWith("openspec/changes/demo/")
-      ? [rel.replace("/demo/", `/${name}/`), rel.endsWith(".openspec.yaml") ? content + extraMeta : content]
+      ? [rel.replace("/demo/", `/${name}/`), rel.endsWith(".openspec.yaml") ? meta(content) : content]
       : [rel, content],
   );
   return Object.fromEntries(files);
@@ -92,5 +97,40 @@ describe("status: change states", () => {
     expect(out.changes).toEqual([
       expect.objectContaining({ change: "c", state: "planning", readyFails: ["R4"] }),
     ]);
+  });
+});
+
+describe("status --ready", () => {
+  // spec: specfold-tasks#ready-with-a-change
+  it("is a usage error together with a change", async () => {
+    const root = gateRepo();
+    const result = await run(["status", "my-change", "--ready"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--ready");
+  });
+
+  // spec: specfold-tasks#dependencies-first
+  it("lists ready changes after the listed changes they depend on", async () => {
+    const root = repo((base) => ({
+      ...changeAs("a-first", `x-base: ${base}\n${MARK}`, ["b-second", "c-old"]),
+      ...changeAs("b-second", `x-base: ${base}\n${MARK}`),
+      ...changeAs("c-planned"),
+      "openspec/changes/archive/2026-11-01-c-old/.openspec.yaml": "schema: specfold\n",
+    }));
+    const result = await run(["status", "--ready"], root);
+    expect(result).toMatchObject({ code: 0, stdout: "b-second\na-first   after b-second\n" });
+    const out = JSON.parse((await run(["status", "--ready", "--json"], root)).stdout);
+    expect(out).toEqual({
+      changes: [
+        { change: "b-second", dependsOn: [] },
+        { change: "a-first", dependsOn: ["b-second"] },
+      ],
+    });
+  });
+
+  it("says so when no change is ready", async () => {
+    const root = repo(() => changeAs("c-planned"));
+    expect(await run(["status", "--ready"], root)).toMatchObject({ code: 0, stdout: "no ready changes\n" });
+    expect(JSON.parse((await run(["status", "--ready", "--json"], root)).stdout)).toEqual({ changes: [] });
   });
 });
