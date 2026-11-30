@@ -125,7 +125,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 9.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
+- [x] 9.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
   - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## Workflow follow-up
