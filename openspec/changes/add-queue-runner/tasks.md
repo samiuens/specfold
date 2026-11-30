@@ -11,7 +11,7 @@ agent: implementer
 
 - [x] 1.1 Add `Config.queue` and the `queueSetting` check to `repo.ts` as design.md "Settings" describes (defaults 2 and 8 for a missing or null block or key, unknown keys ignored, the three messages in their order), and add `queue: { low: 2, high: 8 }` to the `Config` literals of `repo.test.ts` and `change-knowledge.test.ts`
   - Done when: `npx vitest run test/repo.test.ts test/change-knowledge.test.ts` passes in `tools/specfold`, covering the defaults, `queue: null`, specfold-queue#low-above-high, specfold-queue#low-above-the-default-high, specfold-queue#negative-water-mark and specfold-queue#queue-that-is-not-a-mapping through `specfold status`
-- [ ] 1.2 Cover D2 failing on a broken `queue` setting, without a code change in `doctor/checks.ts`
+- [x] 1.2 Cover D2 failing on a broken `queue` setting, without a code change in `doctor/checks.ts`
   - Done when: `npx vitest run test/doctor-checks.test.ts` covers specfold-doctor#queue-setting-error, and `npm run check` in `tools/specfold` passes
 
 ## 2. Shared states and status hint
