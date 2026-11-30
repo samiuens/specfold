@@ -166,10 +166,10 @@ specfold parallel set <n> | show [--json]
 
 ## permissions
 
-Render the permissions in specfold.yaml into agent tool settings.
+Render the permissions in specfold.yaml into agent tool settings, or show their levels.
 
 ```sh
-specfold permissions sync [--check] [--json]
+specfold permissions sync [--check] [--json] | show [--unattended] [--json]
 ```
 
 ## questions

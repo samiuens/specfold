@@ -8201,13 +8201,15 @@ var isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var strictness = { allow: 0, ask: 1, deny: 2 };
 function resolveLevels(setting) {
   const levels = Object.fromEntries(ACTIONS.map((a) => [a, "ask"]));
+  const sources = Object.fromEntries(ACTIONS.map((a) => [a, "default"]));
   const problems = [];
-  if (setting === void 0 || setting === null) return { levels, problems };
+  if (setting === void 0 || setting === null) return { levels, sources, problems };
   if (!isRecord(setting)) {
     problems.push({ action: "permissions", message: "'permissions' must map action names to a level" });
-    return { levels, problems };
+    return { levels, sources, problems };
   }
   for (const [name, level] of Object.entries(setting)) {
+    if (name === "unattended") continue;
     if (!ACTIONS.includes(name)) {
       problems.push({
         action: name,
@@ -8220,6 +8222,7 @@ function resolveLevels(setting) {
       });
     } else {
       levels[name] = level;
+      sources[name] = "specfold.yaml";
     }
   }
   for (const action of ACTION_TABLE) {
@@ -8232,7 +8235,7 @@ function resolveLevels(setting) {
         message: `'${action.name}: ${own}' is looser than '${action.parent}: ${parent}'; the ${action.parent} rule matches it too, so set it to ${parent} or stricter`
       });
   }
-  return { levels, problems };
+  return { levels, sources, problems };
 }
 function desiredRules(levels) {
   const desired = { allow: [], ask: [], deny: [] };
@@ -8280,21 +8283,29 @@ function planPermissions(setting, agentTargets, settingsText) {
   const { levels, problems } = resolveLevels(setting);
   const target = agentTargets.includes(CLAUDE_TARGET) ? SETTINGS_FILE : null;
   if (problems.length > 0 || target === null) return { target, problems, changes: [] };
+  return planFile(target, desiredRules(levels), settingsText);
+}
+function planFile(target, desired, text3) {
   let settings = {};
-  if (settingsText !== void 0) {
+  if (text3 !== void 0) {
     try {
-      settings = JSON.parse(settingsText);
+      settings = JSON.parse(text3);
     } catch {
-      return { target, problems, changes: [], conflict: "is not valid JSON" };
+      return { target, problems: [], changes: [], conflict: "is not valid JSON" };
     }
   }
-  if (!isRecord(settings)) return { target, problems, changes: [], conflict: "is not a JSON object" };
-  const result = applyRules(settings, desiredRules(levels));
-  if ("conflict" in result) return { target, problems, changes: [], conflict: result.conflict };
+  if (!isRecord(settings)) return { target, problems: [], changes: [], conflict: "is not a JSON object" };
+  const result = applyRules(settings, desired);
+  if ("conflict" in result) return { target, problems: [], changes: [], conflict: result.conflict };
   if (result.changes.length === 0 || isDeepStrictEqual(result.settings, settings))
-    return { target, problems, changes: result.changes };
-  return { target, problems, changes: result.changes, text: `${JSON.stringify(result.settings, null, 2)}
-` };
+    return { target, problems: [], changes: result.changes };
+  return {
+    target,
+    problems: [],
+    changes: result.changes,
+    text: `${JSON.stringify(result.settings, null, 2)}
+`
+  };
 }
 
 // src/permissions/sync.ts
@@ -8590,6 +8601,73 @@ function resolveFrame(setting, local, brief) {
   return { level, levelSource, maxAssumptions, categories };
 }
 
+// src/permissions/unattended.ts
+var UNATTENDED_FILE = ".claude/settings.unattended.json";
+function resolveUnattended(setting) {
+  const levels = Object.fromEntries(ACTIONS.map((a) => [a, "deny"]));
+  const block = typeof setting === "object" && setting !== null && "unattended" in setting ? setting.unattended : void 0;
+  if (block === void 0 || block === null) {
+    const sources2 = Object.fromEntries(ACTIONS.map((a) => [a, "missing-block"]));
+    return { levels, sources: sources2, errors: [] };
+  }
+  const sources = Object.fromEntries(ACTIONS.map((a) => [a, "default"]));
+  if (typeof block !== "object" || Array.isArray(block))
+    return { levels, sources, errors: ["'permissions.unattended' must map action names to a level"] };
+  const unknownActions = [];
+  const unknownLevels = [];
+  for (const [name, level] of Object.entries(block)) {
+    if (!ACTIONS.includes(name)) {
+      unknownActions.push(
+        `'permissions.unattended.${name}' is an unknown action; known actions: ${ACTIONS.join(", ")}`
+      );
+    } else if (!LEVELS.includes(level)) {
+      unknownLevels.push(
+        `'permissions.unattended.${name}' has level '${String(level)}'; allowed levels: ${LEVELS.join(", ")}`
+      );
+    } else {
+      levels[name] = level;
+      sources[name] = "specfold.yaml";
+    }
+  }
+  const attended = resolveLevels(setting).levels;
+  const looser = [];
+  const subLooser = [];
+  for (const action of ACTION_TABLE) {
+    const own = levels[action.name];
+    if (strictness[own] < strictness[attended[action.name]])
+      looser.push(
+        `'permissions.unattended.${action.name}: ${own}' is looser than 'permissions.${action.name}: ${attended[action.name]}'; an unattended run may only tighten permissions`
+      );
+    if (!action.parent) continue;
+    const parent = levels[action.parent];
+    if (strictness[own] < strictness[parent])
+      subLooser.push(
+        `'permissions.unattended.${action.name}: ${own}' is looser than 'permissions.unattended.${action.parent}: ${parent}'; the ${action.parent} rule matches it too, so set it to ${parent} or stricter`
+      );
+  }
+  return { levels, sources, errors: [...unknownActions, ...unknownLevels, ...looser, ...subLooser] };
+}
+function unattendedRules(levels) {
+  const desired = { allow: [], ask: [], deny: [] };
+  for (const action of ACTION_TABLE)
+    desired[levels[action.name] === "allow" ? "allow" : "deny"].push(...action.patterns);
+  return desired;
+}
+function planUnattended(setting, agentTargets, text3) {
+  const target = agentTargets.includes(CLAUDE_TARGET) ? UNATTENDED_FILE : null;
+  if (target === null) return { target, problems: [], changes: [] };
+  const { problems } = resolveLevels(setting);
+  if (problems.length > 0) return { target, problems, changes: [] };
+  const { levels, errors } = resolveUnattended(setting);
+  if (errors.length > 0)
+    return {
+      target,
+      problems: errors.map((message) => ({ action: "permissions.unattended", message })),
+      changes: []
+    };
+  return planFile(target, unattendedRules(levels), text3);
+}
+
 // src/repo.ts
 var CONFIG_FILE = "specfold.yaml";
 var PROFILES = ["full", "knowledge"];
@@ -8718,6 +8796,8 @@ function loadConfig(root) {
   const agentTargets = agents.targets === void 0 ? [".claude/skills"] : stringList(agents.targets, "agents.targets").map((t) => repoFolder(t, "agents.targets"));
   const autonomy = parseAutonomy(data.autonomy);
   if (!autonomy.setting) throw new EnvError(`${CONFIG_FILE}: ${autonomy.errors.join("; ")}`);
+  const unattended = resolveUnattended(data.permissions).errors;
+  if (unattended.length > 0) throw new EnvError(`${CONFIG_FILE}: ${unattended.join("; ")}`);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -8875,12 +8955,17 @@ function write(file, text3) {
 }
 function syncPermissions(config, check2) {
   const file = join7(config.root, SETTINGS_FILE);
+  const unattendedFile = join7(config.root, UNATTENDED_FILE);
   const setting = readPermissionsSetting(config.root);
-  const plan = planPermissions(setting, config.agentTargets, readText(file));
+  const plan = {
+    ...planPermissions(setting, config.agentTargets, readText(file)),
+    unattended: planUnattended(setting, config.agentTargets, readText(unattendedFile))
+  };
   const ompFile = join7(config.root, OMP_CONFIG);
   if (config.tools.includes("omp")) plan.omp = planOmpPermissions(setting, readText(ompFile));
-  if (check2 || plan.conflict) return plan;
+  if (check2 || plan.conflict || plan.unattended.conflict) return plan;
   if (plan.text !== void 0) write(file, plan.text);
+  if (plan.unattended.text !== void 0) write(unattendedFile, plan.unattended.text);
   if (plan.omp?.text !== void 0) write(ompFile, plan.omp.text);
   return plan;
 }
@@ -8888,6 +8973,7 @@ function planLines(plan) {
   return [
     ...plan.problems.map((p) => `${p.action}: ${p.message}`),
     ...plan.changes.map((c) => `${c.pattern}: ${c.from} -> ${c.to}`),
+    ...plan.unattended.changes.map((c) => `${UNATTENDED_FILE} ${c.pattern}: ${c.from} -> ${c.to}`),
     ...(plan.omp?.changes ?? []).map((c) => `${c.target} ${c.pattern}: ${c.from} -> ${c.to}`)
   ];
 }
@@ -9426,10 +9512,13 @@ function installKit(o) {
     const permissions = syncPermissions(settings, false);
     const target = claude ? SETTINGS_FILE : OMP_CONFIG;
     if (permissions.conflict) conflict(SETTINGS_FILE, `permissions sync: ${permissions.conflict}`);
+    else if (permissions.unattended.conflict)
+      conflict(UNATTENDED_FILE, `permissions sync: ${permissions.unattended.conflict}`);
     else if (permissions.problems.length > 0)
       conflict(target, `permissions sync: ${planLines(permissions).join("; ")}`);
     else {
       if (permissions.text !== void 0) act(SETTINGS_FILE, "run permissions sync");
+      if (permissions.unattended.text !== void 0) act(UNATTENDED_FILE, "run permissions sync");
       if (permissions.omp?.text !== void 0) act(OMP_CONFIG, "run permissions sync");
     }
   }
@@ -13648,9 +13737,12 @@ function requiredGate(env) {
 }
 function agentPermissions(config) {
   if (!config) return ok("D8", "agent permissions not checked: no readable specfold.yaml");
-  const file = join38(config.root, SETTINGS_FILE);
-  const current = existsSync32(file) ? readFileSync31(file, "utf8") : void 0;
-  const plan = planPermissions(readPermissionsSetting(config.root), config.agentTargets, current);
+  const read = (target) => {
+    const file = join38(config.root, target);
+    return existsSync32(file) ? readFileSync31(file, "utf8") : void 0;
+  };
+  const setting = readPermissionsSetting(config.root);
+  const plan = planPermissions(setting, config.agentTargets, read(SETTINGS_FILE));
   const sync = "node scripts/specfold.mjs permissions sync";
   if (plan.problems.length > 0)
     return {
@@ -13660,21 +13752,25 @@ function agentPermissions(config) {
       fix: "fix 'permissions' in specfold.yaml, then run permissions sync"
     };
   if (plan.target === null) return ok("D8", "agent permissions: no tool needs rendered rules");
-  if (plan.conflict)
+  const plans = [plan, planUnattended(setting, config.agentTargets, read(UNATTENDED_FILE))];
+  for (const p of plans)
+    if (p.conflict)
+      return {
+        id: "D8",
+        status: "warn",
+        message: `agent permissions not checked: ${p.target} ${p.conflict}`,
+        fix: `fix ${p.target} so it parses, then run ${sync}`
+      };
+  const changed = plans.filter((p) => p.changes.length > 0);
+  const count = changed.reduce((n, p) => n + p.changes.length, 0);
+  if (count > 0)
     return {
       id: "D8",
       status: "warn",
-      message: `agent permissions not checked: ${SETTINGS_FILE} ${plan.conflict}`,
-      fix: `fix ${SETTINGS_FILE} so it parses, then run ${sync}`
-    };
-  if (plan.changes.length > 0)
-    return {
-      id: "D8",
-      status: "warn",
-      message: `${plan.changes.length} agent permission rule${plan.changes.length === 1 ? "" : "s"} in ${SETTINGS_FILE} out of date`,
+      message: `${count} agent permission rule${count === 1 ? "" : "s"} in ${changed.map((p) => p.target).join(" and ")} out of date`,
       fix: sync
     };
-  return ok("D8", `agent permissions in ${SETTINGS_FILE} follow specfold.yaml`);
+  return ok("D8", `agent permissions in ${SETTINGS_FILE} and ${UNATTENDED_FILE} follow specfold.yaml`);
 }
 
 // src/doctor/command.ts
@@ -15953,6 +16049,11 @@ function runInit(o, plan) {
       path: SETTINGS_FILE,
       reason: `permissions sync: ${SETTINGS_FILE} ${permissions.conflict}`
     });
+  else if (permissions.unattended.conflict)
+    result.skipped.push({
+      path: UNATTENDED_FILE,
+      reason: `permissions sync: ${UNATTENDED_FILE} ${permissions.unattended.conflict}`
+    });
   else if (permissions.problems.length > 0)
     result.skipped.push({
       path: permissions.target ?? OMP_CONFIG,
@@ -15961,6 +16062,8 @@ function runInit(o, plan) {
   else {
     if (permissions.text !== void 0)
       act(SETTINGS_FILE, `run permissions sync (${permissions.changes.length} rule changes)`);
+    if (permissions.unattended.text !== void 0)
+      act(UNATTENDED_FILE, `run permissions sync (${permissions.unattended.changes.length} rule changes)`);
     if (permissions.omp?.text !== void 0)
       act(OMP_CONFIG, `run permissions sync (${permissions.omp.changes.length} rule changes)`);
   }
@@ -16034,6 +16137,7 @@ register({
         ] : [],
         { path: ".agents/skills", action: "run agents sync" },
         { path: ".claude/settings.json", action: "run permissions sync" },
+        { path: ".claude/settings.unattended.json", action: "run permissions sync" },
         { path: "git hooks", action: "run hooks install" },
         ...plan.limit !== void 0 ? [{ path: LOCAL_SETTINGS, action: `set subagent limit to ${plan.limit}` }] : [],
         ...manifestChanges ? [{ path: MANIFEST_PATH, action: "write" }] : [],
@@ -16551,30 +16655,72 @@ register({
   }
 });
 
+// src/permissions/show.ts
+function showPermissions(setting, unattended) {
+  const attended = resolveLevels(setting);
+  if (attended.problems.length > 0) return { actions: [], problems: attended.problems };
+  const { levels, sources } = unattended ? resolveUnattended(setting) : attended;
+  const actions = ACTION_TABLE.map(({ name }) => ({
+    action: name,
+    level: levels[name],
+    source: sources[name]
+  }));
+  return { actions, problems: [] };
+}
+function showLines(shown) {
+  return [
+    ...shown.actions.map((a) => `${a.action}: ${a.level} (${a.source})`),
+    ...shown.problems.map((p) => `${p.action}: ${p.message}`)
+  ];
+}
+
 // src/permissions/command.ts
 register({
   name: "permissions",
-  summary: "render the permissions in specfold.yaml into agent tool settings",
-  usage: "specfold permissions sync [--check] [--json]",
-  options: { check: { type: "boolean" }, json: { type: "boolean" } },
+  summary: "render the permissions in specfold.yaml into agent tool settings, or show their levels",
+  usage: "specfold permissions sync [--check] [--json] | show [--unattended] [--json]",
+  options: { check: { type: "boolean" }, unattended: { type: "boolean" }, json: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     const [sub, ...extra] = positionals;
-    if (sub !== "sync")
+    if (sub !== "sync" && sub !== "show")
       throw new UsageError(
-        sub ? `unknown permissions subcommand '${sub}'` : "missing subcommand: specfold permissions sync"
+        sub ? `unknown permissions subcommand '${sub}'` : "missing subcommand: specfold permissions sync or show"
       );
     if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
+    if (sub === "show") {
+      if (values.check) throw new UsageError("permissions show does not take --check");
+      const config2 = requireConfig(io.cwd);
+      const unattended = values.unattended === true;
+      const shown = showPermissions(readPermissionsSetting(config2.root), unattended);
+      const ok3 = shown.problems.length === 0;
+      io.stdout(
+        values.json ? `${JSON.stringify({ ok: ok3, unattended, ...shown }, null, 2)}
+` : `${showLines(shown).join("\n")}
+`
+      );
+      return ok3 ? 0 : 1;
+    }
+    if (values.unattended) throw new UsageError("permissions sync does not take --unattended");
     const config = requireConfig(io.cwd);
     const check2 = values.check === true;
     const plan = syncPermissions(config, check2);
     if (plan.conflict) throw new EnvError(`${SETTINGS_FILE} ${plan.conflict}; nothing was written`);
-    const changes = [...plan.changes, ...plan.omp?.changes ?? []];
+    if (plan.unattended.conflict)
+      throw new EnvError(`${UNATTENDED_FILE} ${plan.unattended.conflict}; nothing was written`);
+    const changes = [
+      ...plan.changes,
+      ...plan.unattended.changes.map((c) => ({ ...c, target: UNATTENDED_FILE })),
+      ...plan.omp?.changes ?? []
+    ];
     const ok2 = plan.problems.length === 0 && (!check2 || changes.length === 0);
     if (values.json) {
       const { target, problems } = plan;
       const omp_target = plan.omp?.target ?? null;
-      io.stdout(`${JSON.stringify({ ok: ok2, check: check2, target, omp_target, changes, problems }, null, 2)}
-`);
+      const unattended_target = plan.unattended.target;
+      io.stdout(
+        `${JSON.stringify({ ok: ok2, check: check2, target, omp_target, unattended_target, changes, problems }, null, 2)}
+`
+      );
     } else {
       const lines3 = planLines(plan);
       const name = `permissions sync${check2 ? " --check" : ""}`;
