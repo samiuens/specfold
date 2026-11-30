@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EnvError } from "../src/errors.ts";
+import { EnvError, UsageError } from "../src/errors.ts";
 import {
   type Assumption,
+  answerQuestion,
   appendEntry,
+  openQuestions,
   type Question,
   readAssumptions,
   readQuestions,
@@ -193,5 +195,64 @@ describe("assumption and question files", () => {
     expect(messages[0]).toBe("1: the file must start with '# Assumptions'");
     expect(messages[1]).toMatch(/^3: A1: 'task' is '2.1'/);
     expect(messages[2]).toMatch(/^14: A2: the yaml block is not valid YAML/);
+  });
+});
+
+describe("open questions and answers", () => {
+  const LATER = "2026-11-30T12:00:00+01:00";
+  const answered = Q_YAML.map((l) =>
+    l.startsWith("answer:") ? "answer: dry-run" : l.startsWith("answered_at") ? `answered_at: ${LATER}` : l,
+  );
+
+  it("lists the open questions of a change", () => {
+    const config = repo({
+      "questions.md": `# Questions\n\n${qSection("Q1", answered)}\n${qSection("Q2", Q_YAML)}`,
+    });
+    const result = openQuestions(config, "demo");
+    expect(result.problems).toEqual([]);
+    expect(result.file).toBe(`${DIR}/questions.md`);
+    expect(result.open.map((q) => [q.id, q.line])).toEqual([["Q2", 17]]);
+  });
+
+  it("has no open question when every question is answered or the file is missing", () => {
+    const config = repo({ "questions.md": `# Questions\n\n${qSection("Q1", answered)}` });
+    expect(openQuestions(config, "demo")).toEqual({ file: `${DIR}/questions.md`, open: [], problems: [] });
+    expect(openQuestions(repo(), "demo").open).toEqual([]);
+  });
+
+  it("reports a malformed file", () => {
+    const config = repo({ "questions.md": "# Questions\n\n## Q1\n\nno block\n" });
+    const result = openQuestions(config, "demo");
+    expect(result.open).toEqual([]);
+    expect(result.problems).toEqual([
+      { file: `${DIR}/questions.md`, line: 3, message: "Q1: no yaml block after the heading" },
+    ]);
+    expect(() => answerQuestion(config, "demo", "Q1", "yes", LATER)).toThrow(EnvError);
+  });
+
+  it("answers one question and leaves the other sections byte-identical", () => {
+    const neighbour = `## Q1\n\n\`\`\`yaml\n${Q_YAML.join("\n")}  # hand-written\n\`\`\`\n\nA note kept as written.\n`;
+    const before = `# Questions\n\n${neighbour}\n## Q2\n\n\`\`\`yaml\n`;
+    const after = "```\n\nTrailing notes stay.\n";
+    const text = `${before}${Q_YAML.join("\n")}\n${after}`;
+    const config = repo({ "questions.md": text });
+    answerQuestion(config, "demo", "Q2", "true", LATER);
+    const out = fileText(config, "questions.md");
+    expect(out.startsWith(before)).toBe(true);
+    expect(out.endsWith(after)).toBe(true);
+    expect(out).toContain(`answer: "true"\nanswered_at: ${LATER}\n`);
+    const { open, problems } = openQuestions(config, "demo");
+    expect(problems).toEqual([]);
+    expect(open.map((q) => q.id)).toEqual(["Q1"]);
+    expect(readQuestions(config, "demo").entries[1]).toMatchObject({ answer: "true", answeredAt: LATER });
+  });
+
+  it("refuses an unknown id and an answered question without writing", () => {
+    const text = `# Questions\n\n${qSection("Q1", answered)}`;
+    const config = repo({ "questions.md": text });
+    expect(() => answerQuestion(config, "demo", "Q9", "yes", LATER)).toThrow(UsageError);
+    expect(() => answerQuestion(config, "demo", "Q1", "yes", LATER)).toThrow("Q1 is already answered");
+    expect(fileText(config, "questions.md")).toBe(text);
+    expect(() => answerQuestion(repo(), "demo", "Q1", "yes", LATER)).toThrow(UsageError);
   });
 });

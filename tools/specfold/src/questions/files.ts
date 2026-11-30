@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Document, parseDocument } from "yaml";
 import { CATEGORIES, type Category } from "../autonomy/frame.ts";
-import { EnvError } from "../errors.ts";
+import { EnvError, UsageError } from "../errors.ts";
 import type { Config } from "../repo.ts";
 import { isRecord } from "../validate/okf.ts";
 import { isTimestamp } from "../validate/profile.ts";
@@ -342,4 +342,55 @@ export function appendEntry(
     );
   writeFileSync(join(config.root, log.file), text);
   return id;
+}
+
+export interface OpenQuestions {
+  /** Repository-relative path of `questions.md`. */
+  file: string;
+  /** Questions without an answer, in file order. */
+  open: Located<Question>[];
+  /** Non-empty when `questions.md` is malformed; a malformed file parks the change too. */
+  problems: FileProblem[];
+}
+
+/** The change's open questions; the change is parked while `open` or `problems` is non-empty. */
+export function openQuestions(config: Config, change: string): OpenQuestions {
+  const { file, entries, problems } = readQuestions(config, change);
+  return { file, open: entries.filter((q) => q.answer === null), problems };
+}
+
+/**
+ * `questions.md` text with `answer` and `answered_at` set in the open question `id`'s yaml block; every other
+ * byte stays as it was. A malformed file or an answered question is an environment error, an unknown id a usage
+ * error.
+ */
+export function answerText(text: string, file: string, id: string, answer: string, at: string): string {
+  const parsed = parseLog(text, "questions", file);
+  const first = parsed.problems[0];
+  if (first) throw new EnvError(`${first.file}:${first.line}: ${first.message}; nothing was written`);
+  const index = parsed.entries.findIndex((q) => q.id === id);
+  const block = parsed.sections[index]?.block;
+  if (index === -1 || !block) throw new UsageError(`${file} has no question '${id}'`);
+  if ((parsed.entries[index] as Question).answer !== null)
+    throw new EnvError(`${file}: ${id} is already answered`);
+  const eol = block.text.includes("\r\n") ? "\r\n" : "\n";
+  const doc = parseDocument(block.text);
+  doc.set("answer", answer);
+  doc.set("answered_at", at);
+  const yaml = doc.toString({ lineWidth: 0 });
+  const out =
+    text.slice(0, block.start) + (eol === "\n" ? yaml : yaml.replace(/\n/g, eol)) + text.slice(block.end);
+  const check = parseLog(out, "questions", file);
+  const answered = check.entries.find((q) => q.id === id) as Question | undefined;
+  if (check.problems.length > 0 || answered?.answer !== answer)
+    throw new EnvError(`${file}: the answer to ${id} could not be written safely; nothing was written`);
+  return out;
+}
+
+/** Stores the answer to the change's open question `id`; see `answerText` for the errors. */
+export function answerQuestion(config: Config, change: string, id: string, answer: string, at: string): void {
+  const file = logFile(change, "questions");
+  const path = join(config.root, file);
+  if (!existsSync(path)) throw new UsageError(`${file} has no question '${id}'`);
+  writeFileSync(path, answerText(readFileSync(path, "utf8"), file, id, answer, at));
 }
