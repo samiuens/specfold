@@ -89,7 +89,7 @@ agent: implementer
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [x] 6.2 Describe R7, the state `needs-refresh` and `--refresh` in the Ready paragraph of `docs/workflow.md`
   - Done when: `grep -n "needs-refresh" docs/workflow.md` prints a line
-- [ ] 6.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
+- [x] 6.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
   - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## 7. Knowledge
