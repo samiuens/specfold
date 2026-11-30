@@ -50,6 +50,7 @@ describe("repo", () => {
       upgradeReminder: true,
       autonomy: DEFAULT_SETTING,
       refreshIgnore: [],
+      queue: { low: 2, high: 8 },
     });
   });
 
@@ -209,6 +210,77 @@ describe("repo", () => {
     const result = await run(["change", "check", "demo"], root);
     expect(result.code).toBe(2);
     expect(result.stderr).toContain("'refresh.ignore' must be a list of strings");
+  });
+
+  it("reads the queue water marks, with defaults for a missing or null block or key", () => {
+    const root = tempDir();
+    for (const [yaml, queue] of [
+      ["types: []\n", { low: 2, high: 8 }],
+      ["types: []\nqueue:\n", { low: 2, high: 8 }],
+      ["types: []\nqueue: null\n", { low: 2, high: 8 }],
+      ["types: []\nqueue:\n  low: 0\n", { low: 0, high: 8 }],
+      ["types: []\nqueue:\n  high: 3\n  other: x\n", { low: 2, high: 3 }],
+      ["types: []\nqueue:\n  low: 4\n  high: 4\n", { low: 4, high: 4 }],
+    ] as const) {
+      writeFileSync(join(root, "specfold.yaml"), yaml);
+      expect(requireConfig(root).queue, yaml).toEqual(queue);
+    }
+  });
+
+  it("reports the first queue error: low before high, both before their order", () => {
+    const root = tempDir();
+    for (const [yaml, message] of [
+      [
+        "queue:\n  low: two\n  high: -1\n",
+        `specfold.yaml: 'queue.low' must be a non-negative integer, not "two"`,
+      ],
+      ["queue:\n  low: 1.5\n", "specfold.yaml: 'queue.low' must be a non-negative integer, not 1.5"],
+      [
+        "queue:\n  low: 9\n  high: -1\n",
+        "specfold.yaml: 'queue.high' must be a non-negative integer, not -1",
+      ],
+      ["queue: [1, 2]\n", "specfold.yaml: 'queue' must be a mapping with low and high"],
+    ] as const) {
+      writeFileSync(join(root, "specfold.yaml"), `types: []\n${yaml}`);
+      expect(() => requireConfig(root), yaml).toThrow(new EnvError(message));
+    }
+  });
+
+  describe("queue setting errors in specfold status", () => {
+    const status = async (queue: string) => {
+      const root = tempDir();
+      mkdirSync(join(root, "knowledge"));
+      writeFileSync(join(root, "specfold.yaml"), `types: []\n${queue}`);
+      return run(["status"], root);
+    };
+
+    // spec: specfold-queue#low-above-high
+    it("low above high: exits with 2 naming both keys and values", async () => {
+      const result = await status("queue:\n  low: 5\n  high: 3\n");
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain("'queue.low' (5) must be at most 'queue.high' (3)");
+    });
+
+    // spec: specfold-queue#low-above-the-default-high
+    it("low above the default high: exits with 2 naming the default high", async () => {
+      const result = await status("queue:\n  low: 10\n");
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain("'queue.low' (10) must be at most 'queue.high' (8)");
+    });
+
+    // spec: specfold-queue#negative-water-mark
+    it("negative water mark: exits with 2 naming the key and the value", async () => {
+      const result = await status("queue:\n  high: -1\n");
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain("'queue.high' must be a non-negative integer, not -1");
+    });
+
+    // spec: specfold-queue#queue-that-is-not-a-mapping
+    it("queue that is not a mapping: exits with 2 naming queue", async () => {
+      const result = await status("queue: 4\n");
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain("'queue' must be a mapping with low and high");
+    });
   });
 
   // spec: specfold-tools#omp-listed

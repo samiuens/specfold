@@ -68,6 +68,7 @@ function setup(knowledge: string | undefined) {
     upgradeReminder: true,
     autonomy: DEFAULT_SETTING,
     refreshIgnore: [],
+    queue: { low: 2, high: 8 },
   };
   return { root, dir, config };
 }
