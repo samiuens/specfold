@@ -137,7 +137,7 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 9.1 Write the concepts listed in knowledge.md, including the new rule text of `/decisions/rather-ask-than-assume.md`
+- [x] 9.1 Write the concepts listed in knowledge.md, including the new rule text of `/decisions/rather-ask-than-assume.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-park-and-question-inbox` reports no K-rule errors
 - [ ] 9.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
