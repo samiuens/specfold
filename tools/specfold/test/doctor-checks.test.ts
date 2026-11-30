@@ -114,6 +114,18 @@ describe("doctor: checks", () => {
     expect(d2?.message).toContain("allow");
   });
 
+  // spec: specfold-doctor#queue-setting-error
+  it("D2 fails on a queue setting error, naming the key and the value", () => {
+    const repo = tempDir("valid");
+    writeFileSync(
+      join(repo, "specfold.yaml"),
+      `${readFileSync(join(repo, "specfold.yaml"), "utf8")}queue:\n  low: 5\n  high: 3\n`,
+    );
+    const d2 = check(runChecks(env(repo, healthy)), "D2");
+    expect(d2?.status).toBe("fail");
+    expect(d2?.message).toContain("'queue.low' (5)");
+  });
+
   // spec: specfold-doctor#knowledge-repository-without-openspec
   it("D3 is ok without running OpenSpec in the knowledge profile", () => {
     const repo = tempDir("valid");
