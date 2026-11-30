@@ -35,7 +35,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 3.1 Add the commented `plan_critic` line with its comment after the commented `queue:` block of `template/specfold.yaml` and the kit's `specfold.yaml`, as design.md "Settings comments and docs" shows, setting nothing
+- [x] 3.1 Add the commented `plan_critic` line with its comment after the commented `queue:` block of `template/specfold.yaml` and the kit's `specfold.yaml`, as design.md "Settings comments and docs" shows, setting nothing
   - Done when: `grep -n "# plan_critic: true" template/specfold.yaml specfold.yaml` prints a line for each file, and `node scripts/specfold.mjs doctor` reports D2 as ok in the kit
 - [ ] 3.2 Add the paragraph "The plan critic" to section "1. Plan" of `docs/workflow.md`, after the planning-interview paragraph, with the content design.md "Settings comments and docs" lists
   - Done when: `grep -n "The plan critic" docs/workflow.md` prints a line and `grep -c "plan_critic" docs/workflow.md` prints at least 1
