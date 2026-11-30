@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-01
+
+* **Change**: add-plan-critic: created 2, updated 5, deprecated 0 (the plan critic, drafted before archive)
+
 ## 2026-11-30
 
 * **Change**: add-agent-latitude-and-ready: created 6, updated 8, deprecated 0 (autonomy frame and ready state, drafted before archive)
