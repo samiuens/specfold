@@ -90,6 +90,14 @@ permissions:
   merge-pr: ask
   close-pr: ask
 
+# How much agents may decide alone in unattended runs (specfold autonomy show/set): off (ask live),
+# strict, balanced or broad. scope, foreign-files, security, secrets and permissions are never delegated.
+autonomy:
+  level: off
+  # decide: []            # extra categories agents may decide; override the level
+  # park: []              # extra categories that always park the change; override the level
+  # max_assumptions: 10   # more decided assumptions in one change park the change for review
+
 # Concepts without `verified` older than this many days are reported by `specfold audit` (A2).
 audit:
   unverified_after_days: 30
