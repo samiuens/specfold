@@ -27,7 +27,7 @@ scenarios: [specfold-permissions#no-unattended-block, specfold-permissions#actio
 agent: implementer
 ```
 
-- [ ] 2.1 Plan `.claude/settings.unattended.json` in `syncPermissions` as `SyncPlan.unattended`, write it after `.claude/settings.json`, and write nothing when either Claude Code file has a conflict (design.md "Sync")
+- [x] 2.1 Plan `.claude/settings.unattended.json` in `syncPermissions` as `SyncPlan.unattended`, write it after `.claude/settings.json`, and write nothing when either Claude Code file has a conflict (design.md "Sync")
   - Done when: `npx vitest run test/permissions-command.test.ts` covers specfold-permissions#no-unattended-block, specfold-permissions#action-not-set-in-the-block, specfold-permissions#tighter-unattended-level, specfold-permissions#ask-rendered-as-deny, specfold-permissions#omp-only-without-unattended-rules and specfold-permissions#team-rule-kept-in-the-unattended-file
 - [ ] 2.2 Report the unattended file in the command as design.md "Sync" describes: its conflict as an environment error naming it, its lines in `planLines`, `unattended_target` and its changes with `target` in the JSON output; adjust the existing tests that count changes
   - Done when: `npx vitest run test/permissions-command.test.ts` covers specfold-permissions#broken-unattended-file, specfold-permissions#unattended-rules-out-of-date and specfold-permissions#unattended-changes-in-json
