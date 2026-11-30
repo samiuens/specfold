@@ -1,8 +1,11 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { RUN_FILE, writeClaim } from "../src/queue/claim.ts";
 import { pickNext, takenBranch } from "../src/queue/next.ts";
 import { requireConfig } from "../src/repo.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
-import { tempDir } from "./helpers.ts";
+import { run, tempDir } from "./helpers.ts";
 
 const MARK = "x-ready: { by: human:alice, at: 2026-11-30T09:00:00+01:00 }\n";
 const CLAIM = { change: "a", branch: "feat/a", started_at: "2026-11-30T20:00:00+01:00" };
@@ -174,5 +177,112 @@ describe("next: the pick", () => {
     expect(takenBranch(root, "feat/x")).toBe("feat/x");
     expect(takenBranch(root, "feat/y")).toBeUndefined();
     expect(takenBranch(tempDir(), "feat/x")).toBeUndefined();
+  });
+});
+
+describe("next: the command", () => {
+  // spec: specfold-queue#run-as-text
+  it("prints the action, reason, queue and hint as text", async () => {
+    const root = repo((base) => ready("c", base));
+    expect(await run(["next"], root)).toEqual({
+      code: 0,
+      stdout: [
+        "run c",
+        `reason: ${RUN_REASON}`,
+        "queue: 1 ready (low 2, high 8)",
+        "hint: 1 ready, below queue.low 2: plan more changes",
+        "",
+      ].join("\n"),
+      stderr: "",
+    });
+    expect(existsSync(join(root, RUN_FILE))).toBe(false);
+  });
+
+  // spec: specfold-queue#run-as-json
+  // spec: specfold-queue#no-queue-block
+  it("prints the pick as JSON with the default water marks", async () => {
+    const root = repo((base) => ready("c", base));
+    const result = await run(["next", "--json"], root);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({
+      ok: true,
+      action: "run",
+      change: "c",
+      reason: RUN_REASON,
+      queue: { ready: 1, low: 2, high: 8, hint: "low" },
+    });
+  });
+
+  // spec: specfold-queue#park-names-the-r7-paths
+  // spec: specfold-queue#resume-names-the-claim
+  // spec: specfold-queue#ready-change-waiting-for-a-dependency
+  it("prints the park, resume and none lines with their reasons", async () => {
+    const stale = staleBReadyC();
+    expect((await run(["next"], stale)).stdout.split("\n").slice(0, 2)).toEqual([
+      "park b",
+      "reason: needs refresh; R7 paths: src/checkout/pay.ts",
+    ]);
+    writeClaim(stale, CLAIM);
+    expect((await run(["next"], stale)).stdout.split("\n").slice(0, 2)).toEqual([
+      "resume a",
+      "reason: claimed on feat/a since 2026-11-30T20:00:00+01:00",
+    ]);
+    const waiting = repo((base) => ({ ...ready("a", base, ["b"]), ...inProgress("b") }));
+    expect((await run(["next"], waiting)).stdout.split("\n").slice(0, 2)).toEqual([
+      "none",
+      "reason: no ready change can start: a waits for b",
+    ]);
+  });
+
+  // spec: specfold-queue#empty-queue
+  it("gives none with exit 0 when no change is active", async () => {
+    const root = repo(() => ({}));
+    const text = await run(["next"], root);
+    expect(text).toMatchObject({ code: 0 });
+    expect(text.stdout.split("\n")[0]).toBe("none");
+    const json = await run(["next", "--json"], root);
+    expect(json.code).toBe(0);
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      action: "none",
+      change: null,
+      reason: "no ready changes",
+    });
+  });
+
+  // spec: specfold-queue#claim-and-release-together
+  it("rejects --claim with --release and any argument", async () => {
+    const root = repo(() => ({}));
+    const both = await run(["next", "--claim", "--release"], root);
+    expect(both.code).toBe(2);
+    expect(both.stderr).toContain("--claim and --release exclude each other");
+    const extra = await run(["next", "c"], root);
+    expect(extra.code).toBe(2);
+    expect(extra.stderr).toContain("unexpected argument 'c'");
+  });
+
+  // spec: specfold-queue#claim-a-run
+  it("claims a run on feat/<change>", async () => {
+    const root = repo((base) => ready("c", base));
+    const result = await run(["next", "--claim"], root);
+    expect(result.code).toBe(0);
+    expect(result.stdout.split("\n").slice(0, 2)).toEqual(["run c", "claimed c on feat/c"]);
+    const claim = JSON.parse(readFileSync(join(root, RUN_FILE), "utf8"));
+    expect(claim).toMatchObject({ change: "c", branch: "feat/c" });
+    expect(claim.started_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/);
+    const json = JSON.parse((await run(["next", "--claim", "--json"], root)).stdout);
+    expect(Object.keys(json)).toEqual(["ok", "action", "change", "reason", "queue"]);
+  });
+
+  // spec: specfold-queue#claim-while-claimed
+  it("resumes and leaves the claim as it is when claiming while claimed", async () => {
+    const root = repo((base) => ready("c", base));
+    const file = join(root, RUN_FILE);
+    writeClaim(root, CLAIM);
+    writeFileSync(file, readFileSync(file, "utf8").replace("\n}", ', "note": 1\n}'));
+    const before = readFileSync(file, "utf8");
+    const result = await run(["next", "--claim", "--json"], root);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({ action: "resume", change: "a" });
+    expect(readFileSync(file, "utf8")).toBe(before);
   });
 });
