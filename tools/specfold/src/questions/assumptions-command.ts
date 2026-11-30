@@ -3,13 +3,63 @@
 import { effectiveFrame } from "../autonomy/effective.ts";
 import { CATEGORIES, type Category } from "../autonomy/frame.ts";
 import { register } from "../cli.ts";
-import { UsageError } from "../errors.ts";
+import { EnvError, UsageError } from "../errors.ts";
 import { isoWithOffset } from "../new/command.ts";
-import { requireConfig } from "../repo.ts";
+import { type Config, requireConfig } from "../repo.ts";
 import { changeDir } from "../tasks/command.ts";
-import { appendEntry, logFile } from "./files.ts";
+import {
+  appendEntry,
+  type FileProblem,
+  logFile,
+  REVIEW_CATEGORY,
+  readAssumptions,
+  readQuestions,
+} from "./files.ts";
 
 const TASK = /^\d+\.\d+$/;
+
+const failOn = (problems: FileProblem[]) => {
+  const first = problems[0];
+  if (first) throw new EnvError(`${first.file}:${first.line}: ${first.message}; nothing was written`);
+};
+
+/**
+ * When the assumptions logged since the latest answered review question number `max`, the refusal message and
+ * the id of the review question it added (none while one is open); otherwise undefined.
+ */
+function limitReached(
+  config: Config,
+  change: string,
+  max: number,
+): { message: string; review: string | null } | undefined {
+  const assumptions = readAssumptions(config, change);
+  const questions = readQuestions(config, change);
+  failOn(assumptions.problems);
+  failOn(questions.problems);
+  const reviews = questions.entries.filter((q) => q.category === REVIEW_CATEGORY);
+  const reviewed = reviews.filter((q) => q.answer !== null).at(-1)?.covers;
+  const since = assumptions.entries.slice(reviewed === undefined ? 0 : Number(reviewed.slice(1)));
+  if (since.length < max) return undefined;
+  const ids = since.map((a) => a.id);
+  const last = ids[ids.length - 1] as string;
+  const open = reviews.find((q) => q.answer === null);
+  const review = open
+    ? null
+    : appendEntry(config, change, "questions", {
+        category: REVIEW_CATEGORY,
+        question: `Review the ${ids.length} assumptions logged ${reviewed === undefined ? "so far" : `since the review of ${reviewed}`} (${ids.join(", ")}): continue or revise?`,
+        options: ["continue", "revise"],
+        recommendation: null,
+        owner: "user",
+        task: "none",
+        askedAt: isoWithOffset(new Date()),
+        answer: null,
+        answeredAt: null,
+        covers: last,
+      });
+  const message = `'${change}' reached max_assumptions (${max}) with ${ids.join(", ")}; nothing was logged. The change is parked until the user answers ${open ? `the open review question ${open.id}` : `the review question ${review}`} in ${logFile(change, "questions")}`;
+  return { message, review };
+}
 
 /** The option's value as one non-empty line; a missing, empty or multi-line text is a usage error. */
 function line(values: Record<string, string | boolean | undefined>, key: string): string {
@@ -70,6 +120,8 @@ register({
       const message = `category '${category}' is asked in the frame of '${name}'; nothing was logged. Ask the user live before deciding`;
       return report(false, { effect, message }, `${message}\n`);
     }
+    const limit = limitReached(config, name, frame.maxAssumptions);
+    if (limit) return report(false, limit, `${limit.message}\n`);
 
     const id = appendEntry(config, name, "assumptions", {
       category: category as Category,
