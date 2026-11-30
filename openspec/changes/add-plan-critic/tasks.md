@@ -93,7 +93,7 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 7.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/plan-critic.md` with the considered options from its notes and the promoted backlog item
+- [x] 7.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/plan-critic.md` with the considered options from its notes and the promoted backlog item
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-plan-critic` reports no K-rule errors
 - [ ] 7.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0

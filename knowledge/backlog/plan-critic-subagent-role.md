@@ -3,7 +3,8 @@ type: Backlog Item
 title: Plan-critic subagent role
 description: A read-only subagent on a different model that reviews a brief, specs and task breakdown before the user approves the plan.
 status: draft
-state: open
+state: promoted
+change: add-plan-critic
 priority: high
 origin: interview
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T09:12:00+01:00 }
@@ -20,6 +21,8 @@ Before a change is marked ready, the critic also does a dry run over the task pa
 M8 ships five roles; for now `specfold tasks check` covers the mechanical part of the review (metadata, overlaps, cycles, size limits), and the planner reviews the rest itself. A critic on a second model pays off once plans regularly miss things the checks cannot see.
 
 Decided in M8's planning interview (2026-10-28). Promoted to high priority with the dry run on 2026-11-30, together with the ready state ([ready is an explicit marker](/decisions/explicit-ready-marker.md)): unattended runs make a plan's gaps cost more, because nobody is there to answer.
+
+Implemented by the change `add-plan-critic` (2026-11-30): the read-only `plan-critic` role on `sonnet`, the review step in the planner and `sf-plan` after the artifact checks and before the change is marked ready, and the `plan_critic` setting, on by default and reported by `status --json` ([a read-only plan critic reviews a plan before it is marked ready](/decisions/plan-critic.md), [specfold plan critic](/capabilities/specfold-plan-critic.md)).
 
 # Related
 
