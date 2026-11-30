@@ -88,6 +88,8 @@ export interface Config {
   upgradeReminder: boolean;
   /** `autonomy`: the repository's frame for what agents may decide alone; level `off` when unset. */
   autonomy: AutonomySetting;
+  /** `refresh.ignore`: globs of paths a merge may change without making a ready change stale (R7). */
+  refreshIgnore: string[];
 }
 
 export const DEFAULT_UPGRADE_MESSAGE = "chore: upgrade Specfold to v{version}";
@@ -184,6 +186,7 @@ export function loadConfig(root: string): Config {
   const stats = isRecord(data.stats) ? data.stats : {};
   const budget = isRecord(stats.budget) ? stats.budget : {};
   const upgrade = isRecord(data.upgrade) ? data.upgrade : {};
+  const refresh = isRecord(data.refresh) ? data.refresh : {};
   const channel = data.channel ?? "stable";
   if (channel !== "stable" && channel !== "next")
     throw new EnvError(`${CONFIG_FILE}: 'channel' must be 'stable' or 'next'`);
@@ -257,6 +260,7 @@ export function loadConfig(root: string): Config {
         : DEFAULT_UPGRADE_MESSAGE,
     upgradeReminder: upgrade.reminder !== false,
     autonomy: autonomy.setting,
+    refreshIgnore: stringList(refresh.ignore, "refresh.ignore"),
   };
 }
 
