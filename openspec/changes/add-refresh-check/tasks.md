@@ -23,7 +23,7 @@ scenarios: [specfold-change-check#ready-change, specfold-change-check#each-missi
 agent: implementer
 ```
 
-- [ ] 2.1 Add `change/refresh.ts` with the applicability check (`x-ready` or the new `marking` option of `ReadyOptions`, no ticked task, a base that is a commit) and the commits of `<base>..<default>` from `localBase`, and call it last from `checkReady`
+- [x] 2.1 Add `change/refresh.ts` with the applicability check (`x-ready` or the new `marking` option of `ReadyOptions`, no ticked task, a base that is a commit) and the commits of `<base>..<default>` from `localBase`, and call it last from `checkReady`
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#merge-touches-an-owned-file, specfold-change-check#unrelated-merge, specfold-change-check#started-change-not-checked and specfold-change-check#unmarked-change-not-checked
 - [ ] 2.2 Count owned globs only outside `knowledge/`, the main specs of capabilities with a delta spec and the `knowledge.md` op paths, one finding per path naming its commits and why it counts
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#main-spec-of-a-modified-capability, specfold-change-check#concept-in-the-knowledge-delta and specfold-change-check#knowledge-group-glob-ignored
