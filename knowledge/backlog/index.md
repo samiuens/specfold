@@ -20,6 +20,7 @@
 * [Measure a task run with and without graphify](measure-a-task-run-with-and-without-graphify.md) - One recorded agent task run with and without graphify, preferably on a repository much larger than the sample app, to complete M7's before/after numbers.
 * [Merged requirement length check](merged-requirement-length-check.md) - Check before archive that every requirement a change merges into the main specs stays under OpenSpec's 500 characters.
 * [Native CLI instead of Node](native-cli-instead-of-node.md) - Compare a compiled CLI (Go, Rust or a Bun-compiled binary) with the bundled scripts/specfold.mjs: install, size, platforms and the upgrade hand-off.
+* [Notify on parked questions](notify-on-parked-questions.md) - Tell the user when an unattended run parks a change with a new question, for example by desktop or chat notification.
 * [Pitfall knowledge type](pitfall-knowledge-type.md) - A Pitfall concept type for recurring agent mistakes in a repo, always returned by sf-lookup for matching areas.
 * [Plan-critic subagent role](plan-critic-subagent-role.md) - A read-only subagent on a different model that reviews a brief, specs and task breakdown before the user approves the plan.
 * [Polish from the first migration](polish-from-the-first-migration.md) - Generated header on the bundled CLI, install note on the upgrade workflow, D7 migration hint, stats skill split, merge=union doc line.
