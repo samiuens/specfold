@@ -2,7 +2,7 @@
 
 import { effectiveFrame } from "../autonomy/effective.ts";
 import { CATEGORIES, type Category } from "../autonomy/frame.ts";
-import { register } from "../cli.ts";
+import { type CommandContext, type Io, register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
 import { isoWithOffset } from "../new/command.ts";
 import { type Config, requireConfig } from "../repo.ts";
@@ -69,11 +69,44 @@ function line(values: Record<string, string | boolean | undefined>, key: string)
   return value;
 }
 
+const ADD_OPTIONS = ["category", "question", "choice", "reason", "task"] as const;
+
+/** `assumptions list`: one line per assumption, the JSON log, or the PR section with `--markdown`. */
+function list(io: Io, values: CommandContext["values"], config: Config, change: string): number {
+  if (values.json && values.markdown) throw new UsageError("--json and --markdown exclude each other");
+  const { entries, problems } = readAssumptions(config, change);
+  const assumptions = entries.map(({ line: _, ...a }) => a);
+  if (values.json) {
+    const errors = problems.length > 0 ? { errors: problems } : {};
+    io.stdout(`${JSON.stringify({ ok: problems.length === 0, change, assumptions, ...errors }, null, 2)}\n`);
+  } else if (problems.length > 0)
+    io.stdout(problems.map((p) => `${p.file}:${p.line} ${p.message}\n`).join(""));
+  else if (values.markdown)
+    io.stdout(
+      `## Assumptions\n\n${
+        assumptions.length === 0
+          ? "none\n"
+          : assumptions
+              .map(
+                (a) =>
+                  `- **${a.id}** (${a.category}, task ${a.task}): ${a.question} Choice: ${a.choice}. Reason: ${a.reason}\n`,
+              )
+              .join("")
+      }`,
+    );
+  else if (assumptions.length === 0) io.stdout("no assumptions\n");
+  else
+    io.stdout(
+      assumptions.map((a) => `${a.id}  ${a.category}  ${a.task}  ${a.question} -> ${a.choice}\n`).join(""),
+    );
+  return problems.length > 0 ? 1 : 0;
+}
+
 register({
   name: "assumptions",
-  summary: "log a decision taken inside the change's autonomy frame",
+  summary: "log a decision taken inside the change's autonomy frame, or list the logged ones",
   usage:
-    "specfold assumptions add <change> --category <id> --question <text> --choice <text> --reason <text> [--task <n>.<m>] [--json]",
+    "specfold assumptions add <change> --category <id> --question <text> --choice <text> --reason <text> [--task <n>.<m>] [--json] | list <change> [--json | --markdown]",
   options: {
     category: { type: "string" },
     question: { type: "string" },
@@ -81,11 +114,20 @@ register({
     reason: { type: "string" },
     task: { type: "string" },
     json: { type: "boolean" },
+    markdown: { type: "boolean" },
   },
   run: ({ io, values, positionals }) => {
     const [sub, change, ...rest] = positionals;
-    if (sub !== "add") throw new UsageError("missing or unknown subcommand: add");
+    if (sub !== "add" && sub !== "list") throw new UsageError("missing or unknown subcommand: add or list");
     if (rest.length > 0) throw new UsageError(`unexpected argument '${rest[0]}'`);
+    if (sub === "list") {
+      const extra = ADD_OPTIONS.find((key) => values[key] !== undefined);
+      if (extra) throw new UsageError(`assumptions list does not take --${extra}`);
+      const config = requireConfig(io.cwd);
+      changeDir(config, change);
+      return list(io, values, config, change as string);
+    }
+    if (values.markdown) throw new UsageError("assumptions add does not take --markdown");
     const category = line(values, "category");
     if (!CATEGORIES.includes(category as Category))
       throw new UsageError(`unknown category '${category}'; known: ${CATEGORIES.join(", ")}`);

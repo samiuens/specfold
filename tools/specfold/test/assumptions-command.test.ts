@@ -248,3 +248,57 @@ describe("assumption limit", () => {
     expect(read(dir, LOG)).toBeUndefined();
   });
 });
+
+describe("specfold assumptions list", () => {
+  it("prints the assumptions as JSON in file order", async () => {
+    // spec: specfold-questions#assumptions-as-json
+    const dir = repo();
+    await add(dir);
+    await add(dir, "refactor");
+    const r = await run(["assumptions", "list", "my-change", "--json"], dir);
+    expect(r.code).toBe(0);
+    const out = JSON.parse(r.stdout);
+    expect(out).toMatchObject({ ok: true, change: "my-change" });
+    expect(out.assumptions.map((a: { id: string }) => a.id)).toEqual(["A1", "A2"]);
+    expect(Object.keys(out.assumptions[0]).sort()).toEqual(
+      ["at", "category", "choice", "id", "question", "reason", "task"].sort(),
+    );
+  });
+
+  it("prints the PR section with one item per assumption", async () => {
+    // spec: specfold-questions#pr-section-with-assumptions
+    const dir = repo();
+    await add(dir, "naming", ["--task", "2.1"]);
+    const r = await run(["assumptions", "list", "my-change", "--markdown"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout.startsWith("## Assumptions\n")).toBe(true);
+    const items = r.stdout.split("\n").filter((l) => l.startsWith("- "));
+    expect(items).toHaveLength(1);
+    for (const part of ["A1", "naming", "2.1", "Name of the new flag?", "dry-run", "matches gate"])
+      expect(items[0]).toContain(part);
+  });
+
+  it("prints none in the PR section without assumptions", async () => {
+    // spec: specfold-questions#pr-section-without-assumptions
+    const r = await run(["assumptions", "list", "my-change", "--markdown"], repo());
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n").filter((l) => l !== "")).toEqual(["## Assumptions", "none"]);
+  });
+
+  it("prints one text line per assumption, or no assumptions", async () => {
+    const dir = repo();
+    expect((await run(["assumptions", "list", "my-change"], dir)).stdout).toBe("no assumptions\n");
+    await add(dir, "naming", ["--task", "2.1"]);
+    const r = await run(["assumptions", "list", "my-change"], dir);
+    expect(r.stdout).toMatch(/^A1 +naming +2\.1 +Name of the new flag\? -> dry-run$/m);
+  });
+
+  it("refuses --json with --markdown and reports a malformed file", async () => {
+    const dir = repo();
+    expect((await run(["assumptions", "list", "my-change", "--json", "--markdown"], dir)).code).toBe(2);
+    writeFileSync(join(dir, LOG), "# Assumptions\n\n## A2\n");
+    const r = await run(["assumptions", "list", "my-change", "--json"], dir);
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.stdout)).toMatchObject({ ok: false, errors: [{ file: LOG, line: 3 }] });
+  });
+});
