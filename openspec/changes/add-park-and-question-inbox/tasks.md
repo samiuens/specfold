@@ -91,7 +91,7 @@ agent: implementer
 ## 7. Skills, roles and rule texts
 
 ```yaml
-files: [.agents/skills/sf-apply/**, template/.agents/skills/sf-apply/**, .agents/skills/sf-questions/**, template/.agents/skills/sf-questions/**, .claude/skills/sf-questions, template/.claude/skills/sf-questions, .claude/agents/implementer.md, template/.claude/agents/implementer.md, .omp/agents/implementer.md, AGENTS.md, template/AGENTS.md, openspec/config.yaml, template/openspec/config.yaml, .github/pull_request_template.md, template/.github/pull_request_template.md, template/.specfold/profiles/knowledge/AGENTS.md, template/.specfold/profiles/knowledge/.github/pull_request_template.md]
+files: [.agents/skills/sf-apply/**, template/.agents/skills/sf-apply/**, .agents/skills/sf-questions/**, template/.agents/skills/sf-questions/**, .claude/skills/sf-questions, template/.claude/skills/sf-questions, .claude/agents/implementer.md, template/.claude/agents/implementer.md, .omp/agents/implementer.md, AGENTS.md, template/AGENTS.md, openspec/config.yaml, template/openspec/config.yaml, .github/pull_request_template.md, template/.github/pull_request_template.md, template/.specfold/profiles/knowledge/AGENTS.md, template/.specfold/profiles/knowledge/.github/pull_request_template.md, template/.specfold/profiles/knowledge/leftovers.json]
 depends: []
 scenarios: []
 agent: implementer
@@ -109,6 +109,8 @@ agent: implementer
   - Done when: `diff .github/pull_request_template.md template/.github/pull_request_template.md` is empty
 - [x] 7.6 Rewrite rule 1 of the knowledge profile's `AGENTS.md` for that profile and add the `Assumptions:` and `Open questions:` lines to its PR template
   - Done when: `npx vitest run test/template-profiles.test.ts` passes and `grep -n "autonomy show" template/.specfold/profiles/knowledge/AGENTS.md` prints a line
+- [ ] 7.7 Reword the apply rule "When a task is ambiguous, stop and ask the user instead of guessing." in `openspec/config.yaml` and `template/openspec/config.yaml` to follow the frame: check `specfold autonomy show <change>`; at level `off` stop and ask, otherwise decide and log inside the frame and park outside it
+  - Done when: `npx vitest run test/template-profiles.test.ts` passes (after `npx vitest run test/template-profiles.test.ts -u` regenerates `leftovers.json` if its hash changed) and `grep -n "autonomy show" openspec/config.yaml template/openspec/config.yaml` prints the apply rule of both files
 
 ## 8. Bundle and docs
 
