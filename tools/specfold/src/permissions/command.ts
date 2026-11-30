@@ -4,6 +4,7 @@ import { plural } from "../findings.ts";
 import { requireConfig } from "../repo.ts";
 import { SETTINGS_FILE } from "./render.ts";
 import { planLines, syncPermissions } from "./sync.ts";
+import { UNATTENDED_FILE } from "./unattended.ts";
 
 register({
   name: "permissions",
@@ -21,13 +22,22 @@ register({
     const check = values.check === true;
     const plan = syncPermissions(config, check);
     if (plan.conflict) throw new EnvError(`${SETTINGS_FILE} ${plan.conflict}; nothing was written`);
-    const changes = [...plan.changes, ...(plan.omp?.changes ?? [])];
+    if (plan.unattended.conflict)
+      throw new EnvError(`${UNATTENDED_FILE} ${plan.unattended.conflict}; nothing was written`);
+    const changes = [
+      ...plan.changes,
+      ...plan.unattended.changes.map((c) => ({ ...c, target: UNATTENDED_FILE })),
+      ...(plan.omp?.changes ?? []),
+    ];
     const ok = plan.problems.length === 0 && (!check || changes.length === 0);
 
     if (values.json) {
       const { target, problems } = plan;
       const omp_target = plan.omp?.target ?? null;
-      io.stdout(`${JSON.stringify({ ok, check, target, omp_target, changes, problems }, null, 2)}\n`);
+      const unattended_target = plan.unattended.target;
+      io.stdout(
+        `${JSON.stringify({ ok, check, target, omp_target, unattended_target, changes, problems }, null, 2)}\n`,
+      );
     } else {
       const lines = planLines(plan);
       const name = `permissions sync${check ? " --check" : ""}`;

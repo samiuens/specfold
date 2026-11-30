@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -109,6 +109,7 @@ describe("permissions sync: command", () => {
       check: false,
       target: ".claude/settings.json",
       omp_target: null,
+      unattended_target: ".claude/settings.unattended.json",
       problems: [],
     });
     expect(out.changes.filter((c: { to: string }) => c.to === "ask")).toEqual([
@@ -186,7 +187,12 @@ describe("permissions sync: command", () => {
       "types: []\nagents:\n  targets: []\ntools: [agents, omp]\npermissions:\n  push: allow\n",
     );
     const out = JSON.parse((await run(["permissions", "sync", "--json"], root)).stdout);
-    expect(out).toMatchObject({ ok: true, target: null, omp_target: ".omp/config.yml" });
+    expect(out).toMatchObject({
+      ok: true,
+      target: null,
+      omp_target: ".omp/config.yml",
+      unattended_target: null,
+    });
     expect(out.changes).toContainEqual({
       pattern: "git push *",
       from: "none",
@@ -264,5 +270,43 @@ describe("permissions sync: unattended rules file", () => {
     expect(settings.permissions.defaultMode).toBe("plan");
     expect(settings.permissions.deny[0]).toBe("Bash(rm -rf:*)");
     expect(settings.permissions.deny).toHaveLength(16);
+  });
+
+  // spec: specfold-permissions#broken-unattended-file
+  it("exits with 2 and writes neither file when the unattended file is broken", async () => {
+    const settings = '{ "permissions": {} }\n';
+    const root = repo(undefined, settings);
+    writeFileSync(join(root, UNATTENDED), "{ not json");
+    const result = await run(["permissions", "sync"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain(".claude/settings.unattended.json is not valid JSON");
+    expect(readFileSync(join(root, ".claude/settings.json"), "utf8")).toBe(settings);
+    expect(readFileSync(join(root, UNATTENDED), "utf8")).toBe("{ not json");
+  });
+
+  // spec: specfold-permissions#unattended-rules-out-of-date
+  it("reports missing unattended rules in check mode without writing", async () => {
+    const root = repo();
+    await run(["permissions", "sync"], root);
+    rmSync(join(root, UNATTENDED));
+    const result = await run(["permissions", "sync", "--check"], root);
+    expect(result.code).toBe(1);
+    expect(result.stdout).toContain(".claude/settings.unattended.json Bash(git push *): none -> deny");
+    expect(result.stdout).toContain("permissions sync --check: 15 changes");
+    expect(existsSync(join(root, UNATTENDED))).toBe(false);
+  });
+
+  // spec: specfold-permissions#unattended-changes-in-json
+  it("prints the unattended target and changes as JSON", async () => {
+    const root = repo();
+    const out = JSON.parse((await run(["permissions", "sync", "--json"], root)).stdout);
+    expect(out).toMatchObject({ ok: true, unattended_target: ".claude/settings.unattended.json" });
+    expect(out.changes).toContainEqual({
+      pattern: "Bash(git push *)",
+      from: "none",
+      to: "deny",
+      target: ".claude/settings.unattended.json",
+    });
+    expect(existsSync(join(root, UNATTENDED))).toBe(true);
   });
 });
