@@ -21,6 +21,7 @@
 * [specfold permissions sync](specfold-permissions.md) - Why permissions sync exists, its owned patterns per action, the push sub-action rule and where its contract lives.
   * Referenced from code: tools/specfold/src/permissions/actions.ts:1
 * [specfold profile](specfold-profile.md) - Why a repository can choose a full or a knowledge-only Specfold setup, and where the profile contract lives.
+* [specfold questions](specfold-questions.md) - Why agents log assumptions inside the frame and park a change with open questions outside it, and why the user answers them in one inbox.
 * [specfold release](specfold-release.md) - Why the kit packs its own template tarball with a checksum, checks its version fields and ships agent-readable upgrade notes.
 * [specfold schema](specfold-schema.md) - Why changes use the specfold OpenSpec schema with brief and knowledge artifacts, and where its contract lives.
 * [specfold stats](specfold-stats.md) - Why the always-loaded set is measured, what counts in it, and why OpenSpec's own skills count only toward the total.

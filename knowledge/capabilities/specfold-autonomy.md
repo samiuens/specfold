@@ -16,7 +16,7 @@ sources:
 
 # Why
 
-Unattended runs need a frame, set before the run, that says what an agent may decide alone and what parks the change ([agent latitude](/decisions/agent-latitude-levels.md)). `autonomy` in `specfold.yaml` is that frame; `specfold autonomy show [<change>]` prints the effective effect per category and where it comes from, and `specfold autonomy set <level>` changes the level. This capability only defines the frame; acting on it (the assumption log, parking, the question inbox) is the backlog item [add park and question inbox](/backlog/add-park-and-question-inbox.md).
+Unattended runs need a frame, set before the run, that says what an agent may decide alone and what parks the change ([agent latitude](/decisions/agent-latitude-levels.md)). `autonomy` in `specfold.yaml` is that frame; `specfold autonomy show [<change>]` prints the effective effect per category and where it comes from, and `specfold autonomy set <level>` changes the level. This capability defines the frame; acting on it (the assumption log, parking, the question inbox) is [specfold questions](/capabilities/specfold-questions.md), whose `assumptions add` refuses every category the frame does not delegate.
 
 # Choices made while specifying and building
 
