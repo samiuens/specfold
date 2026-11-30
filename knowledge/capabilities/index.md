@@ -18,7 +18,7 @@
 * [specfold migrate](specfold-migrate.md) - Why the mechanical steps of a migration are CLI code, and how install brings in the kit without overwriting a repository's own files.
 * [specfold new](specfold-new.md) - Why concepts are created from templates, and where the contract for specfold new lives.
 * [specfold parallel](specfold-parallel.md) - Why the subagent limit is a personal setting in files git ignores, and how init and agents set it.
-* [specfold permissions sync](specfold-permissions.md) - Why permissions sync exists, its owned patterns per action, the push sub-action rule and where its contract lives.
+* [specfold permissions sync](specfold-permissions.md) - Why permissions sync exists, its owned patterns, the push sub-action rule, the unattended profile and permissions show, and where its contract lives.
   * Referenced from code: tools/specfold/src/permissions/actions.ts:1
 * [specfold profile](specfold-profile.md) - Why a repository can choose a full or a knowledge-only Specfold setup, and where the profile contract lives.
 * [specfold questions](specfold-questions.md) - Why agents log assumptions inside the frame and park a change with open questions outside it, and why the user answers them in one inbox.
