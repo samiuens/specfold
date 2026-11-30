@@ -32,6 +32,7 @@ import { openspecBinary } from "../openspec.ts";
 import { LOCAL_SETTINGS, readLimit, writeLimit } from "../parallel/limit.ts";
 import { SETTINGS_FILE } from "../permissions/render.ts";
 import { planLines, syncPermissions } from "../permissions/sync.ts";
+import { UNATTENDED_FILE } from "../permissions/unattended.ts";
 import { inProfile } from "../profile.ts";
 import { CONFIG_FILE, loadConfig, type Profile, parseProfile, type Tool } from "../repo.ts";
 
@@ -322,6 +323,11 @@ export function runInit(o: InitOptions, plan: InitPlan): InitResult {
       path: SETTINGS_FILE,
       reason: `permissions sync: ${SETTINGS_FILE} ${permissions.conflict}`,
     });
+  else if (permissions.unattended.conflict)
+    result.skipped.push({
+      path: UNATTENDED_FILE,
+      reason: `permissions sync: ${UNATTENDED_FILE} ${permissions.unattended.conflict}`,
+    });
   else if (permissions.problems.length > 0)
     result.skipped.push({
       path: permissions.target ?? OMP_CONFIG,
@@ -330,6 +336,8 @@ export function runInit(o: InitOptions, plan: InitPlan): InitResult {
   else {
     if (permissions.text !== undefined)
       act(SETTINGS_FILE, `run permissions sync (${permissions.changes.length} rule changes)`);
+    if (permissions.unattended.text !== undefined)
+      act(UNATTENDED_FILE, `run permissions sync (${permissions.unattended.changes.length} rule changes)`);
     if (permissions.omp?.text !== undefined)
       act(OMP_CONFIG, `run permissions sync (${permissions.omp.changes.length} rule changes)`);
   }
