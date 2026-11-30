@@ -99,7 +99,7 @@ agent: implementer
   - Done when: `diff template/.claude/agents/implementer.md .claude/agents/implementer.md` is empty and `node scripts/specfold.mjs agents sync --check` exits 0
 - [x] 7.2 Make `sf-apply` log assumptions before merging, hold refused branches, handle `PARKED`, keep dispatching independent groups and add the `## Assumptions` PR section
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems and `diff -r template/.agents/skills/sf-apply .agents/skills/sf-apply` is empty
-- [ ] 7.3 Add the `sf-questions` skill in both copies and link it with `specfold agents sync` in the kit and the template
+- [x] 7.3 Add the `sf-questions` skill in both copies and link it with `specfold agents sync` in the kit and the template
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems, `diff -r template/.agents/skills/sf-questions .agents/skills/sf-questions` is empty, and `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`
 - [ ] 7.4 Rewrite rule 1 of `AGENTS.md` and `template/AGENTS.md`, and the "Rather ask than assume" context line of `openspec/config.yaml` and `template/openspec/config.yaml`, for the frame
   - Done when: `node scripts/specfold.mjs stats` names none of `AGENTS.md`, `openspec/config.yaml context` and `sf-questions` as over budget
