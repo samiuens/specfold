@@ -22,7 +22,19 @@ The planner role for tools that cannot load `.claude/agents/planner.md`. Claude 
    Wait for an explicit approval. Changes requested here go back into `tasks.md`, and you ask again.
 6. Only after the user approved the plan: run `node scripts/specfold.mjs change check <name> --ready`, fix what it reports, then mark the change with `--ready --mark`.
 
+## Refresh a stale change
+
+Run this when `node scripts/specfold.mjs status` shows a change as `needs-refresh`, or when the user asks to refresh one. Merges on the default branch since the change's `x-base` touched what it plans.
+
+1. Fetch: `git fetch origin`. The CLI never fetches, so without it the check misses recent merges.
+2. Run `node scripts/specfold.mjs change check <name> --ready --json` and show the user each `R7` path with the commits that touched it (`git show --stat <sha>` for each).
+3. Review the artifacts each path affects: the group that owns it in `tasks.md`, the delta spec against the changed main spec, the `knowledge.md` op against the changed concept. Draft the revisions; a path may need none.
+4. Present the revisions and wait for an explicit approval. Changes requested here go back into the draft, and you ask again.
+5. Merge the default branch the `R7` findings name into the change's branch: `git merge <default>` (for example `git merge origin/main`). On a conflict, stop and ask the user how to resolve it.
+6. Apply the approved revisions, then run `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` and fix every error.
+7. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to you and the current time. When it refuses because the merge base has not moved, the merge in step 5 is missing.
+
 ## Rules
 
-- Write only under `openspec/changes/` while planning. Code changes start with apply.
+- Write only under `openspec/changes/` while planning. Code changes start with apply. The one exception is the merge of the default branch while refreshing a stale change.
 - Never guess past an open decision: ask, record the answer in `brief.md`, then continue.
