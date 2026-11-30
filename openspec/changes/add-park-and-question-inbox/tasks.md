@@ -103,7 +103,7 @@ agent: implementer
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems, `diff -r template/.agents/skills/sf-questions .agents/skills/sf-questions` is empty, and `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`
 - [x] 7.4 Rewrite rule 1 of `AGENTS.md` and `template/AGENTS.md`, and the "Rather ask than assume" context line of `openspec/config.yaml` and `template/openspec/config.yaml`, for the frame
   - Done when: `node scripts/specfold.mjs stats` names none of `AGENTS.md`, `openspec/config.yaml context` and `sf-questions` as over budget
-- [ ] 7.5 Add the `Assumptions:` line to both PR templates
+- [x] 7.5 Add the `Assumptions:` line to both PR templates
   - Done when: `diff .github/pull_request_template.md template/.github/pull_request_template.md` is empty
 - [ ] 7.6 Rewrite rule 1 of the knowledge profile's `AGENTS.md` for that profile and add the `Assumptions:` and `Open questions:` lines to its PR template
   - Done when: `npx vitest run test/template-profiles.test.ts` passes and `grep -n "autonomy show" template/.specfold/profiles/knowledge/AGENTS.md` prints a line
