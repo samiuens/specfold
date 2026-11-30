@@ -9,6 +9,9 @@
   * Referenced from code: tools/specfold/src/autonomy/frame.ts:1
 * [Agent permissions declared in specfold.yaml](agent-permissions.md) - Outward-facing agent actions are declared once in specfold.yaml and rendered into Claude Code rules; prefix rules are best effort, AGENTS.md is the contract.
   * Referenced from code: tools/specfold/src/permissions/render.ts:4
+  * Referenced from code: tools/specfold/src/permissions/show.ts:5
+  * Referenced from code: tools/specfold/src/permissions/unattended.ts:14
+* [An unattended permissions profile that only tightens](unattended-permissions-profile.md) - Unattended runs get their own permissions block that only tightens; missing means deny, ask renders as deny, skills read it via permissions show.
 * [Built-in git hooks with adapters instead of lefthook](built-in-git-hooks.md) - Specfold installs its own git hooks via core.hooksPath and adds one entry to an existing hook manager instead of requiring lefthook.
 * [Claude Code skills are symlinks into .agents/skills/](skills-symlinked-for-claude.md) - specfold agents sync links each .agents/skills/<name> into .claude/skills/ instead of copying it.
 * [Code comments point to knowledge](code-comments-point-to-knowledge.md) - Code comments stay short; rationale lives in knowledge and the comment only references it with see knowledge:.
