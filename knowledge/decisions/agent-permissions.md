@@ -17,6 +17,8 @@ sources:
 
 A project declares in `specfold.yaml`, under `permissions`, which outward-facing actions an agent may take on its own. The set of actions is fixed: `push`, `force-push`, `delete-remote-branch`, `push-tags`, `open-pr`, `merge-pr` and `close-pr`. Each gets `allow`, `ask` or `deny`; a missing action counts as `ask`, and the template sets `ask` for all. `specfold permissions sync` renders the levels into Claude Code's `permissions` lists in `.claude/settings.json` ([specfold permissions sync](/capabilities/specfold-permissions.md)), and `AGENTS.md` states the same rule for every other tool. Decided by the maintainer on 2026-11-04 (change `add-agent-permissions`).
 
+These levels are for attended agents, where someone can answer `ask`. Since change `add-unattended-permissions` (2026-11-30), the same block holds a stricter `unattended` profile for runs without a user, rendered into its own committed file, `.claude/settings.unattended.json`; it may only tighten the levels above, and without it every action is `deny` ([an unattended permissions profile that only tightens](/decisions/unattended-permissions-profile.md)). The sentence in `AGENTS.md` stays about attended agents.
+
 # Why
 
 On 2026-10-29 an agent pushed a branch and opened a PR before the user had reviewed the work, because `AGENTS.md` said each feature ends with a PR and nothing said to ask first ([rather ask than assume](/decisions/rather-ask-than-assume.md)). Following [tool-neutral first](/decisions/tool-neutral-first.md), the sentence in `AGENTS.md` is the contract every tool reads; Claude Code's rules enforce it on top.
