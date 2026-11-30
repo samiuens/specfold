@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import { pickNext, takenBranch } from "../src/queue/next.ts";
+import { requireConfig } from "../src/repo.ts";
+import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
+import { tempDir } from "./helpers.ts";
+
+const MARK = "x-ready: { by: human:alice, at: 2026-11-30T09:00:00+01:00 }\n";
+const CLAIM = { change: "a", branch: "feat/a", started_at: "2026-11-30T20:00:00+01:00" };
+const RUN_REASON = "first ready change with every dependency archived";
+
+/** The files of the ready `demo` change under another name, with `x-depends-on: [deps]` and `extraMeta`. */
+function changeAs(name: string, extraMeta = "", deps: string[] = [], dir = name): Record<string, string> {
+  const meta = (content: string) =>
+    content.replace("x-depends-on: []\n", `x-depends-on: [${deps.join(", ")}]\n`) + extraMeta;
+  const files = Object.entries(readyChange()).map(([rel, content]) =>
+    rel.startsWith("openspec/changes/demo/")
+      ? [rel.replace("/demo/", `/${dir}/`), rel.endsWith(".openspec.yaml") ? meta(content) : content]
+      : [rel, content],
+  );
+  return Object.fromEntries(files);
+}
+
+/** A change marked ready on `base`. */
+const ready = (name: string, base: string, deps: string[] = []) =>
+  changeAs(name, `x-base: ${base}\n${MARK}`, deps);
+
+/** A change with task 1.1 ticked, so it is in progress. */
+function inProgress(name: string): Record<string, string> {
+  const files = changeAs(name);
+  const tasks = `openspec/changes/${name}/tasks.md`;
+  files[tasks] = (files[tasks] as string).replace("- [ ] 1.1 ", "- [x] 1.1 ");
+  return files;
+}
+
+/** A repository with the kit's OpenSpec whose changes are built by `files` from the sha of `main`. */
+function repo(files: (base: string) => Record<string, string>): string {
+  const root = gateRepo();
+  linkOpenspec(root);
+  commit(root, files(git(root, "rev-parse", "main").trim()), "plan");
+  return root;
+}
+
+/** Commits `files` on `main` as a merge would bring them and points `origin/main` at it. */
+function merge(root: string, files: Record<string, string>): void {
+  git(root, "checkout", "-q", "main");
+  commit(root, files, "merged");
+  git(root, "update-ref", "refs/remotes/origin/main", "main");
+  git(root, "checkout", "-q", "work");
+}
+
+/** A stale `b` (a file of its group 1 changed on `origin/main` after its `x-base`) and `c` ready on the new base. */
+function staleBReadyC(): string {
+  const root = repo((base) => ready("b", base));
+  merge(root, { "src/checkout/pay.ts": "export const pay = 1;\n" });
+  git(root, "merge", "-q", "main");
+  commit(root, ready("c", git(root, "rev-parse", "main").trim()), "plan c");
+  return root;
+}
+
+const pick = (root: string, claim?: typeof CLAIM) => pickNext(requireConfig(root), root, claim);
+
+describe("next: the pick", () => {
+  // spec: specfold-queue#claim-resumes-first
+  // spec: specfold-queue#resume-names-the-claim
+  it("resumes the claim ahead of a stale plan and a ready change", () => {
+    const root = staleBReadyC();
+    expect(pick(root, CLAIM)).toMatchObject({
+      action: "resume",
+      change: "a",
+      reason: "claimed on feat/a since 2026-11-30T20:00:00+01:00",
+      queue: { ready: 1 },
+    });
+  });
+
+  // spec: specfold-queue#stale-plan-parked-before-a-run
+  it("parks a stale plan before running a ready change", () => {
+    const root = staleBReadyC();
+    expect(pick(root)).toMatchObject({
+      action: "park",
+      change: "b",
+      reason: "needs refresh; R7 paths: src/checkout/pay.ts",
+    });
+  });
+
+  // spec: specfold-queue#park-names-the-r7-paths
+  it("names the R7 paths of a stale plan", () => {
+    const root = repo((base) => {
+      const b = ready("b", base);
+      const tasks = "openspec/changes/b/tasks.md";
+      b[tasks] = (b[tasks] as string)
+        .replace("files: [src/checkout/**]", "files: [src/GROUP2/**]")
+        .replace("files: [src/mail/**]", "files: [src/checkout/**]")
+        .replace("files: [src/GROUP2/**]", "files: [src/mail/**]");
+      return b;
+    });
+    merge(root, { "src/mail/send.ts": "export const send = 1;\n" });
+    expect(pick(root)).toMatchObject({
+      action: "park",
+      change: "b",
+      reason: "needs refresh; R7 paths: src/mail/send.ts",
+    });
+  });
+
+  // spec: specfold-queue#unarchived-dependency-waits
+  it("runs a change without dependencies while another waits for an unarchived one", () => {
+    const root = repo((base) => ({ ...ready("a", base, ["b"]), ...inProgress("b"), ...ready("c", base) }));
+    expect(pick(root)).toEqual({
+      action: "run",
+      change: "c",
+      reason: RUN_REASON,
+      queue: { ready: 2, low: 2, high: 8, hint: null },
+    });
+  });
+
+  // spec: specfold-queue#ready-change-waiting-for-a-dependency
+  it("names the dependency a waiting change waits for", () => {
+    const root = repo((base) => ({ ...ready("a", base, ["b"]), ...inProgress("b") }));
+    expect(pick(root)).toMatchObject({
+      action: "none",
+      change: null,
+      reason: "no ready change can start: a waits for b",
+    });
+  });
+
+  // spec: specfold-queue#archived-dependency
+  it("runs a change whose dependency is archived", () => {
+    const root = repo((base) => ({
+      ...ready("a", base, ["b"]),
+      ...changeAs("b", "", [], "archive/2026-11-01-b"),
+    }));
+    expect(pick(root)).toMatchObject({ action: "run", change: "a", reason: RUN_REASON });
+  });
+
+  // spec: specfold-queue#run-branch-exists
+  it("skips a ready change with a local feat branch", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    git(root, "branch", "feat/a");
+    expect(pick(root)).toMatchObject({ action: "run", change: "b" });
+  });
+
+  // spec: specfold-queue#remote-run-branch-exists
+  it("skips a ready change with a remote feat branch", () => {
+    const root = repo((base) => ready("a", base));
+    git(root, "update-ref", "refs/remotes/origin/feat/a", "HEAD");
+    expect(pick(root)).toMatchObject({
+      action: "none",
+      change: null,
+      reason: "no ready change can start: a has branch origin/feat/a",
+    });
+  });
+
+  // spec: specfold-queue#refresh-branch-exists
+  it("skips a stale plan with a plan branch", () => {
+    const root = staleBReadyC();
+    git(root, "branch", "plan/b");
+    expect(pick(root)).toMatchObject({ action: "run", change: "c" });
+  });
+
+  it("gives none with no ready changes", () => {
+    const root = repo(() => changeAs("p"));
+    expect(pick(root)).toEqual({
+      action: "none",
+      change: null,
+      reason: "no ready changes",
+      queue: { ready: 0, low: 2, high: 8, hint: "low" },
+    });
+  });
+
+  it("finds a local branch before the remote one, and none outside git", () => {
+    const root = repo(() => ({}));
+    git(root, "update-ref", "refs/remotes/origin/feat/x", "HEAD");
+    expect(takenBranch(root, "feat/x")).toBe("origin/feat/x");
+    git(root, "branch", "feat/x");
+    expect(takenBranch(root, "feat/x")).toBe("feat/x");
+    expect(takenBranch(root, "feat/y")).toBeUndefined();
+    expect(takenBranch(tempDir(), "feat/x")).toBeUndefined();
+  });
+});
