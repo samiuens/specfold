@@ -448,6 +448,7 @@ Rules added by later sections (same gate, same summary comment):
 | G16 | changed files whose dependent concepts were not touched or re-verified | warn (block if `block_on_drift`) | Quality loops |
 | G17 | design contradicts an open commitment; commitment withdrawn without human verification | warn / block | Backlog, deferred commitments and vision |
 | G18 | task breakdown: missing metadata, numbering errors, unknown scenarios, `depends` cycles, file overlap between parallel groups (`specfold tasks check`) | block (size limits: warn) | Task breakdown |
+| G21 | a touched change is parked (open questions in `questions.md`), or its `assumptions.md` or `questions.md` is malformed | warn (until the next major) | Parking and question inbox |
 
 Per the versioning policy, any rule added after `v1.0.0` ships as a warning first.
 
