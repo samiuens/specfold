@@ -51,7 +51,7 @@ agent: implementer
 
 - [x] 4.1 Write `template/.claude/agents/plan-critic.md` with the frontmatter and the body (opening, Read, Review, Dry run, Bash, Final message) of design.md "Role `plan-critic`", every command and finding kind spelled out as there
   - Done when: `grep -c "tasks packet" template/.claude/agents/plan-critic.md` prints at least 1, `grep -n "^model: sonnet" template/.claude/agents/plan-critic.md` and `grep -n "^effort: high" template/.claude/agents/plan-critic.md` each print a line, and `grep -c "implementer-decision" template/.claude/agents/plan-critic.md` prints at least 1
-- [ ] 4.2 Copy the role to `.claude/agents/plan-critic.md`
+- [x] 4.2 Copy the role to `.claude/agents/plan-critic.md`
   - Done when: `diff template/.claude/agents/plan-critic.md .claude/agents/plan-critic.md` prints nothing
 
 ## 5. Planner and plan skill
