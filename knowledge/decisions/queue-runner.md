@@ -4,12 +4,13 @@ title: The CLI picks the next change, the sf-run skill runs it
 description: specfold next picks the next change and records one claim; the sf-run skill runs it; branches keep run results out of the queue; water marks only hint.
 status: draft
 decision: accepted
+change: 2026-11-30-add-queue-runner
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:21:47+01:00 }
 sources:
-  - id: brief-add-queue-runner
-    resource: ../../openspec/changes/add-queue-runner/brief.md
-  - id: design-add-queue-runner
-    resource: ../../openspec/changes/add-queue-runner/design.md
+  - id: brief-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/brief.md
+  - id: design-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/design.md
 ---
 
 # Decision

@@ -3,17 +3,20 @@ type: Capability
 title: specfold queue
 description: Why specfold next only selects and a skill runs the loop, how the claim and branch skips keep one runner on track, and what the water marks signal.
 status: draft
+spec: openspec/specs/specfold-queue/spec.md
+resource: ../../openspec/specs/specfold-queue/spec.md
+change: 2026-11-30-add-queue-runner
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:21:47+01:00 }
 sources:
-  - id: proposal-add-queue-runner
-    resource: ../../openspec/changes/add-queue-runner/proposal.md
-  - id: design-add-queue-runner
-    resource: ../../openspec/changes/add-queue-runner/design.md
+  - id: proposal-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/proposal.md
+  - id: design-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/design.md
 ---
 
 # Why
 
-Ready changes pile up on the default branch once plans are marked ready and merged ([ready is an explicit marker](/decisions/explicit-ready-marker.md)). A host should work through them while nobody watches, and the user should see when to plan more and when to stop. `specfold next` names what comes next, the `sf-run` skill runs it to the end, and the `queue` water marks hint at how full the queue is ([the CLI picks the next change, the sf-run skill runs it](/decisions/queue-runner.md)). The contract lives in `openspec/specs/specfold-queue/spec.md`, created when the change `add-queue-runner` is archived.
+Ready changes pile up on the default branch once plans are marked ready and merged ([ready is an explicit marker](/decisions/explicit-ready-marker.md)). A host should work through them while nobody watches, and the user should see when to plan more and when to stop. `specfold next` names what comes next, the `sf-run` skill runs it to the end, and the `queue` water marks hint at how full the queue is ([the CLI picks the next change, the sf-run skill runs it](/decisions/queue-runner.md)). The contract lives in `openspec/specs/specfold-queue/spec.md`, created when the change `add-queue-runner` was archived.
 
 # Choices made while specifying and building
 
