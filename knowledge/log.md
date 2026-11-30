@@ -6,6 +6,7 @@
 * **Change**: 2026-11-30-add-agent-latitude-and-ready: created 6, updated 8, deprecated 0
 * **Retro**: add-agent-latitude-and-ready: 0 answers (nothing came too late, no guesses)
 * **Change**: add-park-and-question-inbox: created 2, updated 7, deprecated 0 (parking and the question inbox, drafted before archive)
+* **Change**: 2026-11-30-add-park-and-question-inbox: created 2, updated 7, deprecated 0
 
 ## 2026-11-15
 

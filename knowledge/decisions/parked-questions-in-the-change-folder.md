@@ -4,12 +4,13 @@ title: Parked questions in the change folder
 description: Assumptions and open questions are files in the change folder, written only by the orchestrator through the CLI; open questions alone make a change parked.
 status: draft
 decision: accepted
+change: 2026-11-30-add-park-and-question-inbox
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T12:00:00+01:00 }
 sources:
-  - id: brief-add-park-and-question-inbox
-    resource: ../../openspec/changes/add-park-and-question-inbox/brief.md
-  - id: design-add-park-and-question-inbox
-    resource: ../../openspec/changes/add-park-and-question-inbox/design.md
+  - id: brief-2026-11-30-add-park-and-question-inbox
+    resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/brief.md
+  - id: design-2026-11-30-add-park-and-question-inbox
+    resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/design.md
 ---
 
 # Decision
