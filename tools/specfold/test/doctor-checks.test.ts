@@ -89,6 +89,19 @@ describe("doctor: checks", () => {
     expect(d2?.message).toContain("secrets");
   });
 
+  // spec: specfold-doctor#unattended-setting-error
+  it("D2 fails on a looser unattended level, naming the key and the level", () => {
+    const repo = tempDir("valid");
+    writeFileSync(
+      join(repo, "specfold.yaml"),
+      `${readFileSync(join(repo, "specfold.yaml"), "utf8")}permissions:\n  push: ask\n  unattended:\n    push: allow\n`,
+    );
+    const d2 = check(runChecks(env(repo, healthy)), "D2");
+    expect(d2?.status).toBe("fail");
+    expect(d2?.message).toContain("permissions.unattended.push");
+    expect(d2?.message).toContain("allow");
+  });
+
   // spec: specfold-doctor#knowledge-repository-without-openspec
   it("D3 is ok without running OpenSpec in the knowledge profile", () => {
     const repo = tempDir("valid");
