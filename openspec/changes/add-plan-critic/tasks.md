@@ -11,7 +11,7 @@ agent: implementer
 
 - [x] 1.1 Add `Config.planCritic` and the `planCriticSetting` check to `repo.ts` as design.md "Setting" describes (true for a missing or null value, the message with the `JSON.stringify` value), and add `planCritic: true` to the `Config` literals of `repo.test.ts` and `change-knowledge.test.ts`
   - Done when: `npx vitest run test/repo.test.ts test/change-knowledge.test.ts` passes in `tools/specfold`, covering a missing key, `plan_critic:` with no value, `true`, `false`, and specfold-plan-critic#plan-critic-value-that-is-not-a-boolean through `specfold status`
-- [ ] 1.2 Cover D2 failing on a broken `plan_critic` setting, without a code change in `doctor/checks.ts`
+- [x] 1.2 Cover D2 failing on a broken `plan_critic` setting, without a code change in `doctor/checks.ts`
   - Done when: `npx vitest run test/doctor-checks.test.ts` covers specfold-doctor#plan-critic-setting-error, and `npm run check` in `tools/specfold` passes
 
 ## 2. Setting in status
