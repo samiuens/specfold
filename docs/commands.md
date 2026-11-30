@@ -20,6 +20,14 @@ Report stale, unverified, deprecated-linked and orphaned concepts, specs without
 specfold audit [--json]
 ```
 
+## autonomy
+
+Show the frame of what agents may decide alone, or set its level.
+
+```sh
+specfold autonomy show [<change>] [--json] | set <level> [--json]
+```
+
 ## backlog
 
 Add, list, promote and drop backlog items.
@@ -30,10 +38,10 @@ specfold backlog add <title> [--priority <p>] [--origin <text>] [--description <
 
 ## change
 
-Check a change's brief.md, knowledge.md and tasks.md.
+Check a change's brief.md, knowledge.md and tasks.md; --ready checks and --mark marks it ready.
 
 ```sh
-specfold change check <change> [--json]
+specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]
 ```
 
 ## commitments
@@ -177,7 +185,7 @@ specfold stats [<path>...] [--json]
 Show task progress per group and the next open task.
 
 ```sh
-specfold status [<change>] [--json]
+specfold status [<change>] [--ready] [--json]
 ```
 
 ## sync

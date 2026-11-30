@@ -55,9 +55,9 @@ scenarios: [specfold-tasks#progress-per-group, specfold-tasks#ready-with-a-chang
 agent: implementer
 ```
 
-- [ ] 4.1 Show a state per change in `specfold status`
+- [x] 4.1 Show a state per change in `specfold status`
   - Done when: `npx vitest run test/status-states.test.ts test/tasks-progress.test.ts` covers specfold-tasks#progress-per-group, specfold-tasks#states-per-change and specfold-tasks#marked-change-that-fails
-- [ ] 4.2 Add `specfold status --ready`, dependencies first
+- [x] 4.2 Add `specfold status --ready`, dependencies first
   - Done when: `npx vitest run test/status-states.test.ts` covers specfold-tasks#ready-with-a-change and specfold-tasks#dependencies-first
 
 ## 5. Gate rules
@@ -69,9 +69,9 @@ scenarios: [specfold-gate#unconfirmed-brief, specfold-gate#latitude-error-warns,
 agent: implementer
 ```
 
-- [ ] 5.1 Report `B5` errors as `G13` warnings
+- [x] 5.1 Report `B5` errors as `G13` warnings
   - Done when: `npx vitest run test/gate-rules.test.ts` covers specfold-gate#unconfirmed-brief and specfold-gate#latitude-error-warns
-- [ ] 5.2 Add rule G20 for touched changes marked ready
+- [x] 5.2 Add rule G20 for touched changes marked ready
   - Done when: `npx vitest run test/gate-g20.test.ts` covers specfold-gate#marked-change-no-longer-ready and specfold-gate#unmarked-change-ignored
 
 ## 6. Template, schema and skills
@@ -99,7 +99,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 7.1 Rebuild the bundle into both copies, refresh the template manifest and regenerate the command reference
+- [x] 7.1 Rebuild the bundle into both copies, refresh the template manifest and regenerate the command reference
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [ ] 7.2 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
   - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`

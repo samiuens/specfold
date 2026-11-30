@@ -51,9 +51,9 @@ var require_identity = __commonJS({
     var NODE_TYPE = /* @__PURE__ */ Symbol.for("yaml.node.type");
     var isAlias = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === ALIAS;
     var isDocument = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === DOC;
-    var isMap9 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === MAP;
+    var isMap10 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === MAP;
     var isPair = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === PAIR;
-    var isScalar3 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SCALAR;
+    var isScalar4 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SCALAR;
     var isSeq4 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SEQ;
     function isCollection2(node) {
       if (node && typeof node === "object")
@@ -75,7 +75,7 @@ var require_identity = __commonJS({
         }
       return false;
     }
-    var hasAnchor = (node) => (isScalar3(node) || isCollection2(node)) && !!node.anchor;
+    var hasAnchor = (node) => (isScalar4(node) || isCollection2(node)) && !!node.anchor;
     exports.ALIAS = ALIAS;
     exports.DOC = DOC;
     exports.MAP = MAP;
@@ -87,10 +87,10 @@ var require_identity = __commonJS({
     exports.isAlias = isAlias;
     exports.isCollection = isCollection2;
     exports.isDocument = isDocument;
-    exports.isMap = isMap9;
+    exports.isMap = isMap10;
     exports.isNode = isNode;
     exports.isPair = isPair;
-    exports.isScalar = isScalar3;
+    exports.isScalar = isScalar4;
     exports.isSeq = isSeq4;
   }
 });
@@ -4199,9 +4199,9 @@ var require_resolve_flow_collection = __commonJS({
     var blockMsg = "Block collections are not allowed within flow collections";
     var isBlock = (token) => token && (token.type === "block-map" || token.type === "block-seq");
     function resolveFlowCollection({ composeNode, composeEmptyNode }, ctx, fc, onError, tag) {
-      const isMap9 = fc.start.source === "{";
-      const fcName = isMap9 ? "flow map" : "flow sequence";
-      const NodeClass = tag?.nodeClass ?? (isMap9 ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
+      const isMap10 = fc.start.source === "{";
+      const fcName = isMap10 ? "flow map" : "flow sequence";
+      const NodeClass = tag?.nodeClass ?? (isMap10 ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
       const coll = new NodeClass(ctx.schema);
       coll.flow = true;
       const atRoot = ctx.atRoot;
@@ -4237,7 +4237,7 @@ var require_resolve_flow_collection = __commonJS({
             offset = props.end;
             continue;
           }
-          if (!isMap9 && ctx.options.strict && utilContainsNewline.containsNewline(key))
+          if (!isMap10 && ctx.options.strict && utilContainsNewline.containsNewline(key))
             onError(
               key,
               // checked by containsNewline()
@@ -4277,7 +4277,7 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap9 && !sep24 && !props.found) {
+        if (!isMap10 && !sep24 && !props.found) {
           const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep24, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
@@ -4300,7 +4300,7 @@ var require_resolve_flow_collection = __commonJS({
             startOnNewline: false
           });
           if (valueProps.found) {
-            if (!isMap9 && !props.found && ctx.options.strict) {
+            if (!isMap10 && !props.found && ctx.options.strict) {
               if (sep24)
                 for (const st of sep24) {
                   if (st === valueProps.found)
@@ -4332,7 +4332,7 @@ var require_resolve_flow_collection = __commonJS({
           const pair = new Pair.Pair(keyNode, valueNode);
           if (ctx.options.keepSourceTokens)
             pair.srcToken = collItem;
-          if (isMap9) {
+          if (isMap10) {
             const map = coll;
             if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
               onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
@@ -4348,7 +4348,7 @@ var require_resolve_flow_collection = __commonJS({
           offset = valueNode ? valueNode.range[2] : valueProps.end;
         }
       }
-      const expectedEnd = isMap9 ? "}" : "]";
+      const expectedEnd = isMap10 ? "}" : "]";
       const [ce, ...ee] = fc.end;
       let cePos = offset;
       if (ce?.source === expectedEnd)
@@ -5635,7 +5635,7 @@ var require_cst = __commonJS({
     var FLOW_END = "";
     var SCALAR = "";
     var isCollection2 = (token) => !!token && "items" in token;
-    var isScalar3 = (token) => !!token && (token.type === "scalar" || token.type === "single-quoted-scalar" || token.type === "double-quoted-scalar" || token.type === "block-scalar");
+    var isScalar4 = (token) => !!token && (token.type === "scalar" || token.type === "single-quoted-scalar" || token.type === "double-quoted-scalar" || token.type === "block-scalar");
     function prettyToken(token) {
       switch (token) {
         case BOM:
@@ -5719,7 +5719,7 @@ var require_cst = __commonJS({
     exports.FLOW_END = FLOW_END;
     exports.SCALAR = SCALAR;
     exports.isCollection = isCollection2;
-    exports.isScalar = isScalar3;
+    exports.isScalar = isScalar4;
     exports.prettyToken = prettyToken;
     exports.tokenType = tokenType;
   }
@@ -7249,7 +7249,7 @@ var require_public_api = __commonJS({
         return docs;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument9(source, options = {}) {
+    function parseDocument11(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
@@ -7268,14 +7268,14 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse15(src, reviver, options) {
+    function parse18(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
       } else if (options === void 0 && reviver && typeof reviver === "object") {
         options = reviver;
       }
-      const doc = parseDocument9(src, options);
+      const doc = parseDocument11(src, options);
       if (!doc)
         return null;
       doc.warnings.forEach((warning) => log.warn(doc.options.logLevel, warning));
@@ -7309,9 +7309,9 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document4.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse15;
+    exports.parse = parse18;
     exports.parseAllDocuments = parseAllDocuments;
-    exports.parseDocument = parseDocument9;
+    exports.parseDocument = parseDocument11;
     exports.stringify = stringify2;
   }
 });
@@ -8306,6 +8306,291 @@ import { dirname as dirname3, join as join7 } from "node:path";
 var import_yaml8 = __toESM(require_dist(), 1);
 import { existsSync as existsSync5, readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
 import { dirname as dirname2, join as join6, resolve as resolve2 } from "node:path";
+
+// src/validate/okf.ts
+var isRecord2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var baseName = (rel) => rel.slice(rel.lastIndexOf("/") + 1);
+var isConcept = (rel) => !RESERVED.has(baseName(rel));
+var okf1 = (file) => {
+  if (!isConcept(file.rel)) return [];
+  const finding3 = (message, line) => [
+    {
+      rule: "OKF-1",
+      severity: "error",
+      path: file.rel,
+      line,
+      message,
+      fix: "start the file with a YAML frontmatter block between --- lines"
+    }
+  ];
+  if (!file.hasFrontmatter) return finding3("missing YAML frontmatter", 1);
+  if (file.frontmatterError) {
+    return finding3(
+      `frontmatter is not valid YAML: ${file.frontmatterError.message}`,
+      file.frontmatterError.line
+    );
+  }
+  if (!isRecord2(file.frontmatter?.data)) return finding3("frontmatter is not a mapping", 1);
+  return [];
+};
+var okf2 = (file) => {
+  const data = file.frontmatter?.data;
+  if (!isConcept(file.rel) || !isRecord2(data)) return [];
+  if (typeof data.type === "string" && data.type.trim() !== "") return [];
+  return [
+    {
+      rule: "OKF-2",
+      severity: "error",
+      path: file.rel,
+      line: file.frontmatter?.lineOf("type") ?? 1,
+      message: "frontmatter has no non-empty 'type'",
+      fix: "add a 'type', for example 'type: Decision'"
+    }
+  ];
+};
+var okf3 = (file, line, message, fix) => ({
+  rule: "OKF-3",
+  severity: "error",
+  path: file.rel,
+  line,
+  message,
+  fix
+});
+function isCalendarDate(text3) {
+  const date = /* @__PURE__ */ new Date(`${text3}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text3;
+}
+var okf3Index = (file) => {
+  if (baseName(file.rel) !== "index.md" || !file.hasFrontmatter) return [];
+  if (file.rel !== "index.md") {
+    return [
+      okf3(
+        file,
+        1,
+        "folder index has frontmatter",
+        "remove the frontmatter; only the bundle-root index may carry okf_version"
+      )
+    ];
+  }
+  const data = file.frontmatter?.data;
+  if (!isRecord2(data)) {
+    return [
+      okf3(
+        file,
+        1,
+        "root index frontmatter is not a mapping",
+        `keep only 'okf_version: "0.2"' in the frontmatter`
+      )
+    ];
+  }
+  return Object.keys(data).filter((key) => key !== "okf_version").map(
+    (key) => okf3(
+      file,
+      file.frontmatter?.lineOf(key) ?? 1,
+      `root index frontmatter has '${key}'`,
+      `remove '${key}'; only okf_version is allowed`
+    )
+  );
+};
+var okf3Log = (file) => {
+  if (baseName(file.rel) !== "log.md") return [];
+  if (file.hasFrontmatter) {
+    return [
+      okf3(file, 1, "log.md has frontmatter", "remove the frontmatter; log.md starts with an H1 title")
+    ];
+  }
+  const findings = [];
+  let previous;
+  file.body.split("\n").forEach((text3, i) => {
+    const heading = /^## (.*)$/.exec(text3);
+    if (!heading) return;
+    const line = file.bodyStartLine + i;
+    const date = heading[1]?.trim() ?? "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isCalendarDate(date)) {
+      findings.push(
+        okf3(file, line, `log heading '${date}' is not a YYYY-MM-DD date`, "use '## YYYY-MM-DD' headings")
+      );
+      return;
+    }
+    if (previous !== void 0 && date >= previous) {
+      findings.push(
+        okf3(
+          file,
+          line,
+          `log date ${date} is not older than ${previous}`,
+          "order log dates newest first, one heading per date"
+        )
+      );
+    }
+    previous = date;
+  });
+  return findings;
+};
+
+// src/autonomy/frame.ts
+var LEVELS2 = ["off", "strict", "balanced", "broad"];
+var CATEGORIES = [
+  "naming",
+  "internal-structure",
+  "test-layout",
+  "message-wording",
+  "refactor",
+  "edge-case",
+  "dev-dependency",
+  "runtime-dependency",
+  "public-interface",
+  "scope",
+  "foreign-files",
+  "security",
+  "secrets",
+  "permissions"
+];
+var FLOOR = ["scope", "foreign-files", "security", "secrets", "permissions"];
+var DEFAULT_MAX_ASSUMPTIONS = 10;
+var DEFAULT_SETTING = {
+  level: "off",
+  levelSet: false,
+  decide: [],
+  park: [],
+  maxAssumptions: DEFAULT_MAX_ASSUMPTIONS
+};
+var isLevel = (v) => LEVELS2.includes(v);
+var isCategory = (v) => CATEGORIES.includes(v);
+function listErrors(decide, park, prefix) {
+  const errors = [];
+  for (const [key, list] of [
+    ["decide", decide],
+    ["park", park]
+  ]) {
+    for (const id of list)
+      if (!isCategory(id))
+        errors.push({
+          key,
+          message: `'${prefix}${key}' has unknown category '${String(id)}'; known: ${CATEGORIES.join(", ")}`
+        });
+  }
+  for (const id of decide)
+    if (FLOOR.includes(id))
+      errors.push({
+        key: "decide",
+        message: `'${prefix}decide' lists '${String(id)}', which is in the hard floor and never delegated`
+      });
+  for (const id of decide)
+    if (park.includes(id))
+      errors.push({
+        key: "decide",
+        message: `'${String(id)}' is in both '${prefix}decide' and '${prefix}park'`
+      });
+  return errors;
+}
+function idList(v, key, errors) {
+  if (v === void 0 || v === null) return [];
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) {
+    errors.push(`'${key}' must be a list of category ids`);
+    return [];
+  }
+  return v;
+}
+function parseAutonomy(value) {
+  if (value === void 0 || value === null) return { setting: DEFAULT_SETTING, errors: [] };
+  if (!isRecord2(value)) return { errors: ["'autonomy' must be a mapping"] };
+  const errors = [];
+  const level = value.level ?? "off";
+  if (!isLevel(level))
+    errors.push(`'autonomy.level' is '${String(level)}'; allowed values: ${LEVELS2.join(", ")}`);
+  const decide = idList(value.decide, "autonomy.decide", errors);
+  const park = idList(value.park, "autonomy.park", errors);
+  errors.push(...listErrors(decide, park, "autonomy.").map((e) => e.message));
+  const max = value.max_assumptions ?? DEFAULT_MAX_ASSUMPTIONS;
+  if (typeof max !== "number" || !Number.isInteger(max) || max < 1)
+    errors.push(`'autonomy.max_assumptions' is '${String(max)}'; it must be a positive integer`);
+  if (errors.length > 0) return { errors };
+  return {
+    setting: {
+      level,
+      levelSet: value.level !== void 0 && value.level !== null,
+      decide,
+      park,
+      maxAssumptions: max
+    },
+    errors
+  };
+}
+function parseLocalAutonomy(value, repo, file) {
+  if (value === void 0 || value === null) return { local: { park: [] }, errors: [] };
+  if (!isRecord2(value)) return { errors: [`${file}: 'autonomy' must be a mapping`] };
+  const errors = [];
+  if (value.decide !== void 0)
+    errors.push(`${file}: 'autonomy.decide' is not allowed; a personal override may only tighten the frame`);
+  let level;
+  if (value.level !== void 0) {
+    if (!isLevel(value.level))
+      errors.push(
+        `${file}: 'autonomy.level' is '${String(value.level)}'; allowed values: ${LEVELS2.join(", ")}`
+      );
+    else if (LEVELS2.indexOf(value.level) > LEVELS2.indexOf(repo.level))
+      errors.push(
+        `${file}: 'autonomy.level' is '${value.level}', above the repository's '${repo.level}'; a personal override may only tighten the frame`
+      );
+    else level = value.level;
+  }
+  const park = idList(value.park, `${file}: autonomy.park`, errors);
+  for (const id of park)
+    if (!isCategory(id))
+      errors.push(
+        `${file}: 'autonomy.park' has unknown category '${String(id)}'; known: ${CATEGORIES.join(", ")}`
+      );
+  let maxAssumptions;
+  if (value.max_assumptions !== void 0) {
+    const max = value.max_assumptions;
+    if (typeof max !== "number" || !Number.isInteger(max) || max < 1)
+      errors.push(`${file}: 'autonomy.max_assumptions' is '${String(max)}'; it must be a positive integer`);
+    else if (max > repo.maxAssumptions)
+      errors.push(
+        `${file}: 'autonomy.max_assumptions' is ${max}, above the repository's ${repo.maxAssumptions}; a personal override may only tighten the frame`
+      );
+    else maxAssumptions = max;
+  }
+  if (errors.length > 0) return { errors };
+  return {
+    local: {
+      ...level !== void 0 ? { level } : {},
+      park,
+      ...maxAssumptions !== void 0 ? { maxAssumptions } : {}
+    },
+    errors
+  };
+}
+function levelEffect(level, id) {
+  if (level === "off") return "ask";
+  const i = CATEGORIES.indexOf(id);
+  if (level === "balanced" && i < 5) return "decide";
+  if (level === "broad" && i < 7) return "decide";
+  return "park";
+}
+function resolveFrame(setting, local, brief) {
+  const level = local?.level ?? setting.level;
+  const levelSource = local?.level !== void 0 ? "local" : setting.levelSet ? "specfold.yaml" : "default";
+  const maxAssumptions = Math.min(setting.maxAssumptions, local?.maxAssumptions ?? setting.maxAssumptions);
+  const categories = CATEGORIES.map((id) => {
+    if (level === "off") return { id, effect: "ask", source: levelSource };
+    if (FLOOR.includes(id)) return { id, effect: "park", source: "floor" };
+    let entry;
+    if (brief?.decide.includes(id)) entry = { id, effect: "decide", source: "brief" };
+    else if (brief?.park.includes(id)) entry = { id, effect: "park", source: "brief" };
+    else if (setting.decide.includes(id)) entry = { id, effect: "decide", source: "specfold.yaml" };
+    else if (setting.park.includes(id)) entry = { id, effect: "park", source: "specfold.yaml" };
+    else entry = { id, effect: levelEffect(setting.level, id), source: "level" };
+    if (entry.effect === "decide" && local) {
+      const lowered = local.level !== void 0 && levelEffect(local.level, id) !== "decide";
+      if (lowered || local.park.includes(id)) entry = { id, effect: "park", source: "local" };
+    }
+    return entry;
+  });
+  return { level, levelSource, maxAssumptions, categories };
+}
+
+// src/repo.ts
 var CONFIG_FILE = "specfold.yaml";
 var PROFILES = ["full", "knowledge"];
 function parseProfile(value, source = `${CONFIG_FILE}: 'profile'`) {
@@ -8336,7 +8621,7 @@ function findRepoRoot(cwd) {
     dir = parent;
   }
 }
-var isRecord2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var positiveInt = (v, key, fallback) => {
   if (v === void 0) return fallback;
   if (typeof v !== "number" || !Number.isInteger(v) || v < 1) {
@@ -8360,7 +8645,7 @@ var DEFAULT_TEST_GLOBS = [
 ];
 function releaseSource(v) {
   if (v === void 0) return void 0;
-  if (!isRecord2(v)) throw new EnvError(`${CONFIG_FILE}: 'source' must be a mapping`);
+  if (!isRecord3(v)) throw new EnvError(`${CONFIG_FILE}: 'source' must be a mapping`);
   const text3 = (key) => {
     const value = v[key];
     if (value === void 0) return void 0;
@@ -8396,22 +8681,22 @@ function loadConfig(root) {
   } catch (error) {
     throw new EnvError(`${CONFIG_FILE}: ${error.message.split("\n")[0]}`);
   }
-  if (!isRecord2(data)) throw new EnvError(`${CONFIG_FILE}: expected a mapping at the top level`);
-  const gate = isRecord2(data.gate) ? data.gate : {};
-  const actors = isRecord2(data.actors) ? data.actors : {};
-  const tasks = isRecord2(data.tasks) ? data.tasks : {};
-  const agents = isRecord2(data.agents) ? data.agents : {};
-  const audit = isRecord2(data.audit) ? data.audit : {};
-  const hooks = isRecord2(data.hooks) ? data.hooks : {};
-  const trace = isRecord2(data.trace) ? data.trace : {};
-  const stats = isRecord2(data.stats) ? data.stats : {};
-  const budget = isRecord2(stats.budget) ? stats.budget : {};
-  const upgrade = isRecord2(data.upgrade) ? data.upgrade : {};
+  if (!isRecord3(data)) throw new EnvError(`${CONFIG_FILE}: expected a mapping at the top level`);
+  const gate = isRecord3(data.gate) ? data.gate : {};
+  const actors = isRecord3(data.actors) ? data.actors : {};
+  const tasks = isRecord3(data.tasks) ? data.tasks : {};
+  const agents = isRecord3(data.agents) ? data.agents : {};
+  const audit = isRecord3(data.audit) ? data.audit : {};
+  const hooks = isRecord3(data.hooks) ? data.hooks : {};
+  const trace = isRecord3(data.trace) ? data.trace : {};
+  const stats = isRecord3(data.stats) ? data.stats : {};
+  const budget = isRecord3(stats.budget) ? stats.budget : {};
+  const upgrade = isRecord3(data.upgrade) ? data.upgrade : {};
   const channel = data.channel ?? "stable";
   if (channel !== "stable" && channel !== "next")
     throw new EnvError(`${CONFIG_FILE}: 'channel' must be 'stable' or 'next'`);
   const extra = hooks.extra === void 0 ? {} : hooks.extra;
-  if (!isRecord2(extra))
+  if (!isRecord3(extra))
     throw new EnvError(`${CONFIG_FILE}: 'hooks.extra' must map hook names to command lists`);
   const hooksExtra = {};
   for (const [name, commands2] of Object.entries(extra)) {
@@ -8420,9 +8705,9 @@ function loadConfig(root) {
     hooksExtra[name] = stringList(commands2, `hooks.extra.${name}`);
   }
   const folders = {};
-  if (isRecord2(data.folders)) {
+  if (isRecord3(data.folders)) {
     for (const [path, info] of Object.entries(data.folders)) {
-      if (!isRecord2(info)) continue;
+      if (!isRecord3(info)) continue;
       folders[path] = {
         ...typeof info.title === "string" ? { title: info.title } : {},
         ...typeof info.description === "string" ? { description: info.description } : {}
@@ -8430,6 +8715,8 @@ function loadConfig(root) {
     }
   }
   const agentTargets = agents.targets === void 0 ? [".claude/skills"] : stringList(agents.targets, "agents.targets").map((t) => repoFolder(t, "agents.targets"));
+  const autonomy = parseAutonomy(data.autonomy);
+  if (!autonomy.setting) throw new EnvError(`${CONFIG_FILE}: ${autonomy.errors.join("; ")}`);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -8440,7 +8727,7 @@ function loadConfig(root) {
     folders,
     agentPrefix: typeof actors.agent_prefix === "string" ? actors.agent_prefix : "",
     requires: Object.fromEntries(
-      Object.entries(isRecord2(data.requires) ? data.requires : {}).filter(
+      Object.entries(isRecord3(data.requires) ? data.requires : {}).filter(
         (e) => typeof e[1] === "string"
       )
     ),
@@ -8468,7 +8755,8 @@ function loadConfig(root) {
     channel,
     source: releaseSource(data.source),
     upgradeCommitMessage: typeof upgrade.commit_message === "string" && upgrade.commit_message.trim() !== "" ? upgrade.commit_message : DEFAULT_UPGRADE_MESSAGE,
-    upgradeReminder: upgrade.reminder !== false
+    upgradeReminder: upgrade.reminder !== false,
+    autonomy: autonomy.setting
   };
 }
 function requireConfig(cwd) {
@@ -8723,7 +9011,7 @@ function detect(root) {
 var import_yaml12 = __toESM(require_dist(), 1);
 var STACK_PLACEHOLDER = /^(\s*)Stack: <filled by specfold init or sf-migrate>$/m;
 var fillStack = (configText, stack) => stack ? configText.replace(STACK_PLACEHOLDER, `$1Stack: ${stack}`) : configText;
-var isRecord3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var commandsOf = (groups) => Array.isArray(groups) ? groups.flatMap((g) => (g.hooks ?? []).map((h) => String(h.command))) : [];
 function mergeSettings(existing, template) {
   if (existing === void 0) return { text: template, changed: true };
@@ -8733,20 +9021,20 @@ function mergeSettings(existing, template) {
   } catch {
     return { conflict: "is not valid JSON" };
   }
-  if (!isRecord3(data)) return { conflict: "is not a JSON object" };
+  if (!isRecord4(data)) return { conflict: "is not a JSON object" };
   const parsed = JSON.parse(template);
   const wanted = parsed.hooks ?? {};
   const wantedDeny = (parsed.permissions?.deny ?? []).filter((rule) => !OWNED.has(rule));
-  if (data.permissions !== void 0 && !isRecord3(data.permissions))
+  if (data.permissions !== void 0 && !isRecord4(data.permissions))
     return { conflict: "has a 'permissions' value that is not an object" };
-  const permissions = isRecord3(data.permissions) ? data.permissions : {};
+  const permissions = isRecord4(data.permissions) ? data.permissions : {};
   if (permissions.deny !== void 0 && !Array.isArray(permissions.deny))
     return { conflict: "has a 'permissions.deny' value that is not a list" };
   const deny = permissions.deny ?? [];
   const missingDeny = wantedDeny.filter((rule) => !deny.includes(rule));
-  if (data.hooks !== void 0 && !isRecord3(data.hooks))
+  if (data.hooks !== void 0 && !isRecord4(data.hooks))
     return { conflict: "has a 'hooks' value that is not an object" };
-  const hooks = isRecord3(data.hooks) ? data.hooks : {};
+  const hooks = isRecord4(data.hooks) ? data.hooks : {};
   let changed = false;
   for (const [event, groups] of Object.entries(wanted)) {
     const current = hooks[event];
@@ -8758,9 +9046,9 @@ function mergeSettings(existing, template) {
     hooks[event] = [...current ?? [], ...added];
     changed = true;
   }
-  if (data.env !== void 0 && !isRecord3(data.env))
+  if (data.env !== void 0 && !isRecord4(data.env))
     return { conflict: "has an 'env' value that is not an object" };
-  const env = isRecord3(data.env) ? data.env : {};
+  const env = isRecord4(data.env) ? data.env : {};
   const missingEnv = Object.entries(parsed.env ?? {}).filter(([name]) => !(name in env));
   const missingKeys = Object.keys(parsed).filter(
     (key) => !["hooks", "permissions", "env"].includes(key) && !(key in data)
@@ -9382,126 +9670,6 @@ register({
 import { existsSync as existsSync15, readFileSync as readFileSync14 } from "node:fs";
 import { join as join20, relative as relative6, sep as sep6 } from "node:path";
 
-// src/validate/okf.ts
-var isRecord4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-var baseName = (rel) => rel.slice(rel.lastIndexOf("/") + 1);
-var isConcept = (rel) => !RESERVED.has(baseName(rel));
-var okf1 = (file) => {
-  if (!isConcept(file.rel)) return [];
-  const finding3 = (message, line) => [
-    {
-      rule: "OKF-1",
-      severity: "error",
-      path: file.rel,
-      line,
-      message,
-      fix: "start the file with a YAML frontmatter block between --- lines"
-    }
-  ];
-  if (!file.hasFrontmatter) return finding3("missing YAML frontmatter", 1);
-  if (file.frontmatterError) {
-    return finding3(
-      `frontmatter is not valid YAML: ${file.frontmatterError.message}`,
-      file.frontmatterError.line
-    );
-  }
-  if (!isRecord4(file.frontmatter?.data)) return finding3("frontmatter is not a mapping", 1);
-  return [];
-};
-var okf2 = (file) => {
-  const data = file.frontmatter?.data;
-  if (!isConcept(file.rel) || !isRecord4(data)) return [];
-  if (typeof data.type === "string" && data.type.trim() !== "") return [];
-  return [
-    {
-      rule: "OKF-2",
-      severity: "error",
-      path: file.rel,
-      line: file.frontmatter?.lineOf("type") ?? 1,
-      message: "frontmatter has no non-empty 'type'",
-      fix: "add a 'type', for example 'type: Decision'"
-    }
-  ];
-};
-var okf3 = (file, line, message, fix) => ({
-  rule: "OKF-3",
-  severity: "error",
-  path: file.rel,
-  line,
-  message,
-  fix
-});
-function isCalendarDate(text3) {
-  const date = /* @__PURE__ */ new Date(`${text3}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text3;
-}
-var okf3Index = (file) => {
-  if (baseName(file.rel) !== "index.md" || !file.hasFrontmatter) return [];
-  if (file.rel !== "index.md") {
-    return [
-      okf3(
-        file,
-        1,
-        "folder index has frontmatter",
-        "remove the frontmatter; only the bundle-root index may carry okf_version"
-      )
-    ];
-  }
-  const data = file.frontmatter?.data;
-  if (!isRecord4(data)) {
-    return [
-      okf3(
-        file,
-        1,
-        "root index frontmatter is not a mapping",
-        `keep only 'okf_version: "0.2"' in the frontmatter`
-      )
-    ];
-  }
-  return Object.keys(data).filter((key) => key !== "okf_version").map(
-    (key) => okf3(
-      file,
-      file.frontmatter?.lineOf(key) ?? 1,
-      `root index frontmatter has '${key}'`,
-      `remove '${key}'; only okf_version is allowed`
-    )
-  );
-};
-var okf3Log = (file) => {
-  if (baseName(file.rel) !== "log.md") return [];
-  if (file.hasFrontmatter) {
-    return [
-      okf3(file, 1, "log.md has frontmatter", "remove the frontmatter; log.md starts with an H1 title")
-    ];
-  }
-  const findings = [];
-  let previous;
-  file.body.split("\n").forEach((text3, i) => {
-    const heading = /^## (.*)$/.exec(text3);
-    if (!heading) return;
-    const line = file.bodyStartLine + i;
-    const date = heading[1]?.trim() ?? "";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isCalendarDate(date)) {
-      findings.push(
-        okf3(file, line, `log heading '${date}' is not a YYYY-MM-DD date`, "use '## YYYY-MM-DD' headings")
-      );
-      return;
-    }
-    if (previous !== void 0 && date >= previous) {
-      findings.push(
-        okf3(
-          file,
-          line,
-          `log date ${date} is not older than ${previous}`,
-          "order log dates newest first, one heading per date"
-        )
-      );
-    }
-    previous = date;
-  });
-  return findings;
-};
-
 // src/drift/deps.ts
 import { existsSync as existsSync11 } from "node:fs";
 import { dirname as dirname7, join as join15, relative as relative3, sep as sep3 } from "node:path";
@@ -9620,7 +9788,7 @@ import { existsSync as existsSync9 } from "node:fs";
 import { dirname as dirname5, join as join13, relative as relative2, sep as sep2 } from "node:path";
 function conceptData(file) {
   const data = file.frontmatter?.data;
-  if (!isConcept(file.rel) || !isRecord4(data)) return void 0;
+  if (!isConcept(file.rel) || !isRecord2(data)) return void 0;
   return typeof data.type === "string" && data.type.trim() !== "" ? data : void 0;
 }
 function finding(rule, file, key, message, fix) {
@@ -9715,7 +9883,7 @@ var p4 = (file) => {
   }
   const findings = [];
   const checkStamp = (key, value) => {
-    if (!isRecord4(value) || value.by === void 0 || value.at === void 0) {
+    if (!isRecord2(value) || value.by === void 0 || value.at === void 0) {
       findings.push(
         finding(
           "P4",
@@ -9756,16 +9924,16 @@ var p5 = (file) => {
   const data = conceptData(file);
   if (!data) return [];
   const checks = [];
-  if (isRecord4(data.generated))
+  if (isRecord2(data.generated))
     checks.push({ key: "generated", label: "generated.at", value: data.generated.at });
   const verified = Array.isArray(data.verified) ? data.verified : data.verified === void 0 ? [] : [data.verified];
   for (const v of verified)
-    if (isRecord4(v)) checks.push({ key: "verified", label: "verified.at", value: v.at });
+    if (isRecord2(v)) checks.push({ key: "verified", label: "verified.at", value: v.at });
   if (data.stale_after !== void 0)
     checks.push({ key: "stale_after", label: "stale_after", value: data.stale_after });
   if (Array.isArray(data.sources)) {
     for (const s of data.sources) {
-      if (isRecord4(s) && s.last_modified !== void 0) {
+      if (isRecord2(s) && s.last_modified !== void 0) {
         checks.push({ key: "sources", label: "sources.last_modified", value: s.last_modified });
       }
     }
@@ -9805,7 +9973,7 @@ var p6 = (file) => {
       )
     ];
   }
-  return data.sources.filter((s) => !isRecord4(s) || !nonEmptyString(s.resource)).map(
+  return data.sources.filter((s) => !isRecord2(s) || !nonEmptyString(s.resource)).map(
     () => finding(
       "P6",
       file,
@@ -9930,7 +10098,7 @@ var p11 = (file, ctx) => {
   }
   if (data.not !== void 0) {
     const valid = Array.isArray(data.not) && data.not.every(
-      (n) => isRecord4(n) && nonEmptyString(n.term) && nonEmptyString(n.why) && nonEmptyString(n.instead)
+      (n) => isRecord2(n) && nonEmptyString(n.term) && nonEmptyString(n.why) && nonEmptyString(n.instead)
     );
     if (!valid) {
       findings.push(
@@ -10016,7 +10184,7 @@ var p13 = (file, ctx) => {
   if (data.vision !== void 0) {
     const target = typeof data.vision === "string" ? resolveInBundle(ctx.bundleRoot, file.rel, data.vision) : void 0;
     const linked = target !== void 0 && existsSync9(target) ? parseFile(ctx.bundleRoot, relative2(ctx.bundleRoot, target).split(sep2).join("/")).frontmatter?.data : void 0;
-    const isVision = isRecord4(linked) && linked.type === "Vision";
+    const isVision = isRecord2(linked) && linked.type === "Vision";
     if (!isVision)
       add(
         "vision",
@@ -10073,7 +10241,7 @@ function bodyLinks(file, bundleRoot) {
   return links;
 }
 var l1 = (file, ctx) => {
-  if (!isConcept(file.rel) || !isRecord4(file.frontmatter?.data)) return [];
+  if (!isConcept(file.rel) || !isRecord2(file.frontmatter?.data)) return [];
   const severity = ctx.config?.blockOnBrokenLinks === false ? "warning" : "error";
   return bodyLinks(file, ctx.bundleRoot).filter((link) => !(link.abs && existsSync10(link.abs))).map((link) => ({
     rule: "L1",
@@ -10086,12 +10254,12 @@ var l1 = (file, ctx) => {
 };
 var l2 = (file, ctx) => {
   const data = file.frontmatter?.data;
-  if (!isConcept(file.rel) || !isRecord4(data)) return [];
+  if (!isConcept(file.rel) || !isRecord2(data)) return [];
   const checks = [];
   if (typeof data.resource === "string") checks.push({ key: "resource", value: data.resource });
   if (Array.isArray(data.sources)) {
     for (const s of data.sources) {
-      if (isRecord4(s) && typeof s.resource === "string") checks.push({ key: "sources", value: s.resource });
+      if (isRecord2(s) && typeof s.resource === "string") checks.push({ key: "sources", value: s.resource });
     }
   }
   return checks.filter(({ value }) => {
@@ -10117,7 +10285,7 @@ var toRepo = (repoRoot, abs) => {
 function resourcePaths(repoRoot, bundleRoot, rel, data) {
   const values = [data.resource];
   if (Array.isArray(data.sources)) {
-    for (const s of data.sources) if (isRecord4(s)) values.push(s.resource);
+    for (const s of data.sources) if (isRecord2(s)) values.push(s.resource);
   }
   return values.flatMap((value) => {
     if (typeof value !== "string" || value.trim() === "" || SCHEME.test(value)) return [];
@@ -10136,7 +10304,7 @@ function conceptDependencies(repoRoot, bundleRoot, sourceGlobs) {
     const name = entry.rel.slice(entry.rel.lastIndexOf("/") + 1);
     if (entry.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
     const data = parseFile(bundleRoot, entry.rel).frontmatter?.data;
-    if (!isRecord4(data)) continue;
+    if (!isRecord2(data)) continue;
     const file = toRepo(repoRoot, join15(bundleRoot, entry.rel)) ?? entry.rel;
     const paths = /* @__PURE__ */ new Set([
       ...resourcePaths(repoRoot, bundleRoot, entry.rel, data),
@@ -10152,9 +10320,9 @@ var coveredBy = (file, path) => file === path || file.startsWith(`${path}/`);
 // src/drift/drift.ts
 function trustTime(data) {
   const verified = Array.isArray(data.verified) ? data.verified : data.verified === void 0 ? [] : [data.verified];
-  const times = verified.map((v) => isRecord4(v) && typeof v.at === "string" ? v.at : void 0).filter((t) => t !== void 0 && !Number.isNaN(Date.parse(t)));
+  const times = verified.map((v) => isRecord2(v) && typeof v.at === "string" ? v.at : void 0).filter((t) => t !== void 0 && !Number.isNaN(Date.parse(t)));
   if (times.length > 0) return times.reduce((a, b) => Date.parse(b) > Date.parse(a) ? b : a);
-  const at = isRecord4(data.generated) ? data.generated.at : void 0;
+  const at = isRecord2(data.generated) ? data.generated.at : void 0;
   return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : void 0;
 }
 var hasHistory = (repoRoot) => gitSucceeds(repoRoot, ["rev-parse", "--verify", "--quiet", "HEAD"]);
@@ -10495,7 +10663,7 @@ function conceptsOfType(bundleRoot, type) {
     const name = entry.rel.slice(entry.rel.lastIndexOf("/") + 1);
     if (entry.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
     const data = parseFile(bundleRoot, entry.rel).frontmatter?.data;
-    if (!isRecord4(data) || data.type !== type) continue;
+    if (!isRecord2(data) || data.type !== type) continue;
     items.push({ rel: entry.rel, abs: join19(bundleRoot, entry.rel), title: text(data.title) || name, data });
   }
   return items;
@@ -10548,7 +10716,7 @@ function concepts(bundleRoot) {
     if (entry.isDir || !entry.rel.endsWith(".md") || !isConcept(entry.rel)) continue;
     const file = parseFile(bundleRoot, entry.rel);
     const data = file.frontmatter?.data;
-    if (isRecord4(data)) out.set(entry.rel, { file, data });
+    if (isRecord2(data)) out.set(entry.rel, { file, data });
   }
   return out;
 }
@@ -10570,7 +10738,7 @@ function auditBundle(config, bundleRoot, now) {
           "review the concept against its sources, then move stale_after forward or deprecate it"
         )
       );
-    const at = isRecord4(c.data.generated) ? c.data.generated.at : void 0;
+    const at = isRecord2(c.data.generated) ? c.data.generated.at : void 0;
     if (c.data.verified === void 0 && isTimestamp(at)) {
       const days = Math.floor((now.getTime() - Date.parse(at)) / DAY_MS2);
       if (days > config.unverifiedAfterDays)
@@ -10714,351 +10882,14 @@ register({
   }
 });
 
-// src/backlog/command.ts
-import { execFileSync as execFileSync4 } from "node:child_process";
-import { existsSync as existsSync17, mkdirSync as mkdirSync6, writeFileSync as writeFileSync9 } from "node:fs";
-import { dirname as dirname9, join as join22, relative as relative9, sep as sep9 } from "node:path";
-
-// src/indexes/command.ts
-import { existsSync as existsSync16, readFileSync as readFileSync15, writeFileSync as writeFileSync8 } from "node:fs";
-import { join as join21, relative as relative8, sep as sep8 } from "node:path";
-
-// src/indexes/generate.ts
-import { basename, relative as relative7, sep as sep7 } from "node:path";
-var LOG_ENTRY = "* [Log](log.md) - Dated record of changes to this bundle";
-var byCodeUnit = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-var isRecord5 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-var oneLine = (v) => typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/g, " ").trim() : void 0;
-function folderTitle(config, folder, fallbackName) {
-  const configured = config.folders[folder]?.title;
-  if (configured) return configured;
-  const words2 = fallbackName.replace(/-/g, " ");
-  return words2.charAt(0).toUpperCase() + words2.slice(1);
-}
-function generateIndexes(bundleRoot, config, refs = /* @__PURE__ */ new Map()) {
-  const entries = walk(bundleRoot);
-  const folders = ["", ...entries.filter((e) => e.isDir).map((e) => e.rel)];
-  const repoRel = (rel) => relative7(config.root, `${bundleRoot}${sep7}${rel}`).split(sep7).join("/");
-  const findings = [];
-  const concepts2 = /* @__PURE__ */ new Set();
-  const indexes = /* @__PURE__ */ new Map();
-  const typeOrder = (t) => {
-    const i = config.types.indexOf(t);
-    return i === -1 ? config.types.length : i;
-  };
-  for (const folder of folders) {
-    const prefix = folder ? `${folder}/` : "";
-    const children = entries.filter(
-      (e) => e.rel.startsWith(prefix) && !e.rel.slice(prefix.length).includes("/")
-    );
-    const subfolders = children.filter((e) => e.isDir).map((e) => e.rel);
-    const items = [];
-    for (const child of children) {
-      const name = child.rel.slice(prefix.length);
-      if (child.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
-      const parsed = parseFile(bundleRoot, child.rel);
-      const data = parsed.frontmatter?.data;
-      const type = isRecord5(data) ? oneLine(data.type) : void 0;
-      if (!isRecord5(data) || type === void 0) {
-        const why = parsed.frontmatterError ? `invalid frontmatter: ${parsed.frontmatterError.message}` : "no frontmatter or no 'type'";
-        findings.push({
-          rule: "I1",
-          severity: "error",
-          path: repoRel(child.rel),
-          line: parsed.frontmatterError?.line ?? 1,
-          message: `left out of the index: ${why}`,
-          fix: "fix the frontmatter; 'specfold validate' shows the details"
-        });
-        continue;
-      }
-      concepts2.add(child.rel);
-      items.push({
-        file: name,
-        type,
-        title: oneLine(data.title) ?? name.slice(0, -3),
-        description: oneLine(data.description),
-        deprecated: data.status === "deprecated"
-      });
-    }
-    const blocks = [];
-    if (subfolders.length > 0) {
-      const lines3 = subfolders.map((sub) => {
-        const name = sub.slice(prefix.length);
-        const description = config.folders[sub]?.description;
-        return `* [${folderTitle(config, sub, name)}](${name}/)${description ? ` - ${description}` : ""}`;
-      });
-      blocks.push(["# Sections", "", ...lines3].join("\n"));
-    }
-    const types = [...new Set(items.map((i) => i.type))].sort(
-      (a, b) => typeOrder(a) - typeOrder(b) || byCodeUnit(a, b)
-    );
-    for (const type of types) {
-      const group = items.filter((i) => i.type === type).sort(
-        (a, b) => byCodeUnit(a.title.toLowerCase(), b.title.toLowerCase()) || byCodeUnit(a.file, b.file)
-      );
-      const lines3 = group.flatMap((i) => [
-        `* [${i.title}](${i.file})${i.deprecated ? " (deprecated)" : ""}${i.description ? ` - ${i.description}` : ""}`,
-        ...(refs.get(`${prefix}${i.file}`) ?? []).map((loc) => `  * Referenced from code: ${loc}`)
-      ]);
-      blocks.push([`# ${type}`, "", ...lines3].join("\n"));
-    }
-    const hasLog = folder === "" && entries.some((e) => !e.isDir && e.rel === "log.md");
-    if (blocks.length === 0) {
-      const title = folder ? folderTitle(config, folder, folder.slice(folder.lastIndexOf("/") + 1)) : folderTitle(config, "", basename(bundleRoot));
-      blocks.push(`# ${title}
-
-No concepts yet.`);
-    }
-    if (hasLog) blocks.push(`# Log
-
-${LOG_ENTRY}`);
-    if (folder === "") blocks.unshift('---\nokf_version: "0.2"\n---');
-    indexes.set(`${prefix}index.md`, `${blocks.join("\n\n")}
-`);
-  }
-  return { indexes, findings, concepts: concepts2 };
-}
-
-// src/indexes/command.ts
-function syncIndexes(repoRoot, bundleRoot, generated, check2) {
-  const changed = [];
-  for (const [rel, content] of [...generated].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
-    const abs = join21(bundleRoot, rel);
-    if (existsSync16(abs) && readFileSync15(abs, "utf8") === content) continue;
-    if (!check2) writeFileSync8(abs, content);
-    changed.push(relative8(repoRoot, abs).split(sep8).join("/"));
-  }
-  return changed;
-}
-register({
-  name: "index",
-  summary: "generate every index.md of the knowledge bundle",
-  usage: "specfold index [--check] [--bundle <dir>] [--json]",
-  options: { check: { type: "boolean" }, bundle: { type: "string" }, json: { type: "boolean" } },
-  run: ({ io, values }) => {
-    const config = requireConfig(io.cwd);
-    const bundleRoot = resolveBundleRoot(io.cwd, values.bundle, config);
-    const refs = scanReferences(config.root, config.sourceGlobs);
-    const { indexes, findings, concepts: concepts2 } = generateIndexes(bundleRoot, config, locationsByConcept(refs));
-    for (const ref of refs) {
-      if (concepts2.has(ref.concept)) continue;
-      findings.push({
-        rule: "I2",
-        severity: "warning",
-        path: ref.file,
-        line: ref.line,
-        message: `reference to missing concept /${ref.concept}`,
-        fix: "point the comment at an existing concept or create it"
-      });
-    }
-    const check2 = values.check === true;
-    const changed = syncIndexes(config.root, bundleRoot, indexes, check2);
-    const written = check2 ? [] : changed;
-    const outdated = check2 ? changed : [];
-    const sorted = sortFindings(findings);
-    const { errors, warnings } = countBySeverity(sorted);
-    const ok2 = errors === 0 && outdated.length === 0;
-    if (values.json) {
-      io.stdout(`${JSON.stringify({ ok: ok2, written, outdated, findings: sorted }, null, 2)}
-`);
-    } else {
-      const counted = check2 ? `${outdated.length} outdated` : `${written.length} written`;
-      const lines3 = [
-        ...written.map((p) => `wrote ${p}`),
-        ...outdated.map((p) => `outdated ${p}`),
-        ...sorted.filter((f) => f.severity === "error").map(findingLine),
-        `${plural(indexes.size, "index")}, ${counted}: ${plural(errors, "error")}, ${plural(warnings, "warning")}`
-      ];
-      io.stdout(`${lines3.join("\n")}
-`);
-    }
-    return ok2 ? 0 : 1;
-  }
-});
-
-// src/backlog/command.ts
-var STATES = ["open", "promoted", "dropped"];
-var PRIORITIES2 = ["low", "medium", "high"];
-var CHANGE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-var kebab = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-var str = (v) => typeof v === "string" ? v : "";
-function writeIndexes(config, bundleRoot) {
-  const refs = scanReferences(config.root, config.sourceGlobs);
-  const { indexes } = generateIndexes(bundleRoot, config, locationsByConcept(refs));
-  return syncIndexes(config.root, bundleRoot, indexes, false);
-}
-function newChange(root, name) {
-  const bin = openspecBinary(root);
-  try {
-    execFileSync4(bin.command, ["new", "change", name], {
-      cwd: root,
-      stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, NO_COLOR: "1" }
-    });
-  } catch (error) {
-    const e = error;
-    if (e.code === "ENOENT") throw new EnvError(`openspec is not installed (looked for ${bin.command})`);
-    const reason = String(e.stderr ?? "").trim().split("\n").at(-1);
-    throw new EnvError(`openspec new change ${name} failed${reason ? `: ${reason}` : ""}`);
-  }
-}
-register({
-  name: "backlog",
-  summary: "add, list, promote and drop backlog items",
-  usage: "specfold backlog add <title> [--priority <p>] [--origin <text>] [--description <text>] | list [--state <state>] | promote <item> [--name <change>] | drop <item> --reason <text>  [--json]",
-  options: {
-    priority: { type: "string" },
-    origin: { type: "string" },
-    description: { type: "string" },
-    state: { type: "string" },
-    name: { type: "string" },
-    reason: { type: "string" },
-    json: { type: "boolean" }
-  },
-  run: ({ io, values, positionals }) => {
-    const [sub, ...args] = positionals;
-    const config = requireConfig(io.cwd);
-    const bundleRoot = resolveBundleRoot(io.cwd, void 0, config);
-    const shown = (abs) => relative9(config.root, abs).split(sep9).join("/");
-    const print = (lines3, json2) => io.stdout(values.json ? `${JSON.stringify(json2, null, 2)}
-` : `${lines3.join("\n")}
-`);
-    const refuse = (item, message) => {
-      if (values.json)
-        io.stdout(`${JSON.stringify({ ok: false, item: shown(item.abs), error: message }, null, 2)}
-`);
-      else io.stderr(`specfold: ${shown(item.abs)}: ${message}
-`);
-      return 1;
-    };
-    const one = (what) => {
-      if (args.length !== 1) throw new UsageError(`expected one ${what}`);
-      return findItem(config.root, bundleRoot, "backlog", args[0]);
-    };
-    switch (sub) {
-      case "add": {
-        const title = args.join(" ").trim();
-        const slug = kebab(title);
-        if (!slug) throw new UsageError("missing title: specfold backlog add <title>");
-        const priority = values.priority ?? "medium";
-        if (!PRIORITIES2.includes(priority))
-          throw new UsageError(`priority must be one of ${PRIORITIES2.join(", ")}, got '${priority}'`);
-        const description = values.description;
-        if (description === void 0)
-          checkDescription(title, "the title, used as the description,", "pass a shorter --description");
-        else checkDescription(description);
-        const abs = join22(bundleRoot, "backlog", `${slug}.md`);
-        if (existsSync17(abs)) {
-          io.stderr(`specfold: ${shown(abs)} already exists
-`);
-          return 1;
-        }
-        const model = process.env.SPECFOLD_MODEL;
-        const by = model ? agentBy(config, model) : "process:specfold-backlog";
-        const origin = values.origin;
-        mkdirSync6(dirname9(abs), { recursive: true });
-        writeFileSync9(
-          abs,
-          renderConcept(config.root, {
-            type: "Backlog Item",
-            title,
-            description: description ?? title,
-            by,
-            now: /* @__PURE__ */ new Date(),
-            ...origin ? { origin } : {}
-          })
-        );
-        if (priority !== "medium") setKeys(abs, { priority });
-        const indexes = writeIndexes(config, bundleRoot);
-        print([`created ${shown(abs)}`, ...indexes.map((p) => `updated ${p}`)], {
-          ok: true,
-          created: shown(abs),
-          indexes
-        });
-        return 0;
-      }
-      case "list": {
-        if (args.length > 0) throw new UsageError(`unexpected argument '${args[0]}'`);
-        const state = values.state ?? "open";
-        if (state !== "all" && !STATES.includes(state))
-          throw new UsageError(`state must be one of ${[...STATES, "all"].join(", ")}, got '${state}'`);
-        const rank = (i) => {
-          const at = PRIORITIES2.indexOf(str(i.data.priority));
-          return at === -1 ? PRIORITIES2.length : PRIORITIES2.length - 1 - at;
-        };
-        const items = listItems(bundleRoot, "backlog").filter((i) => state === "all" || i.data.state === state).sort((a, b) => rank(a) - rank(b) || (a.rel < b.rel ? -1 : 1));
-        const rows = items.map((i) => [str(i.data.state), str(i.data.priority), shown(i.abs), i.title]);
-        const widths = [0, 1, 2].map((c) => Math.max(0, ...rows.map((r) => r[c].length)));
-        print(
-          rows.length === 0 ? [`no ${state === "all" ? "" : `${state} `}backlog items`] : rows.map(
-            (r) => r.map((cell3, c) => c < 3 ? cell3.padEnd(widths[c]) : cell3).join("  ")
-          ),
-          {
-            items: items.map((i) => ({
-              path: shown(i.abs),
-              title: i.title,
-              state: i.data.state ?? null,
-              priority: i.data.priority ?? null,
-              origin: i.data.origin ?? null,
-              change: i.data.change ?? null
-            }))
-          }
-        );
-        return 0;
-      }
-      case "promote": {
-        const item = one("item: specfold backlog promote <item> [--name <change>]");
-        const name = values.name ?? item.rel.slice(item.rel.lastIndexOf("/") + 1, -3);
-        if (!CHANGE_NAME.test(name) || name === "archive")
-          throw new UsageError(`'${name}' is not a change name (kebab-case)`);
-        if (item.data.state !== "open")
-          return refuse(item, `state is '${str(item.data.state)}'; only open items are promoted`);
-        const changeDir2 = join22(config.root, "openspec", "changes", name);
-        if (existsSync17(changeDir2)) return refuse(item, `change '${name}' already exists`);
-        newChange(config.root, name);
-        setKeys(item.abs, { state: "promoted", change: name });
-        const next = `run the planning interview (sf-interview) for ${name}, seeded with ${shown(item.abs)}`;
-        print(
-          [
-            `created ${shown(changeDir2)}/`,
-            `${shown(item.abs)}: state promoted, change ${name}`,
-            `next: ${next}`
-          ],
-          {
-            ok: true,
-            item: shown(item.abs),
-            change: name,
-            next
-          }
-        );
-        return 0;
-      }
-      case "drop": {
-        const item = one("item: specfold backlog drop <item> --reason <text>");
-        const reason = (values.reason ?? "").trim();
-        if (!reason) throw new UsageError("missing --reason: say why the item is dropped");
-        if (item.data.state !== "open")
-          return refuse(item, `state is '${str(item.data.state)}'; only open items are dropped`);
-        setKeys(item.abs, { state: "dropped", reason });
-        print([`${shown(item.abs)}: state dropped`], { ok: true, item: shown(item.abs), reason });
-        return 0;
-      }
-      default:
-        throw new UsageError(
-          sub ? `unknown backlog subcommand '${sub}'` : "missing subcommand: add, list, promote or drop"
-        );
-    }
-  }
-});
-
-// src/change/command.ts
-var import_yaml19 = __toESM(require_dist(), 1);
-import { existsSync as existsSync25, readFileSync as readFileSync22 } from "node:fs";
-import { join as join30 } from "node:path";
+// src/autonomy/command.ts
+var import_yaml20 = __toESM(require_dist(), 1);
+import { readFileSync as readFileSync22 } from "node:fs";
+import { join as join29 } from "node:path";
 
 // src/tasks/command.ts
-import { existsSync as existsSync23, readFileSync as readFileSync20, statSync as statSync5 } from "node:fs";
-import { join as join28 } from "node:path";
+import { existsSync as existsSync21, readFileSync as readFileSync19, statSync as statSync5 } from "node:fs";
+import { join as join26 } from "node:path";
 
 // src/tasks/git.ts
 var RECORD = "";
@@ -11160,12 +10991,46 @@ function checkTrailers(tasks, commits, ctx) {
 }
 
 // src/tasks/packet.ts
-import { existsSync as existsSync21, readFileSync as readFileSync19 } from "node:fs";
-import { join as join26 } from "node:path";
+import { existsSync as existsSync19, readFileSync as readFileSync18 } from "node:fs";
+import { join as join24 } from "node:path";
 
 // src/change/brief.ts
-import { existsSync as existsSync18, readFileSync as readFileSync16 } from "node:fs";
-import { join as join23 } from "node:path";
+import { existsSync as existsSync16, readFileSync as readFileSync15 } from "node:fs";
+import { join as join21 } from "node:path";
+
+// src/autonomy/brief.ts
+var import_yaml17 = __toESM(require_dist(), 1);
+var LATITUDE_SECTION = "Agent latitude";
+function parseLatitude(section2) {
+  const problems = [];
+  const lists = {};
+  for (const { text: text3, line } of section2.lines) {
+    if (text3.trim() === "") continue;
+    const m = /^\s*(decide|park):(.*)$/.exec(text3);
+    let value;
+    try {
+      value = m ? (0, import_yaml17.parse)(m[2].trim() || "[]") ?? [] : void 0;
+    } catch {
+      value = void 0;
+    }
+    if (!m || !Array.isArray(value) || !value.every((x) => typeof x === "string")) {
+      problems.push({ line, message: `'${text3.trim()}' is not 'decide: [<ids>]' or 'park: [<ids>]'` });
+      continue;
+    }
+    const key = m[1];
+    if (lists[key]) problems.push({ line, message: `'${key}' appears more than once` });
+    else lists[key] = { ids: value, line };
+  }
+  const decide = lists.decide?.ids ?? [];
+  const park = lists.park?.ids ?? [];
+  const at = section2.line;
+  for (const { key, message } of listErrors(decide, park, ""))
+    problems.push({ line: lists[key]?.line ?? at, message: `Agent latitude: ${message}` });
+  if (problems.length > 0) return { problems };
+  return { latitude: { decide, park }, problems };
+}
+
+// src/change/brief.ts
 var BRIEF_SECTIONS = ["Wish", "Decisions", "Out of scope", "Open questions", "Confirmation"];
 var SHORT_SECTIONS = ["Wish", "Confirmation"];
 var HUMAN2 = /^human:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
@@ -11189,8 +11054,8 @@ function checkBrief(bundleRoot, dir, change, skipSpecs) {
   const file = `openspec/changes/${change}/brief.md`;
   const out = [];
   const add = (rule, line, message, fix, severity = "error") => out.push({ rule, severity, file, group: null, task: null, line, message, fix });
-  const path = join23(dir, "brief.md");
-  if (!existsSync18(path)) {
+  const path = join21(dir, "brief.md");
+  if (!existsSync16(path)) {
     add(
       "B0",
       null,
@@ -11199,7 +11064,7 @@ function checkBrief(bundleRoot, dir, change, skipSpecs) {
     );
     return out;
   }
-  const sections = splitSections(readFileSync16(path, "utf8"));
+  const sections = splitSections(readFileSync15(path, "utf8"));
   for (const name of skipSpecs ? SHORT_SECTIONS : BRIEF_SECTIONS) {
     if (!sections.has(name))
       add(
@@ -11272,35 +11137,43 @@ function checkBrief(bundleRoot, dir, change, skipSpecs) {
         `decision ${label2} has source '${source}'`,
         "use user, delegated or knowledge:/<path>.md"
       );
-    else if (m[1] && !existsSync18(join23(bundleRoot, m[1])))
+    else if (m[1] && !existsSync16(join21(bundleRoot, m[1])))
       add("B4", row.line, `decision ${label2} cites missing concept /${m[1]}`, "point at an existing concept");
   }
+  const latitude = sections.get(LATITUDE_SECTION);
+  for (const problem of latitude ? parseLatitude(latitude).problems : [])
+    add(
+      "B5",
+      problem.line,
+      problem.message,
+      "list known category ids, never scope, foreign-files, security, secrets or permissions in decide, and each id once"
+    );
   return out;
 }
 
 // src/trace/specs.ts
-import { existsSync as existsSync20, readFileSync as readFileSync18 } from "node:fs";
-import { join as join25 } from "node:path";
+import { existsSync as existsSync18, readFileSync as readFileSync17 } from "node:fs";
+import { join as join23 } from "node:path";
 
 // src/tasks/scenarios.ts
-import { existsSync as existsSync19, readFileSync as readFileSync17 } from "node:fs";
-import { join as join24 } from "node:path";
+import { existsSync as existsSync17, readFileSync as readFileSync16 } from "node:fs";
+import { join as join22 } from "node:path";
 var SCENARIO = /^#### Scenario:\s*(.+?)\s*$/gm;
 var scenarioSlug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 function collect(specsDir, into) {
-  if (!existsSync19(specsDir)) return;
+  if (!existsSync17(specsDir)) return;
   for (const rel of walkFiles(specsDir)) {
     if (!rel.endsWith("/spec.md")) continue;
     const capability = rel.slice(0, -"/spec.md".length);
-    for (const m of readFileSync17(join24(specsDir, rel), "utf8").matchAll(SCENARIO)) {
+    for (const m of readFileSync16(join22(specsDir, rel), "utf8").matchAll(SCENARIO)) {
       into.add(`${capability}#${scenarioSlug(m[1])}`);
     }
   }
 }
 function knownScenarioIds(repoRoot, changeDir2) {
   const ids = /* @__PURE__ */ new Set();
-  collect(join24(changeDir2, "specs"), ids);
-  collect(join24(repoRoot, "openspec", "specs"), ids);
+  collect(join22(changeDir2, "specs"), ids);
+  collect(join22(repoRoot, "openspec", "specs"), ids);
   return ids;
 }
 
@@ -11339,33 +11212,33 @@ ${requirement}`);
 }
 function parseSpecs(repoRoot, specsRel, delta) {
   const parsed = { scenarios: [], removed: /* @__PURE__ */ new Set() };
-  const dir = join25(repoRoot, specsRel);
-  if (!existsSync20(dir)) return parsed;
+  const dir = join23(repoRoot, specsRel);
+  if (!existsSync18(dir)) return parsed;
   for (const rel of walkFiles(dir)) {
     if (!rel.endsWith("/spec.md")) continue;
     const capability = rel.slice(0, -"/spec.md".length);
-    parseSpec(readFileSync18(join25(dir, rel), "utf8"), capability, `${specsRel}/${rel}`, delta, parsed);
+    parseSpec(readFileSync17(join23(dir, rel), "utf8"), capability, `${specsRel}/${rel}`, delta, parsed);
   }
   return parsed;
 }
 var changedScenarios = (parsed) => parsed.scenarios.filter((s) => s.section === "ADDED" || s.section === "MODIFIED");
 
 // src/tasks/parse.ts
-var import_yaml17 = __toESM(require_dist(), 1);
+var import_yaml18 = __toESM(require_dist(), 1);
 var FOLLOW_UP = "Workflow follow-up";
 var GROUP = /^## (\d+)\. (.+?)\s*$/;
 var H2 = /^## (.*?)\s*$/;
 var TASK = /^- \[([ xX])\] (\d+)\.(\d+)(?: (.*))?$/;
 var DONE = /^\s+- Done when:(.*)$/;
-var isRecord6 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord5 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function parseMeta(source) {
   let data;
   try {
-    data = (0, import_yaml17.parse)(source);
+    data = (0, import_yaml18.parse)(source);
   } catch (error) {
     return { error: `metadata is not valid YAML: ${error.message.split("\n")[0]}` };
   }
-  if (!isRecord6(data)) return { error: "metadata must be a mapping" };
+  if (!isRecord5(data)) return { error: "metadata must be a mapping" };
   const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
   if (data.files === void 0) return { error: "metadata has no 'files'" };
   if (!strings(data.files)) return { error: "'files' must be a list of globs" };
@@ -11447,16 +11320,16 @@ function parseTasks(text3) {
 var CONCEPT_LINK = /\]\((\/[a-z0-9][a-z0-9/-]*\.md)\)/g;
 var section = (text3, name) => (splitSections(text3).get(name)?.lines.map((l) => l.text).join("\n") ?? "").trim();
 function scenarioText(root, s) {
-  const lines3 = readFileSync19(join26(root, s.spec), "utf8").split("\n");
+  const lines3 = readFileSync18(join24(root, s.spec), "utf8").split("\n");
   const end = lines3.findIndex((l, i) => i >= s.line && /^#{1,4}\s/.test(l));
   return lines3.slice(s.line - 1, end === -1 ? void 0 : end).join("\n").trim();
 }
 function buildPacket(config, change, groupNumber) {
   const dir = changeDir(config, change);
   const rel = `openspec/changes/${change}`;
-  const tasksPath = join26(dir, "tasks.md");
-  if (!existsSync21(tasksPath)) throw new UsageError(`change '${change}' has no tasks.md`);
-  const groups = parseTasks(readFileSync19(tasksPath, "utf8")).groups;
+  const tasksPath = join24(dir, "tasks.md");
+  if (!existsSync19(tasksPath)) throw new UsageError(`change '${change}' has no tasks.md`);
+  const groups = parseTasks(readFileSync18(tasksPath, "utf8")).groups;
   const group = groups.find((g) => g.number === groupNumber);
   if (!group)
     throw new UsageError(
@@ -11466,7 +11339,7 @@ function buildPacket(config, change, groupNumber) {
     ...parseSpecs(config.root, `${rel}/specs`, true).scenarios,
     ...parseSpecs(config.root, "openspec/specs", false).scenarios
   ];
-  const read = (name) => existsSync21(join26(dir, name)) ? readFileSync19(join26(dir, name), "utf8") : "";
+  const read = (name) => existsSync19(join24(dir, name)) ? readFileSync18(join24(dir, name), "utf8") : "";
   const proposal = read("proposal.md");
   const brief = read("brief.md");
   return {
@@ -11536,8 +11409,8 @@ function renderPacket(p) {
 }
 
 // src/tasks/rules.ts
-import { existsSync as existsSync22 } from "node:fs";
-import { join as join27 } from "node:path";
+import { existsSync as existsSync20 } from "node:fs";
+import { join as join25 } from "node:path";
 
 // src/tasks/overlap.ts
 var WILDCARD = /[*?{[]/;
@@ -11739,7 +11612,7 @@ function checkStatic(tasks, ctx) {
         );
     }
     const agent = group.meta?.agent;
-    if (agent && agent !== DEFAULT_AGENT && !existsSync22(join27(ctx.repoRoot, ".claude", "agents", `${agent}.md`))) {
+    if (agent && agent !== DEFAULT_AGENT && !existsSync20(join25(ctx.repoRoot, ".claude", "agents", `${agent}.md`))) {
       add(
         "T7",
         "warning",
@@ -11821,21 +11694,21 @@ function checkStatic(tasks, ctx) {
 }
 
 // src/tasks/command.ts
-var CHANGE_NAME2 = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var CHANGE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function changeDir(config, change) {
   if (!change) throw new UsageError("missing change name");
-  if (!CHANGE_NAME2.test(change) || change === "archive")
+  if (!CHANGE_NAME.test(change) || change === "archive")
     throw new UsageError(`'${change}' is not a change name (kebab-case)`);
-  const dir = join28(config.root, "openspec", "changes", change);
-  if (!existsSync23(dir) || !statSync5(dir).isDirectory())
+  const dir = join26(config.root, "openspec", "changes", change);
+  if (!existsSync21(dir) || !statSync5(dir).isDirectory())
     throw new EnvError(`unknown change '${change}': no folder openspec/changes/${change}/`);
   return dir;
 }
 function checkChangeTasks(config, change, base) {
   const dir = changeDir(config, change);
   const file = `openspec/changes/${change}/tasks.md`;
-  const path = join28(dir, "tasks.md");
-  if (!existsSync23(path)) {
+  const path = join26(dir, "tasks.md");
+  if (!existsSync21(path)) {
     return [
       {
         rule: "T0",
@@ -11849,7 +11722,7 @@ function checkChangeTasks(config, change, base) {
       }
     ];
   }
-  const tasks = parseTasks(readFileSync20(path, "utf8"));
+  const tasks = parseTasks(readFileSync19(path, "utf8"));
   const findings = checkStatic(tasks, {
     repoRoot: config.root,
     file,
@@ -11909,16 +11782,489 @@ register({
   }
 });
 
+// src/autonomy/effective.ts
+import { existsSync as existsSync23, readFileSync as readFileSync21 } from "node:fs";
+import { join as join28 } from "node:path";
+
+// src/autonomy/local.ts
+var import_yaml19 = __toESM(require_dist(), 1);
+import { existsSync as existsSync22, readFileSync as readFileSync20 } from "node:fs";
+import { join as join27 } from "node:path";
+function readLocalAutonomy(root, repo) {
+  const path = join27(root, LOCAL_FILE);
+  if (!existsSync22(path)) return { local: { park: [] }, errors: [] };
+  let data;
+  try {
+    data = (0, import_yaml19.parse)(readFileSync20(path, "utf8"));
+  } catch (error) {
+    return { errors: [`${LOCAL_FILE}: ${error.message.split("\n")[0]}`] };
+  }
+  const autonomy = typeof data === "object" && data !== null && "autonomy" in data ? data.autonomy : void 0;
+  return parseLocalAutonomy(autonomy, repo, LOCAL_FILE);
+}
+
+// src/autonomy/effective.ts
+function effectiveFrame(config, change) {
+  const errors = [];
+  const { local, errors: localErrors } = readLocalAutonomy(config.root, config.autonomy);
+  errors.push(...localErrors.map((message) => ({ file: LOCAL_FILE, line: null, message })));
+  let latitude;
+  if (change !== void 0) {
+    const file = `openspec/changes/${change}/brief.md`;
+    const path = join28(config.root, file);
+    const section2 = existsSync23(path) ? splitSections(readFileSync21(path, "utf8")).get(LATITUDE_SECTION) : void 0;
+    if (section2) {
+      const parsed = parseLatitude(section2);
+      latitude = parsed.latitude;
+      errors.push(...parsed.problems.map((p) => ({ file, line: p.line, message: p.message })));
+    }
+  }
+  if (errors.length > 0) return { errors };
+  return { frame: resolveFrame(config.autonomy, local, latitude), errors };
+}
+
+// src/autonomy/command.ts
+function writeLevel(root, level) {
+  const path = join29(root, CONFIG_FILE);
+  const source = readFileSync22(path, "utf8");
+  const doc = (0, import_yaml20.parseDocument)(source);
+  const splice = new Splice(CONFIG_FILE, path, source);
+  const autonomy = doc.get("autonomy", true);
+  if ((0, import_yaml20.isMap)(autonomy) && !autonomy.flow) {
+    const current = autonomy.get("level", true);
+    if ((0, import_yaml20.isScalar)(current) && current.value === level) return false;
+    if (autonomy.has("level")) splice.replace(current, level);
+    else {
+      const key = autonomy.items[0]?.key;
+      if (!key?.range) throw new EnvError(`${CONFIG_FILE}: set 'autonomy.level' by hand`);
+      const start = key.range[0];
+      const pad = start - (source.lastIndexOf("\n", start - 1) + 1);
+      splice.replace(key, `level: ${level}
+${" ".repeat(pad)}${source.slice(start, key.range[1])}`);
+    }
+  } else if (doc.has("autonomy") && (0, import_yaml20.isScalar)(autonomy) && autonomy.value === null) {
+    splice.fill(autonomy, `  level: ${level}`);
+  } else if (!doc.has("autonomy")) {
+    splice.append(`autonomy:
+  level: ${level}`);
+  } else
+    throw new EnvError(`${CONFIG_FILE}: 'autonomy' is not a block mapping; set 'autonomy.level' by hand`);
+  splice.commit((d) => d.getIn(["autonomy", "level"]) === level);
+  return true;
+}
+register({
+  name: "autonomy",
+  summary: "show the frame of what agents may decide alone, or set its level",
+  usage: "specfold autonomy show [<change>] [--json] | set <level> [--json]",
+  options: { json: { type: "boolean" } },
+  run: ({ io, values, positionals }) => {
+    const [sub, ...args] = positionals;
+    if (sub !== "set" && sub !== "show") throw new UsageError("missing or unknown subcommand: show or set");
+    const config = requireConfig(io.cwd);
+    const json2 = (data) => io.stdout(`${JSON.stringify(data, null, 2)}
+`);
+    if (sub === "set") {
+      if (args.length !== 1 || !isLevel(args[0]))
+        throw new UsageError(`autonomy set takes one level (${LEVELS2.join(", ")}), got '${args.join(" ")}'`);
+      const level = args[0];
+      const changed = writeLevel(config.root, level);
+      if (values.json) json2({ ok: true, level, changed });
+      else
+        io.stdout(
+          changed ? `autonomy level: ${level}, written to ${CONFIG_FILE}
+` : `autonomy level: ${level}, already set
+`
+        );
+      return 0;
+    }
+    if (args.length > 1) throw new UsageError(`unexpected argument '${args[1]}'`);
+    const change = args[0];
+    if (change !== void 0) changeDir(config, change);
+    const { frame, errors } = effectiveFrame(config, change);
+    if (!frame) {
+      if (values.json)
+        json2({
+          ok: false,
+          level: config.autonomy.level,
+          levelSource: config.autonomy.levelSet ? "specfold.yaml" : "default",
+          maxAssumptions: config.autonomy.maxAssumptions,
+          categories: [],
+          errors
+        });
+      else
+        for (const e of errors) io.stdout(`${e.file}${e.line === null ? "" : `:${e.line}`} ${e.message}
+`);
+      return 1;
+    }
+    if (values.json) {
+      json2({ ok: true, ...frame, errors: [] });
+      return 0;
+    }
+    const width = Math.max(...frame.categories.map((c) => c.id.length));
+    io.stdout(
+      `level: ${frame.level} (from ${frame.levelSource})
+max_assumptions: ${frame.maxAssumptions}
+`
+    );
+    for (const c of frame.categories)
+      io.stdout(`${c.id.padEnd(width)}  ${c.effect.padEnd(6)}  ${c.source}
+`);
+    return 0;
+  }
+});
+
+// src/backlog/command.ts
+import { execFileSync as execFileSync4 } from "node:child_process";
+import { existsSync as existsSync25, mkdirSync as mkdirSync6, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname9, join as join31, relative as relative9, sep as sep9 } from "node:path";
+
+// src/indexes/command.ts
+import { existsSync as existsSync24, readFileSync as readFileSync23, writeFileSync as writeFileSync8 } from "node:fs";
+import { join as join30, relative as relative8, sep as sep8 } from "node:path";
+
+// src/indexes/generate.ts
+import { basename, relative as relative7, sep as sep7 } from "node:path";
+var LOG_ENTRY = "* [Log](log.md) - Dated record of changes to this bundle";
+var byCodeUnit = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+var isRecord6 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var oneLine = (v) => typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/g, " ").trim() : void 0;
+function folderTitle(config, folder, fallbackName) {
+  const configured = config.folders[folder]?.title;
+  if (configured) return configured;
+  const words2 = fallbackName.replace(/-/g, " ");
+  return words2.charAt(0).toUpperCase() + words2.slice(1);
+}
+function generateIndexes(bundleRoot, config, refs = /* @__PURE__ */ new Map()) {
+  const entries = walk(bundleRoot);
+  const folders = ["", ...entries.filter((e) => e.isDir).map((e) => e.rel)];
+  const repoRel = (rel) => relative7(config.root, `${bundleRoot}${sep7}${rel}`).split(sep7).join("/");
+  const findings = [];
+  const concepts2 = /* @__PURE__ */ new Set();
+  const indexes = /* @__PURE__ */ new Map();
+  const typeOrder = (t) => {
+    const i = config.types.indexOf(t);
+    return i === -1 ? config.types.length : i;
+  };
+  for (const folder of folders) {
+    const prefix = folder ? `${folder}/` : "";
+    const children = entries.filter(
+      (e) => e.rel.startsWith(prefix) && !e.rel.slice(prefix.length).includes("/")
+    );
+    const subfolders = children.filter((e) => e.isDir).map((e) => e.rel);
+    const items = [];
+    for (const child of children) {
+      const name = child.rel.slice(prefix.length);
+      if (child.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
+      const parsed = parseFile(bundleRoot, child.rel);
+      const data = parsed.frontmatter?.data;
+      const type = isRecord6(data) ? oneLine(data.type) : void 0;
+      if (!isRecord6(data) || type === void 0) {
+        const why = parsed.frontmatterError ? `invalid frontmatter: ${parsed.frontmatterError.message}` : "no frontmatter or no 'type'";
+        findings.push({
+          rule: "I1",
+          severity: "error",
+          path: repoRel(child.rel),
+          line: parsed.frontmatterError?.line ?? 1,
+          message: `left out of the index: ${why}`,
+          fix: "fix the frontmatter; 'specfold validate' shows the details"
+        });
+        continue;
+      }
+      concepts2.add(child.rel);
+      items.push({
+        file: name,
+        type,
+        title: oneLine(data.title) ?? name.slice(0, -3),
+        description: oneLine(data.description),
+        deprecated: data.status === "deprecated"
+      });
+    }
+    const blocks = [];
+    if (subfolders.length > 0) {
+      const lines3 = subfolders.map((sub) => {
+        const name = sub.slice(prefix.length);
+        const description = config.folders[sub]?.description;
+        return `* [${folderTitle(config, sub, name)}](${name}/)${description ? ` - ${description}` : ""}`;
+      });
+      blocks.push(["# Sections", "", ...lines3].join("\n"));
+    }
+    const types = [...new Set(items.map((i) => i.type))].sort(
+      (a, b) => typeOrder(a) - typeOrder(b) || byCodeUnit(a, b)
+    );
+    for (const type of types) {
+      const group = items.filter((i) => i.type === type).sort(
+        (a, b) => byCodeUnit(a.title.toLowerCase(), b.title.toLowerCase()) || byCodeUnit(a.file, b.file)
+      );
+      const lines3 = group.flatMap((i) => [
+        `* [${i.title}](${i.file})${i.deprecated ? " (deprecated)" : ""}${i.description ? ` - ${i.description}` : ""}`,
+        ...(refs.get(`${prefix}${i.file}`) ?? []).map((loc) => `  * Referenced from code: ${loc}`)
+      ]);
+      blocks.push([`# ${type}`, "", ...lines3].join("\n"));
+    }
+    const hasLog = folder === "" && entries.some((e) => !e.isDir && e.rel === "log.md");
+    if (blocks.length === 0) {
+      const title = folder ? folderTitle(config, folder, folder.slice(folder.lastIndexOf("/") + 1)) : folderTitle(config, "", basename(bundleRoot));
+      blocks.push(`# ${title}
+
+No concepts yet.`);
+    }
+    if (hasLog) blocks.push(`# Log
+
+${LOG_ENTRY}`);
+    if (folder === "") blocks.unshift('---\nokf_version: "0.2"\n---');
+    indexes.set(`${prefix}index.md`, `${blocks.join("\n\n")}
+`);
+  }
+  return { indexes, findings, concepts: concepts2 };
+}
+
+// src/indexes/command.ts
+function syncIndexes(repoRoot, bundleRoot, generated, check2) {
+  const changed = [];
+  for (const [rel, content] of [...generated].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
+    const abs = join30(bundleRoot, rel);
+    if (existsSync24(abs) && readFileSync23(abs, "utf8") === content) continue;
+    if (!check2) writeFileSync8(abs, content);
+    changed.push(relative8(repoRoot, abs).split(sep8).join("/"));
+  }
+  return changed;
+}
+register({
+  name: "index",
+  summary: "generate every index.md of the knowledge bundle",
+  usage: "specfold index [--check] [--bundle <dir>] [--json]",
+  options: { check: { type: "boolean" }, bundle: { type: "string" }, json: { type: "boolean" } },
+  run: ({ io, values }) => {
+    const config = requireConfig(io.cwd);
+    const bundleRoot = resolveBundleRoot(io.cwd, values.bundle, config);
+    const refs = scanReferences(config.root, config.sourceGlobs);
+    const { indexes, findings, concepts: concepts2 } = generateIndexes(bundleRoot, config, locationsByConcept(refs));
+    for (const ref of refs) {
+      if (concepts2.has(ref.concept)) continue;
+      findings.push({
+        rule: "I2",
+        severity: "warning",
+        path: ref.file,
+        line: ref.line,
+        message: `reference to missing concept /${ref.concept}`,
+        fix: "point the comment at an existing concept or create it"
+      });
+    }
+    const check2 = values.check === true;
+    const changed = syncIndexes(config.root, bundleRoot, indexes, check2);
+    const written = check2 ? [] : changed;
+    const outdated = check2 ? changed : [];
+    const sorted = sortFindings(findings);
+    const { errors, warnings } = countBySeverity(sorted);
+    const ok2 = errors === 0 && outdated.length === 0;
+    if (values.json) {
+      io.stdout(`${JSON.stringify({ ok: ok2, written, outdated, findings: sorted }, null, 2)}
+`);
+    } else {
+      const counted = check2 ? `${outdated.length} outdated` : `${written.length} written`;
+      const lines3 = [
+        ...written.map((p) => `wrote ${p}`),
+        ...outdated.map((p) => `outdated ${p}`),
+        ...sorted.filter((f) => f.severity === "error").map(findingLine),
+        `${plural(indexes.size, "index")}, ${counted}: ${plural(errors, "error")}, ${plural(warnings, "warning")}`
+      ];
+      io.stdout(`${lines3.join("\n")}
+`);
+    }
+    return ok2 ? 0 : 1;
+  }
+});
+
+// src/backlog/command.ts
+var STATES = ["open", "promoted", "dropped"];
+var PRIORITIES2 = ["low", "medium", "high"];
+var CHANGE_NAME2 = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var kebab = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+var str = (v) => typeof v === "string" ? v : "";
+function writeIndexes(config, bundleRoot) {
+  const refs = scanReferences(config.root, config.sourceGlobs);
+  const { indexes } = generateIndexes(bundleRoot, config, locationsByConcept(refs));
+  return syncIndexes(config.root, bundleRoot, indexes, false);
+}
+function newChange(root, name) {
+  const bin = openspecBinary(root);
+  try {
+    execFileSync4(bin.command, ["new", "change", name], {
+      cwd: root,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, NO_COLOR: "1" }
+    });
+  } catch (error) {
+    const e = error;
+    if (e.code === "ENOENT") throw new EnvError(`openspec is not installed (looked for ${bin.command})`);
+    const reason = String(e.stderr ?? "").trim().split("\n").at(-1);
+    throw new EnvError(`openspec new change ${name} failed${reason ? `: ${reason}` : ""}`);
+  }
+}
+register({
+  name: "backlog",
+  summary: "add, list, promote and drop backlog items",
+  usage: "specfold backlog add <title> [--priority <p>] [--origin <text>] [--description <text>] | list [--state <state>] | promote <item> [--name <change>] | drop <item> --reason <text>  [--json]",
+  options: {
+    priority: { type: "string" },
+    origin: { type: "string" },
+    description: { type: "string" },
+    state: { type: "string" },
+    name: { type: "string" },
+    reason: { type: "string" },
+    json: { type: "boolean" }
+  },
+  run: ({ io, values, positionals }) => {
+    const [sub, ...args] = positionals;
+    const config = requireConfig(io.cwd);
+    const bundleRoot = resolveBundleRoot(io.cwd, void 0, config);
+    const shown = (abs) => relative9(config.root, abs).split(sep9).join("/");
+    const print = (lines3, json2) => io.stdout(values.json ? `${JSON.stringify(json2, null, 2)}
+` : `${lines3.join("\n")}
+`);
+    const refuse = (item, message) => {
+      if (values.json)
+        io.stdout(`${JSON.stringify({ ok: false, item: shown(item.abs), error: message }, null, 2)}
+`);
+      else io.stderr(`specfold: ${shown(item.abs)}: ${message}
+`);
+      return 1;
+    };
+    const one = (what) => {
+      if (args.length !== 1) throw new UsageError(`expected one ${what}`);
+      return findItem(config.root, bundleRoot, "backlog", args[0]);
+    };
+    switch (sub) {
+      case "add": {
+        const title = args.join(" ").trim();
+        const slug = kebab(title);
+        if (!slug) throw new UsageError("missing title: specfold backlog add <title>");
+        const priority = values.priority ?? "medium";
+        if (!PRIORITIES2.includes(priority))
+          throw new UsageError(`priority must be one of ${PRIORITIES2.join(", ")}, got '${priority}'`);
+        const description = values.description;
+        if (description === void 0)
+          checkDescription(title, "the title, used as the description,", "pass a shorter --description");
+        else checkDescription(description);
+        const abs = join31(bundleRoot, "backlog", `${slug}.md`);
+        if (existsSync25(abs)) {
+          io.stderr(`specfold: ${shown(abs)} already exists
+`);
+          return 1;
+        }
+        const model = process.env.SPECFOLD_MODEL;
+        const by = model ? agentBy(config, model) : "process:specfold-backlog";
+        const origin = values.origin;
+        mkdirSync6(dirname9(abs), { recursive: true });
+        writeFileSync9(
+          abs,
+          renderConcept(config.root, {
+            type: "Backlog Item",
+            title,
+            description: description ?? title,
+            by,
+            now: /* @__PURE__ */ new Date(),
+            ...origin ? { origin } : {}
+          })
+        );
+        if (priority !== "medium") setKeys(abs, { priority });
+        const indexes = writeIndexes(config, bundleRoot);
+        print([`created ${shown(abs)}`, ...indexes.map((p) => `updated ${p}`)], {
+          ok: true,
+          created: shown(abs),
+          indexes
+        });
+        return 0;
+      }
+      case "list": {
+        if (args.length > 0) throw new UsageError(`unexpected argument '${args[0]}'`);
+        const state = values.state ?? "open";
+        if (state !== "all" && !STATES.includes(state))
+          throw new UsageError(`state must be one of ${[...STATES, "all"].join(", ")}, got '${state}'`);
+        const rank = (i) => {
+          const at = PRIORITIES2.indexOf(str(i.data.priority));
+          return at === -1 ? PRIORITIES2.length : PRIORITIES2.length - 1 - at;
+        };
+        const items = listItems(bundleRoot, "backlog").filter((i) => state === "all" || i.data.state === state).sort((a, b) => rank(a) - rank(b) || (a.rel < b.rel ? -1 : 1));
+        const rows = items.map((i) => [str(i.data.state), str(i.data.priority), shown(i.abs), i.title]);
+        const widths = [0, 1, 2].map((c) => Math.max(0, ...rows.map((r) => r[c].length)));
+        print(
+          rows.length === 0 ? [`no ${state === "all" ? "" : `${state} `}backlog items`] : rows.map(
+            (r) => r.map((cell3, c) => c < 3 ? cell3.padEnd(widths[c]) : cell3).join("  ")
+          ),
+          {
+            items: items.map((i) => ({
+              path: shown(i.abs),
+              title: i.title,
+              state: i.data.state ?? null,
+              priority: i.data.priority ?? null,
+              origin: i.data.origin ?? null,
+              change: i.data.change ?? null
+            }))
+          }
+        );
+        return 0;
+      }
+      case "promote": {
+        const item = one("item: specfold backlog promote <item> [--name <change>]");
+        const name = values.name ?? item.rel.slice(item.rel.lastIndexOf("/") + 1, -3);
+        if (!CHANGE_NAME2.test(name) || name === "archive")
+          throw new UsageError(`'${name}' is not a change name (kebab-case)`);
+        if (item.data.state !== "open")
+          return refuse(item, `state is '${str(item.data.state)}'; only open items are promoted`);
+        const changeDir2 = join31(config.root, "openspec", "changes", name);
+        if (existsSync25(changeDir2)) return refuse(item, `change '${name}' already exists`);
+        newChange(config.root, name);
+        setKeys(item.abs, { state: "promoted", change: name });
+        const next = `run the planning interview (sf-interview) for ${name}, seeded with ${shown(item.abs)}`;
+        print(
+          [
+            `created ${shown(changeDir2)}/`,
+            `${shown(item.abs)}: state promoted, change ${name}`,
+            `next: ${next}`
+          ],
+          {
+            ok: true,
+            item: shown(item.abs),
+            change: name,
+            next
+          }
+        );
+        return 0;
+      }
+      case "drop": {
+        const item = one("item: specfold backlog drop <item> --reason <text>");
+        const reason = (values.reason ?? "").trim();
+        if (!reason) throw new UsageError("missing --reason: say why the item is dropped");
+        if (item.data.state !== "open")
+          return refuse(item, `state is '${str(item.data.state)}'; only open items are dropped`);
+        setKeys(item.abs, { state: "dropped", reason });
+        print([`${shown(item.abs)}: state dropped`], { ok: true, item: shown(item.abs), reason });
+        return 0;
+      }
+      default:
+        throw new UsageError(
+          sub ? `unknown backlog subcommand '${sub}'` : "missing subcommand: add, list, promote or drop"
+        );
+    }
+  }
+});
+
+// src/change/command.ts
+var import_yaml25 = __toESM(require_dist(), 1);
+import { existsSync as existsSync28, readFileSync as readFileSync26 } from "node:fs";
+import { join as join34 } from "node:path";
+
 // src/change/knowledge.ts
-var import_yaml18 = __toESM(require_dist(), 1);
-import { existsSync as existsSync24, readFileSync as readFileSync21 } from "node:fs";
-import { join as join29 } from "node:path";
+var import_yaml22 = __toESM(require_dist(), 1);
+import { existsSync as existsSync26, readFileSync as readFileSync24 } from "node:fs";
+import { join as join32 } from "node:path";
 var OPS = /* @__PURE__ */ new Set(["create", "update", "deprecate"]);
 var BUNDLE_PATH = /^(?!\/)(?!(?:.*\/)?\.\.(?:\/|$))\S+\.md$/;
 var MAX_SUMMARY = 160;
 function deltaCapabilities(dir) {
-  const specs = join29(dir, "specs");
-  if (!existsSync24(specs)) return [];
+  const specs = join32(dir, "specs");
+  if (!existsSync26(specs)) return [];
   return walkFiles(specs).filter((rel) => rel.endsWith("/spec.md")).map((rel) => rel.slice(0, -"/spec.md".length));
 }
 function conceptType(bundleRoot, path) {
@@ -11930,12 +12276,12 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   const file = `${options.relDir}/knowledge.md`;
   const findings = [];
   const add = (rule, line, message, fix) => findings.push({ rule, severity: "error", file, group: null, task: null, line, message, fix });
-  const path = join29(dir, "knowledge.md");
-  if (!existsSync24(path)) {
+  const path = join32(dir, "knowledge.md");
+  if (!existsSync26(path)) {
     add("K0", null, "the change has no knowledge.md", "write knowledge.md from the schema template");
     return { findings, ops: [] };
   }
-  const lines3 = readFileSync21(path, "utf8").split(/\r?\n/);
+  const lines3 = readFileSync24(path, "utf8").split(/\r?\n/);
   const start = lines3.findIndex((l) => /^## Delta\s*$/.test(l));
   if (start === -1) {
     add(
@@ -11965,8 +12311,8 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     return { findings, ops: [] };
   }
   const block = blocks[0];
-  const counter = new import_yaml18.LineCounter();
-  const doc = (0, import_yaml18.parseDocument)(block.source, { lineCounter: counter });
+  const counter = new import_yaml22.LineCounter();
+  const doc = (0, import_yaml22.parseDocument)(block.source, { lineCounter: counter });
   const lineAt = (offset) => offset === void 0 ? block.fence : block.fence + counter.linePos(offset).line;
   if (doc.errors.length > 0) {
     const error = doc.errors[0];
@@ -11979,8 +12325,8 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     return { findings, ops: [] };
   }
   const root = doc.contents;
-  const opsNode = (0, import_yaml18.isMap)(root) ? root.get("ops", true) : void 0;
-  if (!(0, import_yaml18.isSeq)(opsNode)) {
+  const opsNode = (0, import_yaml22.isMap)(root) ? root.get("ops", true) : void 0;
+  if (!(0, import_yaml22.isSeq)(opsNode)) {
     add(
       "K1",
       block.fence,
@@ -11993,7 +12339,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   for (const item of opsNode.items) {
     const line = lineAt(item.range?.[0]);
     const value = item.toJSON?.();
-    if (!(0, import_yaml18.isMap)(item) || !value) {
+    if (!(0, import_yaml22.isMap)(item) || !value) {
       add("K2", line, "op is not a mapping", "write op, path, type and summary keys");
       continue;
     }
@@ -12024,7 +12370,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
         line
       });
   }
-  const reason = (0, import_yaml18.isMap)(root) ? root.get("empty_reason") : void 0;
+  const reason = (0, import_yaml22.isMap)(root) ? root.get("empty_reason") : void 0;
   if (opsNode.items.length === 0 && (typeof reason !== "string" || reason.trim() === "")) {
     add(
       "K3",
@@ -12040,7 +12386,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     seen.add(op.path);
   }
   for (const op of ops) {
-    const exists = existsSync24(join29(bundleRoot, op.path));
+    const exists = existsSync26(join32(bundleRoot, op.path));
     if (!exists) {
       if (op.op !== "create")
         add("K4", op.line, `${op.op} names missing concept ${op.path}`, "fix the path or use op: create");
@@ -12057,7 +12403,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   }
   for (const cap of deltaCapabilities(dir)) {
     const card = `capabilities/${cap}.md`;
-    const exists = existsSync24(join29(config.root, "openspec", "specs", cap, "spec.md"));
+    const exists = existsSync26(join32(config.root, "openspec", "specs", cap, "spec.md"));
     const expected = options.archived && exists ? ["create", "update"] : [exists ? "update" : "create"];
     const op = ops.find((o) => o.path === card && o.type === "Capability");
     if (!op || !expected.includes(op.op)) {
@@ -12072,12 +12418,228 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   return { findings, ops };
 }
 
+// src/change/ready.ts
+var import_yaml23 = __toESM(require_dist(), 1);
+import { existsSync as existsSync27, readdirSync as readdirSync5, readFileSync as readFileSync25, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join33 } from "node:path";
+
+// src/gate/openspec.ts
+import { spawnSync } from "node:child_process";
+function openspecValidate(root, binary) {
+  const result = spawnSync(
+    binary.command,
+    ["validate", "--all", "--strict", "--json", "--report", "findings", "--no-interactive"],
+    { cwd: root, encoding: "utf8", timeout: 12e4 }
+  );
+  if (result.error) return void 0;
+  let report;
+  try {
+    report = JSON.parse(result.stdout);
+  } catch {
+    report = void 0;
+  }
+  const stopped = (report?.status ?? []).filter((s) => s.severity === "error" && s.message);
+  if (stopped.length > 0)
+    return stopped.map((s) => ({ path: "openspec", message: `${s.message}${s.fix ? ` ${s.fix}` : ""}` }));
+  if (!report?.itemFindings) {
+    if (result.status === 0) return [];
+    const first = `${result.stderr}
+${result.stdout}`.trim().split("\n")[0] || `exit code ${result.status}`;
+    return [{ path: "openspec", message: `openspec validate failed: ${first}` }];
+  }
+  const issues = [];
+  for (const item of report.itemFindings) {
+    if (item.valid !== false) continue;
+    const path = `openspec/${item.type === "spec" ? "specs" : "changes"}/${item.id ?? ""}`;
+    const failing = (item.issues ?? []).filter((i) => i.level === "ERROR" || i.level === "WARNING");
+    if (failing.length === 0) issues.push({ path, message: "openspec validate --strict failed" });
+    for (const i of failing)
+      issues.push({ path, message: `${i.path ? `${i.path}: ` : ""}${i.message ?? ""}` });
+  }
+  if (issues.length === 0 && result.status !== 0)
+    issues.push({ path: "openspec", message: `openspec validate exited with ${result.status}` });
+  return issues;
+}
+function openspecValidateChange(root, binary, change) {
+  const result = spawnSync(
+    binary.command,
+    ["validate", change, "--type", "change", "--strict", "--json", "--no-interactive"],
+    { cwd: root, encoding: "utf8", timeout: 12e4 }
+  );
+  if (result.error) return void 0;
+  const path = `openspec/changes/${change}`;
+  let report;
+  try {
+    report = JSON.parse(result.stdout);
+  } catch {
+    report = void 0;
+  }
+  if (!report?.items) {
+    if (result.status === 0) return [];
+    const first = `${result.stderr}
+${result.stdout}`.trim().split("\n")[0] || `exit code ${result.status}`;
+    return [{ path, message: `openspec validate failed: ${first}` }];
+  }
+  const issues = [];
+  for (const item of report.items) {
+    if (item.valid !== false) continue;
+    const failing = (item.issues ?? []).filter((i) => i.level === "ERROR" || i.level === "WARNING");
+    if (failing.length === 0) issues.push({ path, message: "openspec validate --strict failed" });
+    for (const i of failing)
+      issues.push({ path, message: `${i.path ? `${i.path}: ` : ""}${i.message ?? ""}` });
+  }
+  return issues;
+}
+
+// src/hooks/base.ts
+function localBase(root) {
+  try {
+    const head2 = git(root, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]).trim();
+    if (head2) return head2.replace(/^refs\/remotes\//, "");
+  } catch {
+  }
+  return gitSucceeds(root, ["rev-parse", "--verify", "--quiet", "origin/main^{commit}"]) ? "origin/main" : void 0;
+}
+
+// src/change/ready.ts
+var META_FILE = ".openspec.yaml";
+var changesDir = (config) => join33(config.root, "openspec", "changes");
+function readChangeMeta(config, change) {
+  const path = join33(changesDir(config), change, META_FILE);
+  let data;
+  try {
+    data = existsSync27(path) ? (0, import_yaml23.parse)(readFileSync25(path, "utf8")) : void 0;
+  } catch {
+    data = void 0;
+  }
+  const get2 = (key) => typeof data === "object" && data !== null && key in data ? data[key] : void 0;
+  return { dependsOn: get2("x-depends-on"), base: get2("x-base"), ready: get2("x-ready") };
+}
+function dependsOn(meta) {
+  const v = meta.dependsOn;
+  return Array.isArray(v) && v.every((x) => typeof x === "string") ? v : void 0;
+}
+function activeChangeNames(config) {
+  const dir = changesDir(config);
+  if (!existsSync27(dir)) return [];
+  return readdirSync5(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort();
+}
+function isArchived(config, change) {
+  const dir = join33(changesDir(config), "archive");
+  if (!existsSync27(dir)) return false;
+  return readdirSync5(dir).some(
+    (name) => name === change || new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change}$`).test(name)
+  );
+}
+function inCycle(config, change) {
+  const seen = /* @__PURE__ */ new Set();
+  const stack = [...dependsOn(readChangeMeta(config, change)) ?? []];
+  while (stack.length > 0) {
+    const next = stack.pop();
+    if (next === change) return true;
+    if (seen.has(next) || !existsSync27(join33(changesDir(config), next))) continue;
+    seen.add(next);
+    stack.push(...dependsOn(readChangeMeta(config, next)) ?? []);
+  }
+  return false;
+}
+var CODE_SPAN = /`[^`]+`/;
+var SCENARIO_ID = /[a-z0-9][a-z0-9/-]*#[a-z0-9][a-z0-9-]*/g;
+function checkReady(config, change, opts = {}) {
+  const dir = join33(changesDir(config), change);
+  const rel = `openspec/changes/${change}`;
+  const out = [];
+  const add = (rule, file, message, fix, extra = {}) => out.push({ rule, severity: "error", file, group: null, task: null, line: null, message, fix, ...extra });
+  const binary = opts.openspec ?? openspecBinary(config.root);
+  const issues = openspecValidateChange(config.root, binary, change);
+  if (issues === void 0) throw new EnvError(`openspec could not be started (${binary.command})`);
+  for (const issue of issues)
+    add(
+      "R1",
+      rel,
+      `openspec validate --strict: ${issue.message}`,
+      `run openspec validate ${change} --strict`
+    );
+  const tasksPath = join33(dir, "tasks.md");
+  if (existsSync27(tasksPath)) {
+    const known = knownScenarioIds(config.root, dir);
+    for (const group of parseTasks(readFileSync25(tasksPath, "utf8")).groups)
+      for (const task of group.tasks) {
+        const done = task.doneWhen ?? "";
+        const checkable = CODE_SPAN.test(done) || [...done.matchAll(SCENARIO_ID)].some((m) => known.has(m[0]));
+        if (!checkable)
+          add(
+            "R2",
+            `${rel}/tasks.md`,
+            `task ${task.id}: 'Done when:' names no command in backticks and no known scenario id`,
+            "name the test or command in backticks, or a scenario id <capability>#<scenario>",
+            { group: group.number, task: task.id, line: task.line }
+          );
+      }
+  }
+  const meta = readChangeMeta(config, change);
+  const metaFile = `${rel}/${META_FILE}`;
+  const deps = dependsOn(meta);
+  if (deps === void 0)
+    add(
+      "R3",
+      metaFile,
+      "'x-depends-on' is not declared",
+      "list the changes this one depends on, or write 'x-depends-on: []'"
+    );
+  else {
+    for (const dep of deps)
+      if (!existsSync27(join33(changesDir(config), dep)) && !isArchived(config, dep))
+        add(
+          "R3",
+          metaFile,
+          `'x-depends-on' names '${dep}', which is neither an active nor an archived change`,
+          "fix the change name"
+        );
+    if (inCycle(config, change))
+      add("R3", metaFile, `'x-depends-on' leads back to '${change}'`, "break the dependency cycle");
+  }
+  const base = typeof meta.base === "string" && meta.base !== "" ? meta.base : opts.base;
+  if (base === void 0)
+    add(
+      "R4",
+      metaFile,
+      "'x-base' is not recorded",
+      "run specfold change check --ready --mark, or set the commit the change was planned against"
+    );
+  else if (!gitSucceeds(config.root, ["cat-file", "-e", `${base}^{commit}`]) || !gitSucceeds(config.root, ["merge-base", "--is-ancestor", base, "HEAD"]))
+    add(
+      "R4",
+      metaFile,
+      `'x-base' ${base} is not a commit that HEAD contains`,
+      "re-plan against the current branch and record the new base"
+    );
+  const brief = `${rel}/brief.md`;
+  for (const error of effectiveFrame(config, change).errors.filter((e) => e.file !== brief))
+    add("R5", error.file, error.message, "fix the autonomy frame", { line: error.line });
+  return out;
+}
+function plannedBase(config) {
+  const ref = localBase(config.root);
+  if (!ref)
+    throw new EnvError("no origin/HEAD or origin/main to compute 'x-base' from; set 'x-base' by hand");
+  return git(config.root, ["merge-base", ref, "HEAD"]).trim();
+}
+function writeReadyMarker(config, change, marker2) {
+  const path = join33(changesDir(config), change, META_FILE);
+  const doc = (0, import_yaml23.parseDocument)(existsSync27(path) ? readFileSync25(path, "utf8") : "");
+  if (doc.errors[0]) throw new EnvError(`${change}/${META_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
+  if (marker2.base !== void 0) doc.set("x-base", marker2.base);
+  doc.set("x-ready", doc.createNode({ by: marker2.by, at: marker2.at }, { flow: true }));
+  writeFileSync10(path, yamlText(doc));
+}
+
 // src/change/command.ts
 function skipsSpecs(dir) {
-  const path = join30(dir, ".openspec.yaml");
-  if (!existsSync25(path)) return false;
+  const path = join34(dir, ".openspec.yaml");
+  if (!existsSync28(path)) return false;
   try {
-    return (0, import_yaml19.parse)(readFileSync22(path, "utf8"))?.skip_specs === true;
+    return (0, import_yaml25.parse)(readFileSync26(path, "utf8"))?.skip_specs === true;
   } catch {
     return false;
   }
@@ -12098,13 +12660,23 @@ function checkChange(config, bundleRoot, change) {
 }
 function checkPlannedChange(config, bundleRoot, change) {
   const findings = checkChange(config, bundleRoot, change);
-  return existsSync25(join30(changeDir(config, change), "tasks.md")) ? findings : findings.filter((f) => f.rule.startsWith("B"));
+  return existsSync28(join34(changeDir(config, change), "tasks.md")) ? findings : findings.filter((f) => f.rule.startsWith("B"));
+}
+function checkChangeReady(config, bundleRoot, change, opts = {}) {
+  return [...checkChange(config, bundleRoot, change), ...checkReady(config, change, opts)].sort(
+    (a, b) => compare2(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0) || compare2(a.rule, b.rule)
+  );
 }
 register({
   name: "change",
-  summary: "check a change's brief.md, knowledge.md and tasks.md",
-  usage: "specfold change check <change> [--json]",
-  options: { json: { type: "boolean" } },
+  summary: "check a change's brief.md, knowledge.md and tasks.md; --ready checks and --mark marks it ready",
+  usage: "specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]",
+  options: {
+    json: { type: "boolean" },
+    ready: { type: "boolean" },
+    mark: { type: "boolean" },
+    by: { type: "string" }
+  },
   run: ({ io, values, positionals }) => {
     const [sub, change, ...extra] = positionals;
     if (sub !== "check")
@@ -12112,17 +12684,36 @@ register({
         sub ? `unknown change subcommand '${sub}'` : "missing subcommand: specfold change check"
       );
     if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
+    if (values.mark && !values.ready) throw new UsageError("--mark needs --ready");
+    if (values.by !== void 0 && !values.mark) throw new UsageError("--by needs --mark");
     const config = requireConfig(io.cwd);
     changeDir(config, change);
-    const findings = checkChange(config, resolveBundleRoot(io.cwd, void 0, config), change);
+    const name = change;
+    const bundleRoot = resolveBundleRoot(io.cwd, void 0, config);
+    const recorded = readChangeMeta(config, name).base;
+    const base = values.mark && (typeof recorded !== "string" || recorded === "") ? plannedBase(config) : void 0;
+    const findings = values.ready ? checkChangeReady(config, bundleRoot, name, { base }) : checkChange(config, bundleRoot, name);
     const errors = findings.filter((f) => f.severity === "error").length;
     const warnings = findings.length - errors;
+    let marked;
+    if (values.mark && errors === 0) {
+      const model = process.env.SPECFOLD_MODEL;
+      const by = values.by ?? (model ? agentBy(config, model) : "process:specfold-change");
+      marked = { by, at: isoWithOffset(/* @__PURE__ */ new Date()) };
+      writeReadyMarker(config, name, { ...marked, base });
+    }
     if (values.json) {
-      io.stdout(`${JSON.stringify({ ok: errors === 0, change, errors, warnings, findings }, null, 2)}
-`);
+      io.stdout(
+        `${JSON.stringify({ ok: errors === 0, change, errors, warnings, findings, ...values.mark ? { marked: marked ?? null } : {} }, null, 2)}
+`
+      );
     } else {
       const lines3 = findings.filter((f) => f.severity === "error").map(taskFindingLine);
       lines3.push(`change check ${change}: ${plural(errors, "error")}, ${plural(warnings, "warning")}`);
+      if (values.mark)
+        lines3.push(
+          marked ? `marked ${change} ready (by ${marked.by})` : `not marked: ${change} is not ready`
+        );
       io.stdout(`${lines3.join("\n")}
 `);
     }
@@ -12131,12 +12722,12 @@ register({
 });
 
 // src/commitments/command.ts
-import { readFileSync as readFileSync24, writeFileSync as writeFileSync11 } from "node:fs";
+import { readFileSync as readFileSync28, writeFileSync as writeFileSync12 } from "node:fs";
 import { relative as relative11, sep as sep11 } from "node:path";
 
 // src/log/command.ts
-import { existsSync as existsSync26, readFileSync as readFileSync23, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join31, relative as relative10, sep as sep10 } from "node:path";
+import { existsSync as existsSync29, readFileSync as readFileSync27, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join35, relative as relative10, sep as sep10 } from "node:path";
 
 // src/log/insert.ts
 var DATE_HEADING = /^## (\d{4}-\d{2}-\d{2})\s*$/;
@@ -12192,10 +12783,10 @@ register({
     const date = values.date ?? localDate();
     if (!isCalendarDate2(date)) throw new UsageError(`date '${date}' is not a valid YYYY-MM-DD date`);
     const bundleRoot = resolveBundleRoot(io.cwd, values.bundle, void 0);
-    const path = join31(bundleRoot, "log.md");
+    const path = join35(bundleRoot, "log.md");
     const entry = `* **${kind}**: ${message}`;
-    const created = !existsSync26(path);
-    writeFileSync10(path, insertEntry(created ? void 0 : readFileSync23(path, "utf8"), date, entry));
+    const created = !existsSync29(path);
+    writeFileSync11(path, insertEntry(created ? void 0 : readFileSync27(path, "utf8"), date, entry));
     io.stdout(`${entry}
 `);
     const repoRoot = findRepoRoot(io.cwd);
@@ -12216,11 +12807,11 @@ register({
 
 // src/verify/apply.ts
 var flowValue = (v) => typeof v === "string" && /^[A-Za-z0-9][\w:.+/@-]*$/.test(v) ? v : JSON.stringify(v);
-var flowEntry = (entry) => isRecord4(entry) ? `{ ${Object.entries(entry).map(([k, v]) => `${k}: ${flowValue(v)}`).join(", ")} }` : flowValue(entry);
-var sameLogin = (entry, by) => isRecord4(entry) && typeof entry.by === "string" && entry.by.toLowerCase() === by.toLowerCase();
+var flowEntry = (entry) => isRecord2(entry) ? `{ ${Object.entries(entry).map(([k, v]) => `${k}: ${flowValue(v)}`).join(", ")} }` : flowValue(entry);
+var sameLogin = (entry, by) => isRecord2(entry) && typeof entry.by === "string" && entry.by.toLowerCase() === by.toLowerCase();
 function verifyText(text3, login, at, keepStatus = false) {
   const data = parseText("concept.md", text3).frontmatter?.data;
-  const current = isRecord4(data) ? data.verified : void 0;
+  const current = isRecord2(data) ? data.verified : void 0;
   const entries = Array.isArray(current) ? [...current] : current === void 0 ? [] : [current];
   const by = `human:${login}`;
   const entry = { by, at };
@@ -12334,9 +12925,9 @@ register({
         if (item.data.state !== "open")
           return refuse(item, `state is '${str2(item.data.state)}'; only open commitments are withdrawn`);
         setKeys(item.abs, { state: "withdrawn", reason });
-        writeFileSync11(
+        writeFileSync12(
           item.abs,
-          verifyText(readFileSync24(item.abs, "utf8"), login, isoWithOffset(/* @__PURE__ */ new Date()), true)
+          verifyText(readFileSync28(item.abs, "utf8"), login, isoWithOffset(/* @__PURE__ */ new Date()), true)
         );
         print([`${shown(item.abs)}: state withdrawn, verified by human:${login}`], {
           ok: true,
@@ -12358,8 +12949,8 @@ register({
 import { execFileSync as execFileSync5 } from "node:child_process";
 
 // src/doctor/checks.ts
-import { existsSync as existsSync27, readdirSync as readdirSync5, readFileSync as readFileSync25, statSync as statSync6 } from "node:fs";
-import { join as join32 } from "node:path";
+import { existsSync as existsSync30, readdirSync as readdirSync6, readFileSync as readFileSync29, statSync as statSync6 } from "node:fs";
+import { join as join36 } from "node:path";
 var DEFAULT_OPENSPEC_RANGE = ">=1.15 <2";
 var MIN_NODE = "20.19.0";
 var parts = (v) => v.split(".").map((n) => Number.parseInt(n, 10) || 0);
@@ -12394,14 +12985,14 @@ var firstVersion = (text3) => text3 ? /\d+\.\d+\.\d+/.exec(text3)?.[0] : void 0;
 var ok = (id, message) => ({ id, status: "ok", message, fix: null });
 function hookManagerMentions(root) {
   const files = ["lefthook.yml", "lefthook.yaml", ".lefthook.yml", ".pre-commit-config.yaml"].map(
-    (f) => join32(root, f)
+    (f) => join36(root, f)
   );
-  const husky = join32(root, ".husky");
-  if (existsSync27(husky) && statSync6(husky).isDirectory()) {
-    for (const f of readdirSync5(husky)) files.push(join32(husky, f));
+  const husky = join36(root, ".husky");
+  if (existsSync30(husky) && statSync6(husky).isDirectory()) {
+    for (const f of readdirSync6(husky)) files.push(join36(husky, f));
   }
   return files.some(
-    (f) => existsSync27(f) && statSync6(f).isFile() && /specfold(\.mjs)? hook/.test(readFileSync25(f, "utf8"))
+    (f) => existsSync30(f) && statSync6(f).isFile() && /specfold(\.mjs)? hook/.test(readFileSync29(f, "utf8"))
   );
 }
 function openspecCheck(env, root, config) {
@@ -12481,14 +13072,14 @@ function runChecks(env) {
       fix: "specfold hooks install"
     });
   }
-  if (!root || !existsSync27(join32(root, "knowledge"))) {
+  if (!root || !existsSync30(join36(root, "knowledge"))) {
     checks.push({
       id: "D5",
       status: "fail",
       message: "no knowledge/ bundle",
       fix: "create knowledge/ with a root index.md, or run 'specfold init'"
     });
-  } else if (!existsSync27(join32(root, "knowledge", "index.md"))) {
+  } else if (!existsSync30(join36(root, "knowledge", "index.md"))) {
     checks.push({
       id: "D5",
       status: "fail",
@@ -12540,8 +13131,8 @@ function requiredGate(env) {
 }
 function agentPermissions(config) {
   if (!config) return ok("D8", "agent permissions not checked: no readable specfold.yaml");
-  const file = join32(config.root, SETTINGS_FILE);
-  const current = existsSync27(file) ? readFileSync25(file, "utf8") : void 0;
+  const file = join36(config.root, SETTINGS_FILE);
+  const current = existsSync30(file) ? readFileSync29(file, "utf8") : void 0;
   const plan = planPermissions(readPermissionsSetting(config.root), config.agentTargets, current);
   const sync = "node scripts/specfold.mjs permissions sync";
   if (plan.problems.length > 0)
@@ -12612,10 +13203,10 @@ register({
 });
 
 // src/drift/command.ts
-import { existsSync as existsSync28, statSync as statSync7 } from "node:fs";
-import { join as join33, relative as relative12, resolve as resolve3, sep as sep12 } from "node:path";
+import { existsSync as existsSync31, statSync as statSync7 } from "node:fs";
+import { join as join37, relative as relative12, resolve as resolve3, sep as sep12 } from "node:path";
 function conceptRel(arg, root, bundleRoot, known) {
-  const rel = [resolve3(root, arg), resolve3(bundleRoot, arg)].map((abs) => relative12(bundleRoot, abs).split(sep12).join("/")).find((r) => known.has(r) && existsSync28(join33(bundleRoot, r)) && statSync7(join33(bundleRoot, r)).isFile());
+  const rel = [resolve3(root, arg), resolve3(bundleRoot, arg)].map((abs) => relative12(bundleRoot, abs).split(sep12).join("/")).find((r) => known.has(r) && existsSync31(join37(bundleRoot, r)) && statSync7(join37(bundleRoot, r)).isFile());
   if (!rel) throw new UsageError(`'${arg}' is not a concept in the bundle`);
   return rel;
 }
@@ -12655,8 +13246,8 @@ register({
 
 // src/graphify/setup.ts
 import { execFileSync as execFileSync6 } from "node:child_process";
-import { existsSync as existsSync29, readFileSync as readFileSync26, writeFileSync as writeFileSync12 } from "node:fs";
-import { join as join34 } from "node:path";
+import { existsSync as existsSync32, readFileSync as readFileSync30, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join38 } from "node:path";
 var SKILL_FILE = ".agents/skills/graphify/SKILL.md";
 var IGNORE_FILE = ".graphifyignore";
 var GRAPH_FILE = "graphify-out/graph.json";
@@ -12700,7 +13291,7 @@ function graphify(root, args) {
 }
 function setupGraphify(config) {
   const root = config.root;
-  const abs = (p) => join34(root, p);
+  const abs = (p) => join38(root, p);
   try {
     execFileSync6("graphify", ["--version"], { stdio: "ignore" });
   } catch {
@@ -12709,13 +13300,13 @@ function setupGraphify(config) {
     );
   }
   const claude = config.agentTargets.includes(".claude/skills");
-  const current = existsSync29(abs(SETTINGS_FILE2)) ? readFileSync26(abs(SETTINGS_FILE2), "utf8") : void 0;
+  const current = existsSync32(abs(SETTINGS_FILE2)) ? readFileSync30(abs(SETTINGS_FILE2), "utf8") : void 0;
   const settings = claude ? mergeSettings(current, GUARD) : void 0;
   if (settings && "conflict" in settings)
     throw new EnvError(`${SETTINGS_FILE2} ${settings.conflict}; nothing was written`);
   const result = { actions: [] };
   const act = (path, action) => result.actions.push({ path, action });
-  if (!existsSync29(abs(SKILL_FILE))) {
+  if (!existsSync32(abs(SKILL_FILE))) {
     graphify(root, ["install", "--project", "--platform", "agents"]);
     act(".agents/skills/graphify/", "run graphify install --project --platform agents");
   }
@@ -12725,15 +13316,15 @@ function setupGraphify(config) {
     applyLinks(root, links);
     for (const l of links) act(l.path, l.action);
   }
-  if (!existsSync29(abs(IGNORE_FILE))) {
-    writeFileSync12(abs(IGNORE_FILE), IGNORE);
+  if (!existsSync32(abs(IGNORE_FILE))) {
+    writeFileSync13(abs(IGNORE_FILE), IGNORE);
     act(IGNORE_FILE, "write");
   }
   if (settings && !("conflict" in settings) && settings.changed) {
-    writeFileSync12(abs(SETTINGS_FILE2), settings.text);
+    writeFileSync13(abs(SETTINGS_FILE2), settings.text);
     act(SETTINGS_FILE2, current === void 0 ? "write" : "merge");
   }
-  if (!existsSync29(abs(GRAPH_FILE))) {
+  if (!existsSync32(abs(GRAPH_FILE))) {
     graphify(root, ["extract", ".", "--code-only"]);
     graphify(root, ["cluster-only", ".", "--no-label"]);
     act("graphify-out/", "run graphify extract --code-only");
@@ -12770,16 +13361,16 @@ register({
 });
 
 // src/gate/command.ts
-import { existsSync as existsSync42, readFileSync as readFileSync38, writeFileSync as writeFileSync17 } from "node:fs";
+import { existsSync as existsSync45, readFileSync as readFileSync42, writeFileSync as writeFileSync18 } from "node:fs";
 import { resolve as resolve8 } from "node:path";
 
 // src/gate/diff.ts
-import { existsSync as existsSync30, statSync as statSync8 } from "node:fs";
-import { join as join35 } from "node:path";
+import { existsSync as existsSync33, statSync as statSync8 } from "node:fs";
+import { join as join39 } from "node:path";
 var ACTIVE = /^openspec\/changes\/([^/]+)\//;
 var ARCHIVED = /^openspec\/changes\/archive\/([^/]+)\//;
 var lines = (text3) => text3.split("\n").filter((l) => l !== "");
-var isDir = (path) => existsSync30(path) && statSync8(path).isDirectory();
+var isDir = (path) => existsSync33(path) && statSync8(path).isDirectory();
 function computeDiff(root, ref, local) {
   if (!gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}': not a git ref`);
@@ -12808,9 +13399,9 @@ function computeDiff(root, ref, local) {
     ref,
     mergeBase,
     files: sorted,
-    activeChanges: [...active].filter((n) => isDir(join35(root, "openspec", "changes", n))),
+    activeChanges: [...active].filter((n) => isDir(join39(root, "openspec", "changes", n))),
     archivedChanges: [...archived].filter(
-      (id) => isDir(join35(root, "openspec", "changes", "archive", id)) && !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./openspec/changes/archive/${id}`])
+      (id) => isDir(join39(root, "openspec", "changes", "archive", id)) && !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./openspec/changes/archive/${id}`])
     ),
     adoption: !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./specfold.yaml`])
   };
@@ -12985,25 +13576,25 @@ function describeResult(r) {
 }
 
 // src/gate/rules.ts
-import { existsSync as existsSync41, readFileSync as readFileSync37 } from "node:fs";
-import { join as join47, relative as relative19, sep as sep19 } from "node:path";
+import { existsSync as existsSync44, readFileSync as readFileSync41 } from "node:fs";
+import { join as join51, relative as relative19, sep as sep19 } from "node:path";
 
 // src/stats/stats.ts
-var import_yaml20 = __toESM(require_dist(), 1);
-import { existsSync as existsSync36, readdirSync as readdirSync8, readFileSync as readFileSync32, statSync as statSync10 } from "node:fs";
-import { dirname as dirname12, join as join41, relative as relative15, resolve as resolve7, sep as sep15 } from "node:path";
+var import_yaml26 = __toESM(require_dist(), 1);
+import { existsSync as existsSync39, readdirSync as readdirSync9, readFileSync as readFileSync36, statSync as statSync10 } from "node:fs";
+import { dirname as dirname12, join as join45, relative as relative15, resolve as resolve7, sep as sep15 } from "node:path";
 
 // src/hooks/claude.ts
-import { existsSync as existsSync35, readdirSync as readdirSync7, readFileSync as readFileSync31, statSync as statSync9 } from "node:fs";
-import { isAbsolute, join as join40, relative as relative14, resolve as resolve6, sep as sep14 } from "node:path";
+import { existsSync as existsSync38, readdirSync as readdirSync8, readFileSync as readFileSync35, statSync as statSync9 } from "node:fs";
+import { isAbsolute, join as join44, relative as relative14, resolve as resolve6, sep as sep14 } from "node:path";
 
 // src/migrate/relief.ts
-import { readFileSync as readFileSync28 } from "node:fs";
-import { join as join37 } from "node:path";
+import { readFileSync as readFileSync32 } from "node:fs";
+import { join as join41 } from "node:path";
 
 // src/migrate/state.ts
-import { existsSync as existsSync31, mkdirSync as mkdirSync7, readFileSync as readFileSync27, writeFileSync as writeFileSync13 } from "node:fs";
-import { dirname as dirname10, join as join36 } from "node:path";
+import { existsSync as existsSync34, mkdirSync as mkdirSync7, readFileSync as readFileSync31, writeFileSync as writeFileSync14 } from "node:fs";
+import { dirname as dirname10, join as join40 } from "node:path";
 
 // src/migrate/repo.ts
 var MIGRATION_BRANCH = "specfold/migration";
@@ -13046,19 +13637,19 @@ function dirtyPaths(root) {
 var STEPS = ["start", "inventory", "plan", "install", "convert", "seed", "report"];
 var MARKABLE = ["plan", "convert", "seed", "report"];
 function readState(root) {
-  const path = join36(root, STATE_PATH);
-  if (!existsSync31(path)) return { state_version: 1, default_branch: null, base: null, steps: {} };
+  const path = join40(root, STATE_PATH);
+  if (!existsSync34(path)) return { state_version: 1, default_branch: null, base: null, steps: {} };
   try {
-    return JSON.parse(readFileSync27(path, "utf8"));
+    return JSON.parse(readFileSync31(path, "utf8"));
   } catch (error) {
     throw new EnvError(`${STATE_PATH}: ${error.message}`);
   }
 }
 function writeState(root, state) {
-  const path = join36(root, STATE_PATH);
+  const path = join40(root, STATE_PATH);
   mkdirSync7(dirname10(path), { recursive: true });
-  writeFileSync13(join36(root, STATE_IGNORE_PATH), "state.json\n");
-  writeFileSync13(path, `${JSON.stringify(state, null, 2)}
+  writeFileSync14(join40(root, STATE_IGNORE_PATH), "state.json\n");
+  writeFileSync14(path, `${JSON.stringify(state, null, 2)}
 `);
 }
 function markStep(state, step, now) {
@@ -13081,7 +13672,7 @@ function migrationRelief(root) {
       if (known !== void 0) return known;
       let same2 = false;
       try {
-        same2 = git(root, ["show", `${base}:${path}`]) === readFileSync28(join37(root, path), "utf8");
+        same2 = git(root, ["show", `${base}:${path}`]) === readFileSync32(join41(root, path), "utf8");
       } catch {
       }
       cache.set(path, same2);
@@ -13092,14 +13683,14 @@ function migrationRelief(root) {
 var relieved = (relief, f, path) => relief.active && (f.rule === "L1" || f.rule === "L2" || relief.isOriginal(path));
 
 // src/upgrade/reminder.ts
-import { existsSync as existsSync33, mkdirSync as mkdirSync9, readFileSync as readFileSync30, writeFileSync as writeFileSync15 } from "node:fs";
-import { dirname as dirname11, join as join39 } from "node:path";
+import { existsSync as existsSync36, mkdirSync as mkdirSync9, readFileSync as readFileSync34, writeFileSync as writeFileSync16 } from "node:fs";
+import { dirname as dirname11, join as join43 } from "node:path";
 
 // src/upgrade/source.ts
 import { execFileSync as execFileSync8 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { copyFileSync, existsSync as existsSync32, mkdirSync as mkdirSync8, readdirSync as readdirSync6, readFileSync as readFileSync29, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join38, resolve as resolve4 } from "node:path";
+import { copyFileSync, existsSync as existsSync35, mkdirSync as mkdirSync8, readdirSync as readdirSync7, readFileSync as readFileSync33, writeFileSync as writeFileSync15 } from "node:fs";
+import { join as join42, resolve as resolve4 } from "node:path";
 var tarballName = (version) => `specfold-template-v${version}.tar.gz`;
 function ghLoggedIn(timeoutMs) {
   try {
@@ -13133,7 +13724,7 @@ async function get(url, headers = {}, timeoutMs) {
   return response;
 }
 async function save(url, file, headers = {}) {
-  writeFileSync14(file, Buffer.from(await (await get(url, headers)).arrayBuffer()));
+  writeFileSync15(file, Buffer.from(await (await get(url, headers)).arrayBuffer()));
 }
 async function getJson(url, headers = {}, timeoutMs) {
   try {
@@ -13144,23 +13735,23 @@ async function getJson(url, headers = {}, timeoutMs) {
   }
 }
 function pathSource(dir) {
-  const indexFile = join38(dir, "releases.json");
-  const index = () => existsSync32(indexFile) ? fromIndex(JSON.parse(readFileSync29(indexFile, "utf8")), indexFile) : void 0;
+  const indexFile = join42(dir, "releases.json");
+  const index = () => existsSync35(indexFile) ? fromIndex(JSON.parse(readFileSync33(indexFile, "utf8")), indexFile) : void 0;
   return {
     label: `path ${dir}`,
     versions: async () => {
-      if (!existsSync32(dir)) throw new EnvError(`source.path ${dir} does not exist`);
+      if (!existsSync35(dir)) throw new EnvError(`source.path ${dir} does not exist`);
       const listed = index();
       if (listed) return [...listed.keys()];
-      return readdirSync6(dir).map((f) => /^specfold-template-v(.+)\.tar\.gz$/.exec(f)?.[1]).filter((v) => v !== void 0 && isVersion(v));
+      return readdirSync7(dir).map((f) => /^specfold-template-v(.+)\.tar\.gz$/.exec(f)?.[1]).filter((v) => v !== void 0 && isVersion(v));
     },
     notes: async (version) => index()?.get(version) ?? "",
     download: async (version, to) => {
       for (const name of [tarballName(version), `${tarballName(version)}.sha256`]) {
-        if (!existsSync32(join38(dir, name))) throw new EnvError(`${join38(dir, name)} does not exist`);
-        copyFileSync(join38(dir, name), join38(to, name));
+        if (!existsSync35(join42(dir, name))) throw new EnvError(`${join42(dir, name)} does not exist`);
+        copyFileSync(join42(dir, name), join42(to, name));
       }
-      return join38(to, tarballName(version));
+      return join42(to, tarballName(version));
     },
     tag: () => void 0
   };
@@ -13178,8 +13769,8 @@ function urlSource(base, timeoutMs) {
     notes: async (version) => (await index()).get(version) ?? "",
     download: async (version, to) => {
       for (const name of [tarballName(version), `${tarballName(version)}.sha256`])
-        await save(`${root}/${name}`, join38(to, name));
-      return join38(to, tarballName(version));
+        await save(`${root}/${name}`, join42(to, name));
+      return join42(to, tarballName(version));
     },
     tag: () => void 0
   };
@@ -13231,10 +13822,10 @@ function githubSource(repo, o) {
         for (const name of names2) {
           const asset = assets.find((a) => a.name === name);
           if (!asset) throw new EnvError(`release v${version} of ${repo} has no ${name}`);
-          await save(asset.url, join38(to, name), headers("application/octet-stream"));
+          await save(asset.url, join42(to, name), headers("application/octet-stream"));
         }
       }
-      return join38(to, tarballName(version));
+      return join42(to, tarballName(version));
     },
     tag: (version) => `v${version}`
   };
@@ -13246,9 +13837,9 @@ function openSource(source, root, o = {}) {
 }
 function verifyChecksum(tarball) {
   const file = `${tarball}.sha256`;
-  if (!existsSync32(file)) throw new EnvError(`${file} is missing; the tarball can't be checked`);
-  const expected = readFileSync29(file, "utf8").trim().split(/\s+/)[0];
-  const actual = createHash2("sha256").update(readFileSync29(tarball)).digest("hex");
+  if (!existsSync35(file)) throw new EnvError(`${file} is missing; the tarball can't be checked`);
+  const expected = readFileSync33(file, "utf8").trim().split(/\s+/)[0];
+  const actual = createHash2("sha256").update(readFileSync33(tarball)).digest("hex");
   if (actual !== expected) throw new EnvError(`${tarball} does not match its .sha256; nothing was changed`);
 }
 function unpack(tarball, dir) {
@@ -13262,11 +13853,11 @@ function unpack(tarball, dir) {
   }
 }
 async function fetchRelease(source, version, work) {
-  const downloads = join38(work, "downloads");
+  const downloads = join42(work, "downloads");
   mkdirSync8(downloads, { recursive: true });
   const tarball = await source.download(version, downloads);
   verifyChecksum(tarball);
-  const dir = join38(work, version);
+  const dir = join42(work, version);
   unpack(tarball, dir);
   return dir;
 }
@@ -13277,7 +13868,7 @@ var LIMIT_MS = 2e3;
 var localDate2 = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function readState2(root) {
   try {
-    const data = JSON.parse(readFileSync30(join39(root, STATE_FILE), "utf8"));
+    const data = JSON.parse(readFileSync34(join43(root, STATE_FILE), "utf8"));
     return typeof data === "object" && data !== null && !Array.isArray(data) ? data : {};
   } catch {
     return {};
@@ -13309,9 +13900,9 @@ async function upgradeReminder(config, o = {}) {
       versions = null;
     }
     try {
-      const file = join39(config.root, STATE_FILE);
-      if (!existsSync33(dirname11(file))) mkdirSync9(dirname11(file), { recursive: true });
-      writeFileSync15(
+      const file = join43(config.root, STATE_FILE);
+      if (!existsSync36(dirname11(file))) mkdirSync9(dirname11(file), { recursive: true });
+      writeFileSync16(
         file,
         `${JSON.stringify({ ...state, upgrade_check: { date: today, versions } }, null, 2)}
 `
@@ -13325,7 +13916,7 @@ async function upgradeReminder(config, o = {}) {
 }
 
 // src/validate/index.ts
-import { existsSync as existsSync34 } from "node:fs";
+import { existsSync as existsSync37 } from "node:fs";
 import { relative as relative13, resolve as resolve5, sep as sep13 } from "node:path";
 var okfRules = [okf1, okf2, okf3Index, okf3Log];
 var profileRules = [p1, p2, p3, p4, p5, p6, p7, p9, p10, p11, p12, p13, p14, l1, l2];
@@ -13367,7 +13958,7 @@ register({
       if (rel.startsWith("..") || resolve5(bundleRoot, rel) !== abs) {
         throw new UsageError(`path is outside the bundle ${bundleRoot}: ${p}`);
       }
-      if (!existsSync34(abs)) throw new UsageError(`path not found: ${p}`);
+      if (!existsSync37(abs)) throw new UsageError(`path not found: ${p}`);
       return abs;
     });
     const { findings, checked } = validate({ bundleRoot, paths, okfOnly, ...config ? { config } : {} });
@@ -13376,16 +13967,6 @@ register({
   }
 });
 
-// src/hooks/base.ts
-function localBase(root) {
-  try {
-    const head2 = git(root, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]).trim();
-    if (head2) return head2.replace(/^refs\/remotes\//, "");
-  } catch {
-  }
-  return gitSucceeds(root, ["rev-parse", "--verify", "--quiet", "origin/main^{commit}"]) ? "origin/main" : void 0;
-}
-
 // src/hooks/claude.ts
 var MAX_LINES = 40;
 var DUE_WINDOW_MS = 30 * 24 * 60 * 60 * 1e3;
@@ -13393,9 +13974,9 @@ var MANY_FINDINGS = 20;
 var SHOWN_FINDINGS = 10;
 var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write"]);
 var activeChanges = (root) => {
-  const dir = join40(root, "openspec", "changes");
-  if (!existsSync35(dir)) return [];
-  return readdirSync7(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync9(join40(dir, d)).isDirectory()).sort();
+  const dir = join44(root, "openspec", "changes");
+  if (!existsSync38(dir)) return [];
+  return readdirSync8(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync9(join44(dir, d)).isDirectory()).sort();
 };
 var dueSoon = (bundleRoot, now = Date.now()) => listItems(bundleRoot, "commitments").filter((c) => {
   const due = dueDate(c.data.trigger);
@@ -13403,8 +13984,8 @@ var dueSoon = (bundleRoot, now = Date.now()) => listItems(bundleRoot, "commitmen
 }).length;
 function sessionStart({ config, io }) {
   const bundleRoot = resolveBundleRoot(config.root, void 0, config);
-  const index = join40(bundleRoot, "index.md");
-  const sections = existsSync35(index) ? readFileSync31(index, "utf8").split("\n").filter((l) => /^\* \[/.test(l)) : [];
+  const index = join44(bundleRoot, "index.md");
+  const sections = existsSync38(index) ? readFileSync35(index, "utf8").split("\n").filter((l) => /^\* \[/.test(l)) : [];
   const changes = activeChanges(config.root);
   const due = dueSoon(bundleRoot);
   const out = [
@@ -13441,11 +14022,11 @@ async function postToolUse({ config, io }) {
   const prefix = relative14(config.root, bundleRoot).split(sep14).join("/");
   let errors = [];
   if (rel.startsWith(`${prefix}/`) && rel.endsWith(".md") && isConcept(rel.slice(prefix.length + 1))) {
-    if (!existsSync35(join40(config.root, rel))) return 0;
+    if (!existsSync38(join44(config.root, rel))) return 0;
     const relief = migrationRelief(config.root);
     const findings = validate({
       bundleRoot,
-      paths: [join40(config.root, rel)],
+      paths: [join44(config.root, rel)],
       okfOnly: false,
       config
     }).findings.filter((f) => f.severity === "error");
@@ -13457,7 +14038,7 @@ async function postToolUse({ config, io }) {
     errors = findings.filter((f) => !warn.includes(f)).map(line);
   } else {
     const change = /^openspec\/changes\/([^/]+)\//.exec(rel)?.[1];
-    if (!change || change === "archive" || !existsSync35(join40(config.root, "openspec", "changes", change)))
+    if (!change || change === "archive" || !existsSync38(join44(config.root, "openspec", "changes", change)))
       return 0;
     errors = checkPlannedChange(config, bundleRoot, change).filter((f) => f.severity === "error").map(taskFindingLine);
   }
@@ -13546,11 +14127,11 @@ function loadedFiles(root) {
   const seen = /* @__PURE__ */ new Map();
   const visit = (path) => {
     if (seen.has(path)) return;
-    const abs = join41(root, path);
-    const exists = existsSync36(abs) && statSync10(abs).isFile();
+    const abs = join45(root, path);
+    const exists = existsSync39(abs) && statSync10(abs).isFile();
     seen.set(path, !exists);
     if (!exists) return;
-    for (const target of importsOf(readFileSync32(abs, "utf8"))) {
+    for (const target of importsOf(readFileSync36(abs, "utf8"))) {
       const resolved = resolve7(dirname12(abs), target);
       const rel = posix2(relative15(root, resolved));
       if (rel.startsWith("..") || rel === "") continue;
@@ -13561,11 +14142,11 @@ function loadedFiles(root) {
   return [...seen].map(([path, missing]) => ({ path, missing }));
 }
 function contextItem(root) {
-  const abs = join41(root, OPENSPEC_CONFIG);
-  if (!existsSync36(abs)) return { kind: "context", path: OPENSPEC_CONFIG, tokens: 0, missing: true };
+  const abs = join45(root, OPENSPEC_CONFIG);
+  if (!existsSync39(abs)) return { kind: "context", path: OPENSPEC_CONFIG, tokens: 0, missing: true };
   let context;
   try {
-    context = (0, import_yaml20.parse)(readFileSync32(abs, "utf8"))?.context;
+    context = (0, import_yaml26.parse)(readFileSync36(abs, "utf8"))?.context;
   } catch {
     context = void 0;
   }
@@ -13576,11 +14157,11 @@ function contextItem(root) {
   };
 }
 function skillItems(root) {
-  const dir = join41(root, SKILLS_DIR2);
-  if (!existsSync36(dir)) return [];
-  return readdirSync8(dir).filter((name) => !name.startsWith(".") && existsSync36(join41(dir, name, "SKILL.md"))).sort().map((name) => {
+  const dir = join45(root, SKILLS_DIR2);
+  if (!existsSync39(dir)) return [];
+  return readdirSync9(dir).filter((name) => !name.startsWith(".") && existsSync39(join45(dir, name, "SKILL.md"))).sort().map((name) => {
     const path = `${SKILLS_DIR2}/${name}/SKILL.md`;
-    const data = parseText(path, readFileSync32(join41(root, path), "utf8")).frontmatter?.data;
+    const data = parseText(path, readFileSync36(join45(root, path), "utf8")).frontmatter?.data;
     const text3 = `${String(data?.name ?? "")}${String(data?.description ?? "")}`;
     return { kind: "skill", name, path, tokens: estimate(text3) };
   });
@@ -13596,7 +14177,7 @@ function hookItem(config) {
 }
 function alwaysLoaded(config) {
   const files = loadedFiles(config.root).map(
-    ({ path, missing }) => missing ? { kind: "file", path, tokens: 0, missing: true } : { kind: "file", path, tokens: estimate(readFileSync32(join41(config.root, path), "utf8")) }
+    ({ path, missing }) => missing ? { kind: "file", path, tokens: 0, missing: true } : { kind: "file", path, tokens: estimate(readFileSync36(join45(config.root, path), "utf8")) }
   );
   return [...files, contextItem(config.root), ...skillItems(config.root), hookItem(config)];
 }
@@ -13619,7 +14200,7 @@ function knowledgeFolders(bundleRoot) {
   for (const e of walk(bundleRoot)) {
     if (e.isDir) continue;
     const folder = e.rel.includes("/") ? e.rel.split("/")[0] : "(root)";
-    sums.set(folder, (sums.get(folder) ?? 0) + estimate(readFileSync32(join41(bundleRoot, e.rel), "utf8")));
+    sums.set(folder, (sums.get(folder) ?? 0) + estimate(readFileSync36(join45(bundleRoot, e.rel), "utf8")));
   }
   return [...sums].sort(([a], [b]) => a === "(root)" ? -1 : b === "(root)" ? 1 : a < b ? -1 : 1).map(([folder, tokens]) => ({ folder, tokens }));
 }
@@ -13627,20 +14208,20 @@ function estimateFiles(root, paths) {
   const files = /* @__PURE__ */ new Set();
   const add = (abs) => {
     if (statSync10(abs).isDirectory()) {
-      for (const name of readdirSync8(abs)) add(join41(abs, name));
+      for (const name of readdirSync9(abs)) add(join45(abs, name));
     } else files.add(abs);
   };
   for (const p of paths) add(resolve7(root, p));
-  return [...files].map((abs) => ({ path: posix2(relative15(root, abs)), tokens: estimate(readFileSync32(abs, "utf8")) })).sort((a, b) => a.path < b.path ? -1 : 1);
+  return [...files].map((abs) => ({ path: posix2(relative15(root, abs)), tokens: estimate(readFileSync36(abs, "utf8")) })).sort((a, b) => a.path < b.path ? -1 : 1);
 }
 
 // src/sync/plan.ts
-import { existsSync as existsSync38, readFileSync as readFileSync34 } from "node:fs";
-import { join as join43, relative as relative17, sep as sep17 } from "node:path";
+import { existsSync as existsSync41, readFileSync as readFileSync38 } from "node:fs";
+import { join as join47, relative as relative17, sep as sep17 } from "node:path";
 
 // src/sync/apply.ts
-import { existsSync as existsSync37, mkdirSync as mkdirSync10, readFileSync as readFileSync33, writeFileSync as writeFileSync16 } from "node:fs";
-import { dirname as dirname13, join as join42, relative as relative16, sep as sep16 } from "node:path";
+import { existsSync as existsSync40, mkdirSync as mkdirSync10, readFileSync as readFileSync37, writeFileSync as writeFileSync17 } from "node:fs";
+import { dirname as dirname13, join as join46, relative as relative16, sep as sep16 } from "node:path";
 var posix3 = (p) => p.split(sep16).join("/");
 var CAPABILITY = /^capabilities\/(.+)\.md$/;
 function editsFor(op, abs, ctx) {
@@ -13648,16 +14229,16 @@ function editsFor(op, abs, ctx) {
   const addSources = [];
   if (op.op === "deprecate") set.status = "deprecated";
   const cap = op.type === "Capability" ? CAPABILITY.exec(op.path)?.[1] : void 0;
-  const archive = join42(ctx.repoRoot, "openspec", "changes", "archive", ctx.archivedId);
+  const archive = join46(ctx.repoRoot, "openspec", "changes", "archive", ctx.archivedId);
   const fromCard = (target) => posix3(relative16(dirname13(abs), target));
   if (cap) {
-    const spec = join42(ctx.repoRoot, "openspec", "specs", cap, "spec.md");
+    const spec = join46(ctx.repoRoot, "openspec", "specs", cap, "spec.md");
     set.spec = posix3(relative16(ctx.repoRoot, spec));
     set.resource = fromCard(spec);
     set.change = ctx.archivedId;
     for (const artifact of ["proposal", "design"]) {
-      const file = join42(archive, `${artifact}.md`);
-      if (existsSync37(file))
+      const file = join46(archive, `${artifact}.md`);
+      if (existsSync40(file))
         addSources.push({ id: `${artifact}-${ctx.archivedId}`, resource: fromCard(file) });
     }
   }
@@ -13667,12 +14248,12 @@ function editsFor(op, abs, ctx) {
 function planOps(ops, ctx) {
   const plan = { actions: [], writes: /* @__PURE__ */ new Map() };
   for (const op of ops) {
-    const abs = join42(ctx.bundleRoot, op.path);
+    const abs = join46(ctx.bundleRoot, op.path);
     const shown = posix3(relative16(ctx.repoRoot, abs));
     let original;
     let text3;
-    if (existsSync37(abs)) {
-      original = readFileSync33(abs, "utf8");
+    if (existsSync40(abs)) {
+      original = readFileSync37(abs, "utf8");
       text3 = original;
     } else if (op.op === "create") {
       text3 = renderConcept(ctx.repoRoot, {
@@ -13696,20 +14277,20 @@ function planOps(ops, ctx) {
 function applyWrites(plan) {
   for (const [abs, content] of plan.writes) {
     mkdirSync10(dirname13(abs), { recursive: true });
-    writeFileSync16(abs, content);
+    writeFileSync17(abs, content);
   }
 }
 
 // src/sync/plan.ts
 function planSync(config, bundleRoot, id, now = /* @__PURE__ */ new Date()) {
   const relDir = `openspec/changes/archive/${id}`;
-  const { findings, ops } = checkKnowledge(config, bundleRoot, join43(config.root, relDir), {
+  const { findings, ops } = checkKnowledge(config, bundleRoot, join47(config.root, relDir), {
     relDir,
     archived: true
   });
-  const logPath = join43(bundleRoot, "log.md");
+  const logPath = join47(bundleRoot, "log.md");
   const logRel = relative17(config.root, logPath).split(sep17).join("/");
-  const logText = existsSync38(logPath) ? readFileSync34(logPath, "utf8") : void 0;
+  const logText = existsSync41(logPath) ? readFileSync38(logPath, "utf8") : void 0;
   if (findings.length > 0)
     return { findings, ops, plan: void 0, logPath, logRel, logText, needsLog: false };
   const model = process.env.SPECFOLD_MODEL;
@@ -13719,12 +14300,12 @@ function planSync(config, bundleRoot, id, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/trace/trace.ts
-import { existsSync as existsSync39, readdirSync as readdirSync9 } from "node:fs";
-import { join as join45 } from "node:path";
+import { existsSync as existsSync42, readdirSync as readdirSync10 } from "node:fs";
+import { join as join49 } from "node:path";
 
 // src/trace/refs.ts
-import { readFileSync as readFileSync35, statSync as statSync11 } from "node:fs";
-import { join as join44 } from "node:path";
+import { readFileSync as readFileSync39, statSync as statSync11 } from "node:fs";
+import { join as join48 } from "node:path";
 var MAX_BYTES2 = 1024 * 1024;
 var REFERENCE2 = /(?<![\w-])spec:\s*([a-z0-9][a-z0-9/-]*#[a-z0-9-]+)/g;
 var NEVER = /^(?:knowledge|openspec)\//;
@@ -13733,9 +14314,9 @@ function scanTestReferences(repoRoot, testGlobs) {
   const refs = [];
   for (const file of walkFiles(repoRoot)) {
     if (NEVER.test(file) || !patterns2.some((p) => p.test(file))) continue;
-    const abs = join44(repoRoot, file);
+    const abs = join48(repoRoot, file);
     if (statSync11(abs).size > MAX_BYTES2) continue;
-    const text3 = readFileSync35(abs, "utf8");
+    const text3 = readFileSync39(abs, "utf8");
     if (text3.includes("\0")) continue;
     text3.split("\n").forEach((content, i) => {
       for (const match of content.matchAll(REFERENCE2))
@@ -13746,13 +14327,13 @@ function scanTestReferences(repoRoot, testGlobs) {
 }
 
 // src/trace/trace.ts
-var CHANGES = join45("openspec", "changes");
-var activeChangeNames = (root) => existsSync39(join45(root, CHANGES)) ? readdirSync9(join45(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
+var CHANGES = join49("openspec", "changes");
+var activeChangeNames2 = (root) => existsSync42(join49(root, CHANGES)) ? readdirSync10(join49(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
 var changeSpecs = (root, changeRel) => parseSpecs(root, `${changeRel}/specs`, true);
 function buildTraceIndex(config) {
   const root = config.root;
   const main2 = parseSpecs(root, "openspec/specs", false);
-  const active = new Map(activeChangeNames(root).map((n) => [n, changeSpecs(root, `openspec/changes/${n}`)]));
+  const active = new Map(activeChangeNames2(root).map((n) => [n, changeSpecs(root, `openspec/changes/${n}`)]));
   const removed = new Set([...active.values()].flatMap((p) => [...p.removed]));
   const known = /* @__PURE__ */ new Map();
   const add = (s) => {
@@ -13777,18 +14358,18 @@ function traceReport(index, scope) {
 }
 
 // src/gate/claims.ts
-import { existsSync as existsSync40, readFileSync as readFileSync36 } from "node:fs";
-import { join as join46, relative as relative18, sep as sep18 } from "node:path";
+import { existsSync as existsSync43, readFileSync as readFileSync40 } from "node:fs";
+import { join as join50, relative as relative18, sep as sep18 } from "node:path";
 var BRIEF = /^openspec\/changes\/(?:archive\/)?[^/]+\/brief\.md$/;
 var ARCHIVED_BRIEF = /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\/brief\.md$/;
 var CONFIRMED_BY = /^confirmed_by:[ \t]*(\S+)/;
 function conceptClaims(file, text3) {
   const fm = parseText(file, text3).frontmatter;
-  if (!fm || !isRecord4(fm.data)) return [];
+  if (!fm || !isRecord2(fm.data)) return [];
   const verified = fm.data.verified;
   const entries = Array.isArray(verified) ? verified : verified === void 0 ? [] : [verified];
   const claims = entries.flatMap(
-    (e) => isRecord4(e) && typeof e.by === "string" && e.by.startsWith("human:") ? [{ login: e.by.slice("human:".length), file, line: fm.lineOf("verified"), key: "verified" }] : []
+    (e) => isRecord2(e) && typeof e.by === "string" && e.by.startsWith("human:") ? [{ login: e.by.slice("human:".length), file, line: fm.lineOf("verified"), key: "verified" }] : []
   );
   const committed = fm.data.committed_by;
   if (typeof committed === "string" && committed.startsWith("human:"))
@@ -13818,8 +14399,8 @@ function addedClaims(root, bundleRoot, diff) {
   const bundlePrefix = `${relative18(root, bundleRoot).split(sep18).join("/")}/`;
   const out = [];
   for (const file of diff.files) {
-    const abs = join46(root, file);
-    if (!existsSync40(abs)) continue;
+    const abs = join50(root, file);
+    if (!existsSync43(abs)) continue;
     let extract;
     if (BRIEF.test(file)) extract = briefClaims;
     else if (file.startsWith(bundlePrefix) && file.endsWith(".md") && isConcept(file.slice(bundlePrefix.length)))
@@ -13833,48 +14414,10 @@ function addedClaims(root, bundleRoot, diff) {
         return base === void 0 ? [] : extract(file, base).map((c) => c.login.toLowerCase());
       })
     );
-    for (const claim of extract(file, readFileSync36(abs, "utf8")))
+    for (const claim of extract(file, readFileSync40(abs, "utf8")))
       if (!before.has(claim.login.toLowerCase())) out.push(claim);
   }
   return out;
-}
-
-// src/gate/openspec.ts
-import { spawnSync } from "node:child_process";
-function openspecValidate(root, binary) {
-  const result = spawnSync(
-    binary.command,
-    ["validate", "--all", "--strict", "--json", "--report", "findings", "--no-interactive"],
-    { cwd: root, encoding: "utf8", timeout: 12e4 }
-  );
-  if (result.error) return void 0;
-  let report;
-  try {
-    report = JSON.parse(result.stdout);
-  } catch {
-    report = void 0;
-  }
-  const stopped = (report?.status ?? []).filter((s) => s.severity === "error" && s.message);
-  if (stopped.length > 0)
-    return stopped.map((s) => ({ path: "openspec", message: `${s.message}${s.fix ? ` ${s.fix}` : ""}` }));
-  if (!report?.itemFindings) {
-    if (result.status === 0) return [];
-    const first = `${result.stderr}
-${result.stdout}`.trim().split("\n")[0] || `exit code ${result.status}`;
-    return [{ path: "openspec", message: `openspec validate failed: ${first}` }];
-  }
-  const issues = [];
-  for (const item of report.itemFindings) {
-    if (item.valid !== false) continue;
-    const path = `openspec/${item.type === "spec" ? "specs" : "changes"}/${item.id ?? ""}`;
-    const failing = (item.issues ?? []).filter((i) => i.level === "ERROR" || i.level === "WARNING");
-    if (failing.length === 0) issues.push({ path, message: "openspec validate --strict failed" });
-    for (const i of failing)
-      issues.push({ path, message: `${i.path ? `${i.path}: ` : ""}${i.message ?? ""}` });
-  }
-  if (issues.length === 0 && result.status !== 0)
-    issues.push({ path: "openspec", message: `openspec validate exited with ${result.status}` });
-  return issues;
 }
 
 // src/gate/rules.ts
@@ -13886,7 +14429,7 @@ function inRepo(ctx, bundleRel) {
 }
 function changedConcepts(ctx) {
   const prefix = `${relative19(ctx.config.root, ctx.bundleRoot).split(sep19).join("/")}/`;
-  return ctx.diff.files.filter((f) => f.startsWith(prefix) && f.endsWith(".md")).map((f) => f.slice(prefix.length)).filter((rel) => isConcept(rel) && existsSync41(join47(ctx.bundleRoot, rel)));
+  return ctx.diff.files.filter((f) => f.startsWith(prefix) && f.endsWith(".md")).map((f) => f.slice(prefix.length)).filter((rel) => isConcept(rel) && existsSync44(join51(ctx.bundleRoot, rel)));
 }
 var fromBundle = (ctx, rule, effect, f) => ({
   rule,
@@ -13994,14 +14537,23 @@ var g19 = (ctx) => {
   });
 };
 var plannedChanges = (ctx) => ctx.diff.activeChanges.filter(
-  (change) => existsSync41(join47(ctx.config.root, "openspec", "changes", change, "tasks.md"))
+  (change) => existsSync44(join51(ctx.config.root, "openspec", "changes", change, "tasks.md"))
 );
 var touchedChanges = (ctx, changes = ctx.diff.activeChanges) => changes.map((change) => checkChange(ctx.config, ctx.bundleRoot, change));
 var g5 = (ctx) => touchedChanges(ctx, plannedChanges(ctx)).flatMap(
   (fs) => fs.filter((f) => f.rule.startsWith("K")).map((f) => fromChange("G5", f))
 );
 var g13 = (ctx) => touchedChanges(ctx).flatMap(
-  (fs) => fs.filter((f) => f.rule.startsWith("B")).map((f) => fromChange("G13", f))
+  (fs) => fs.filter((f) => f.rule.startsWith("B")).map(
+    (f) => f.rule === "B5" ? { ...fromChange("G13", f), effect: "warn" } : fromChange("G13", f)
+  )
+);
+var g20 = (ctx) => ctx.diff.activeChanges.filter((change) => readChangeMeta(ctx.config, change).ready !== void 0).flatMap(
+  (change) => checkChangeReady(ctx.config, ctx.bundleRoot, change, { openspec: ctx.openspec }).filter((f) => f.severity === "error").map((f) => ({
+    ...fromChange("G20", f),
+    effect: "warn",
+    message: `${change} is marked ready but fails ${f.rule}: ${f.message}`
+  }))
 );
 var g18 = (ctx) => plannedChanges(ctx).flatMap(
   (change) => checkChangeTasks(ctx.config, change, ctx.diff.ref).map((f) => fromChange("G18", f))
@@ -14012,7 +14564,7 @@ var g15 = (ctx) => {
   const covered = new Set(index.refs.map((r) => r.id));
   const checked = /* @__PURE__ */ new Set();
   const findings = [];
-  const archived = ctx.diff.archivedChanges.map((id) => `openspec/changes/archive/${id}`).filter((rel) => existsSync41(join47(root, rel, "tasks.md")));
+  const archived = ctx.diff.archivedChanges.map((id) => `openspec/changes/archive/${id}`).filter((rel) => existsSync44(join51(root, rel, "tasks.md")));
   const changes = [
     ...plannedChanges(ctx).map(
       (name) => index.active.get(name) ?? changeSpecs(root, `openspec/changes/${name}`)
@@ -14106,8 +14658,8 @@ var g17 = (ctx) => {
   const designs = ctx.config.profile === "knowledge" ? [] : ctx.diff.activeChanges;
   for (const change of designs) {
     const rel = `openspec/changes/${change}/design.md`;
-    if (!existsSync41(join47(root, rel))) continue;
-    const entries = commitmentEntries(readFileSync37(join47(root, rel), "utf8"));
+    if (!existsSync44(join51(root, rel))) continue;
+    const entries = commitmentEntries(readFileSync41(join51(root, rel), "utf8"));
     if (entries === void 0) {
       if (open.length > 0)
         warn(
@@ -14130,8 +14682,8 @@ var g17 = (ctx) => {
         continue;
       }
       const target = link[1].slice(1);
-      const data = existsSync41(join47(ctx.bundleRoot, target)) ? parseFile(ctx.bundleRoot, target).frontmatter?.data : void 0;
-      if (!isRecord4(data) || data.type !== "Deferred Commitment" || data.state !== "open")
+      const data = existsSync44(join51(ctx.bundleRoot, target)) ? parseFile(ctx.bundleRoot, target).frontmatter?.data : void 0;
+      if (!isRecord2(data) || data.type !== "Deferred Commitment" || data.state !== "open")
         warn(
           rel,
           entry.line,
@@ -14163,7 +14715,7 @@ var g17 = (ctx) => {
     const file = inRepo(ctx, rel);
     const base = baseVersion(root, ctx.diff.mergeBase, file);
     const before = base === void 0 ? void 0 : parseText(rel, base).frontmatter?.data;
-    if (isRecord4(before) && before.state === "withdrawn") continue;
+    if (isRecord2(before) && before.state === "withdrawn") continue;
     if (!verified.has(file))
       findings.push({
         rule: "G17",
@@ -14221,11 +14773,11 @@ function changedData(ctx) {
   return changedConcepts(ctx).flatMap((rel) => {
     const file = parseFile(ctx.bundleRoot, rel);
     const data = file.frontmatter?.data;
-    return isRecord4(data) ? [{ rel, data, lineOf: (k) => file.frontmatter?.lineOf(k) ?? null }] : [];
+    return isRecord2(data) ? [{ rel, data, lineOf: (k) => file.frontmatter?.lineOf(k) ?? null }] : [];
   });
 }
 var g8 = (ctx) => changedData(ctx).flatMap(({ rel, data, lineOf }) => {
-  const by = isRecord4(data.generated) ? data.generated.by : void 0;
+  const by = isRecord2(data.generated) ? data.generated.by : void 0;
   if (typeof by !== "string" || !by.startsWith("human:")) return [];
   return [
     {
@@ -14257,8 +14809,8 @@ var g12 = (ctx) => auditBundle(ctx.config, ctx.bundleRoot, ctx.now).filter((f) =
 var g14 = (ctx) => {
   const changed = new Set(ctx.diff.files);
   return scanReferences(ctx.config.root, ctx.config.sourceGlobs).flatMap((ref) => {
-    const abs = join47(ctx.bundleRoot, ref.concept);
-    if (!existsSync41(abs))
+    const abs = join51(ctx.bundleRoot, ref.concept);
+    if (!existsSync44(abs))
       return [
         {
           rule: "G14",
@@ -14270,7 +14822,7 @@ var g14 = (ctx) => {
         }
       ];
     const data = parseFile(ctx.bundleRoot, ref.concept).frontmatter?.data;
-    if (isRecord4(data) && data.status === "deprecated")
+    if (isRecord2(data) && data.status === "deprecated")
       return [
         {
           rule: "G14",
@@ -14303,7 +14855,8 @@ var RULES = [
   g16,
   g17,
   g18,
-  g19
+  g19,
+  g20
 ];
 var compare3 = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 var ruleNumber = (rule) => Number.parseInt(rule.slice(1), 10);
@@ -14312,7 +14865,7 @@ function sortGateFindings(findings) {
     (a, b) => (a.effect === b.effect ? 0 : a.effect === "block" ? -1 : 1) || ruleNumber(a.rule) - ruleNumber(b.rule) || compare3(a.path ?? "", b.path ?? "") || (a.line ?? 0) - (b.line ?? 0)
   );
 }
-var OPENSPEC_RULES = /* @__PURE__ */ new Set([g3, g4, g5, g6, g13, g15, g18]);
+var OPENSPEC_RULES = /* @__PURE__ */ new Set([g3, g4, g5, g6, g13, g15, g18, g20]);
 var KNOWLEDGE_RULES = /* @__PURE__ */ new Set([g19]);
 var profileRules2 = (config) => RULES.filter((r) => config.profile === "knowledge" ? !OPENSPEC_RULES.has(r) : !KNOWLEDGE_RULES.has(r));
 var runGate = (ctx) => sortGateFindings(profileRules2(ctx.config).flatMap((rule) => rule(ctx)));
@@ -14416,7 +14969,7 @@ register({
     const base = values.base;
     if (!base) throw new UsageError("missing --base <ref>");
     const bodyFile = values["pr-body"];
-    if (bodyFile !== void 0 && !existsSync42(resolve8(io.cwd, bodyFile)))
+    if (bodyFile !== void 0 && !existsSync45(resolve8(io.cwd, bodyFile)))
       throw new UsageError(`PR body file not found: ${bodyFile}`);
     const prArg = values.pr;
     if (prArg !== void 0 && !/^[1-9]\d*$/.test(prArg))
@@ -14427,7 +14980,7 @@ register({
     const ctx = gateContext(config, io.cwd, base, {
       local,
       labels: values.label ?? [],
-      prBody: bodyFile === void 0 ? void 0 : readFileSync38(resolve8(io.cwd, bodyFile), "utf8"),
+      prBody: bodyFile === void 0 ? void 0 : readFileSync42(resolve8(io.cwd, bodyFile), "utf8"),
       pr
     });
     const findings = runGate(ctx);
@@ -14436,7 +14989,7 @@ register({
     const notes = adoption ? [`adoption PR: the base has no specfold.yaml, so ${skipped} is skipped`] : [];
     const summary = values.summary;
     if (summary !== void 0)
-      writeFileSync17(resolve8(io.cwd, summary), renderSummary(findings, verdict(findings), notes));
+      writeFileSync18(resolve8(io.cwd, summary), renderSummary(findings, verdict(findings), notes));
     const counts = countFindings(findings);
     const ok2 = counts.block === 0;
     if (values.json) {
@@ -14451,8 +15004,8 @@ register({
 
 // src/hooks/run.ts
 import { spawnSync as spawnSync2 } from "node:child_process";
-import { existsSync as existsSync43, statSync as statSync12 } from "node:fs";
-import { join as join48, relative as relative20, sep as sep20 } from "node:path";
+import { existsSync as existsSync46, statSync as statSync12 } from "node:fs";
+import { join as join52, relative as relative20, sep as sep20 } from "node:path";
 var ACTIVE_CHANGE = /^openspec\/changes\/([^/]+)\//;
 var lines2 = (text3) => text3.split("\n").filter((l) => l !== "");
 function preCommit({ config, io }) {
@@ -14464,7 +15017,7 @@ function preCommit({ config, io }) {
   const errors = [];
   const warnings = [];
   const relief = migrationRelief(config.root);
-  const concepts2 = staged.filter((f) => f.startsWith(`${prefix}/`) && f.endsWith(".md") && isConcept(f.slice(prefix.length + 1))).map((f) => join48(config.root, f));
+  const concepts2 = staged.filter((f) => f.startsWith(`${prefix}/`) && f.endsWith(".md") && isConcept(f.slice(prefix.length + 1))).map((f) => join52(config.root, f));
   if (concepts2.length > 0) {
     const { findings } = validate({ bundleRoot, paths: concepts2, okfOnly: false, config });
     for (const f of findings.filter((x) => x.severity === "error")) {
@@ -14477,8 +15030,8 @@ function preCommit({ config, io }) {
   const changes = new Set(
     staged.flatMap((f) => {
       const name = ACTIVE_CHANGE.exec(f)?.[1];
-      const dir = name ? join48(config.root, "openspec", "changes", name) : "";
-      return name && name !== "archive" && existsSync43(dir) && statSync12(dir).isDirectory() ? [name] : [];
+      const dir = name ? join52(config.root, "openspec", "changes", name) : "";
+      return name && name !== "archive" && existsSync46(dir) && statSync12(dir).isDirectory() ? [name] : [];
     })
   );
   for (const change of changes)
@@ -14510,7 +15063,7 @@ function prePush({ config, io }) {
   return 1;
 }
 function refreshGraph({ config }) {
-  if (!existsSync43(join48(config.root, "graphify-out", "graph.json"))) return 0;
+  if (!existsSync46(join52(config.root, "graphify-out", "graph.json"))) return 0;
   spawnSync2("graphify", ["update", "."], {
     cwd: config.root,
     env: { ...process.env, GRAPHIFY_BACKEND: "none" },
@@ -14595,13 +15148,13 @@ register({
 });
 
 // src/init/command.ts
-import { existsSync as existsSync46, readFileSync as readFileSync41 } from "node:fs";
-import { join as join51 } from "node:path";
+import { existsSync as existsSync49, readFileSync as readFileSync45 } from "node:fs";
+import { join as join55 } from "node:path";
 
 // src/parallel/limit.ts
-var import_yaml21 = __toESM(require_dist(), 1);
-import { existsSync as existsSync44, mkdirSync as mkdirSync11, readFileSync as readFileSync39, writeFileSync as writeFileSync18 } from "node:fs";
-import { dirname as dirname14, join as join49 } from "node:path";
+var import_yaml27 = __toESM(require_dist(), 1);
+import { existsSync as existsSync47, mkdirSync as mkdirSync11, readFileSync as readFileSync43, writeFileSync as writeFileSync19 } from "node:fs";
+import { dirname as dirname14, join as join53 } from "node:path";
 var LIMIT_VARIABLE = "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS";
 var LOCAL_SETTINGS = ".claude/settings.local.json";
 var TOOL_DEFAULT = 20;
@@ -14611,10 +15164,10 @@ var positive = (v) => {
   return Number.isInteger(n) && n > 0 ? n : void 0;
 };
 function readJson2(path) {
-  if (!existsSync44(path)) return {};
+  if (!existsSync47(path)) return {};
   let data;
   try {
-    data = JSON.parse(readFileSync39(path, "utf8"));
+    data = JSON.parse(readFileSync43(path, "utf8"));
   } catch {
     throw new EnvError(`${LOCAL_SETTINGS} is not valid JSON`);
   }
@@ -14622,49 +15175,49 @@ function readJson2(path) {
   return data;
 }
 function readYaml(path) {
-  const doc = (0, import_yaml21.parseDocument)(existsSync44(path) ? readFileSync39(path, "utf8") : "");
+  const doc = (0, import_yaml27.parseDocument)(existsSync47(path) ? readFileSync43(path, "utf8") : "");
   if (doc.errors[0]) throw new EnvError(`${LOCAL_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
-  if (doc.contents !== null && !(0, import_yaml21.isMap)(doc.contents))
+  if (doc.contents !== null && !(0, import_yaml27.isMap)(doc.contents))
     throw new EnvError(`${LOCAL_FILE} is not a YAML mapping`);
   return doc;
 }
 function readLimit(root, env = process.env) {
   const fromEnv = positive(env[LIMIT_VARIABLE]);
   if (fromEnv !== void 0) return { value: fromEnv, source: `${LIMIT_VARIABLE} in the environment` };
-  const settings = readJson2(join49(root, LOCAL_SETTINGS));
+  const settings = readJson2(join53(root, LOCAL_SETTINGS));
   const fromSettings = positive(isRecord7(settings.env) ? settings.env[LIMIT_VARIABLE] : void 0);
   if (fromSettings !== void 0) return { value: fromSettings, source: LOCAL_SETTINGS };
-  const fromLocal = positive(readYaml(join49(root, LOCAL_FILE)).getIn(["parallel", "max_subagents"]));
+  const fromLocal = positive(readYaml(join53(root, LOCAL_FILE)).getIn(["parallel", "max_subagents"]));
   if (fromLocal !== void 0) return { value: fromLocal, source: LOCAL_FILE };
   return { value: void 0, source: "tool default" };
 }
 function writeLimit(root, n) {
   const changed = [];
   const put = (rel, text3) => {
-    const path = join49(root, rel);
-    if (existsSync44(path) && readFileSync39(path, "utf8") === text3) return;
+    const path = join53(root, rel);
+    if (existsSync47(path) && readFileSync43(path, "utf8") === text3) return;
     mkdirSync11(dirname14(path), { recursive: true });
-    writeFileSync18(path, text3);
+    writeFileSync19(path, text3);
     changed.push(rel);
   };
-  const settings = readJson2(join49(root, LOCAL_SETTINGS));
+  const settings = readJson2(join53(root, LOCAL_SETTINGS));
   const env = isRecord7(settings.env) ? settings.env : {};
   put(
     LOCAL_SETTINGS,
     `${JSON.stringify({ ...settings, env: { ...env, [LIMIT_VARIABLE]: String(n) } }, null, 2)}
 `
   );
-  const doc = readYaml(join49(root, LOCAL_FILE));
+  const doc = readYaml(join53(root, LOCAL_FILE));
   doc.setIn(["parallel", "max_subagents"], n);
   put(LOCAL_FILE, yamlText(doc));
   return changed;
 }
 
 // src/init/init.ts
-var import_yaml23 = __toESM(require_dist(), 1);
+var import_yaml29 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync9 } from "node:child_process";
-import { existsSync as existsSync45, mkdirSync as mkdirSync12, readdirSync as readdirSync10, readFileSync as readFileSync40, rmdirSync, rmSync as rmSync2, writeFileSync as writeFileSync19 } from "node:fs";
-import { dirname as dirname15, join as join50 } from "node:path";
+import { existsSync as existsSync48, mkdirSync as mkdirSync12, readdirSync as readdirSync11, readFileSync as readFileSync44, rmdirSync, rmSync as rmSync2, writeFileSync as writeFileSync20 } from "node:fs";
+import { dirname as dirname15, join as join54 } from "node:path";
 var OPENSPEC_CONFIG2 = "openspec/config.yaml";
 var DEFAULT_LIMIT = 3;
 var required = (profile) => profile === "full" ? [CONFIG_FILE, OPENSPEC_CONFIG2, MANIFEST_PATH] : [CONFIG_FILE, MANIFEST_PATH];
@@ -14676,21 +15229,21 @@ var openspecSkills = (tools) => [
   ...tools.includes("claude") ? [".claude/skills/openspec-propose/SKILL.md"] : []
 ];
 function planInit(o) {
-  const abs = (p) => join50(o.root, p);
-  const configured = existsSync45(abs(CONFIG_FILE)) ? parseProfile((0, import_yaml23.parse)(readFileSync40(abs(CONFIG_FILE), "utf8"))?.profile) : "full";
+  const abs = (p) => join54(o.root, p);
+  const configured = existsSync48(abs(CONFIG_FILE)) ? parseProfile((0, import_yaml29.parse)(readFileSync44(abs(CONFIG_FILE), "utf8"))?.profile) : "full";
   const profile = o.profile ?? configured;
-  const tools = o.tools ?? (existsSync45(abs(CONFIG_FILE)) ? loadConfig(o.root).tools : DEFAULT_TOOLS);
-  if (configured === "full" && profile === "knowledge" && openspecSkills(tools).some((p) => existsSync45(abs(p))))
+  const tools = o.tools ?? (existsSync48(abs(CONFIG_FILE)) ? loadConfig(o.root).tools : DEFAULT_TOOLS);
+  if (configured === "full" && profile === "knowledge" && openspecSkills(tools).some((p) => existsSync48(abs(p))))
     throw new EnvError(
       "this repository is set up with the full profile; switching a full repository to the knowledge profile is not supported"
     );
-  const missing = required(profile).filter((p) => !existsSync45(abs(p)));
+  const missing = required(profile).filter((p) => !existsSync48(abs(p)));
   if (missing.length > 0)
     throw new EnvError(
       `not a Specfold template repository (missing ${missing.join(", ")}): copy the template files, or use sf-migrate for a repository with its own files`
     );
-  const read = (p) => readFileSync40(abs(p), "utf8");
-  const openspec = profile === "full" && openspecSkills(tools).some((p) => !existsSync45(abs(p)));
+  const read = (p) => readFileSync44(abs(p), "utf8");
+  const openspec = profile === "full" && openspecSkills(tools).some((p) => !existsSync48(abs(p)));
   if (openspec) {
     const bin = openspecBinary(o.root);
     try {
@@ -14732,7 +15285,7 @@ function planInit(o) {
       edit(OPENSPEC_CONFIG2, config, config.replace(STACK_LINE, `$1Stack: ${value2}`), "fill");
   }
   const settings = read(CONFIG_FILE);
-  const globs = (0, import_yaml23.parse)(settings).source_globs;
+  const globs = (0, import_yaml29.parse)(settings).source_globs;
   const current = Array.isArray(globs) ? globs.map(String) : [];
   const [value, source] = o.sourceGlobs !== void 0 && o.sourceGlobs.length > 0 ? [o.sourceGlobs, "--source-glob"] : JSON.stringify(current) !== TEMPLATE_GLOBS ? [current, "kept"] : found.globsFallback ? [current, "fallback: no code folder found"] : [found.sourceGlobs, "detected"];
   plan.values.sourceGlobs = { value, source };
@@ -14740,7 +15293,7 @@ function planInit(o) {
   if (o.tools !== void 0) nextSettings = setTools(nextSettings, tools);
   if (!tools.includes("claude")) nextSettings = clearAgentTargets(nextSettings);
   if (o.profile !== void 0) nextSettings = setProfile(nextSettings, o.profile);
-  const gate = (0, import_yaml23.parse)(settings).gate;
+  const gate = (0, import_yaml29.parse)(settings).gate;
   if (profile === "knowledge" && gate?.escape_label === "no-spec")
     nextSettings = setEscapeLabel(nextSettings, "no-knowledge");
   edit(CONFIG_FILE, settings, nextSettings, "fill");
@@ -14754,14 +15307,14 @@ function planInit(o) {
   for (const p of BLOCK_FILES) {
     const hash = shipped.blocks?.[p];
     if (hash === void 0 || p === "CLAUDE.md" && !tools.includes("claude")) continue;
-    if (!existsSync45(abs(p))) {
+    if (!existsSync48(abs(p))) {
       plan.skipped.push({ path: p, reason: "missing; left out of the manifest" });
       continue;
     }
     const text3 = read(p);
     const style = blockStyle(p);
     const variantPath = `${profileDir(profile)}/${p}`;
-    if (profile !== "full" && existsSync45(abs(variantPath))) {
+    if (profile !== "full" && existsSync48(abs(variantPath))) {
       const variant = read(variantPath);
       if (hasBlock(text3, style) || sha256(text3) === hash) {
         const next = applyBlock(hasBlock(text3, style) ? text3 : void 0, variant, style);
@@ -14787,27 +15340,27 @@ function planInit(o) {
   const files = {};
   for (const [p, hash] of Object.entries(shipped.files ?? {})) {
     if (inProfile(p, profile)) files[p] = hash;
-    else if (!existsSync45(abs(p))) continue;
-    else if (sha256(readFileSync40(abs(p))) === hash) plan.remove.push(p);
+    else if (!existsSync48(abs(p))) continue;
+    else if (sha256(readFileSync44(abs(p))) === hash) plan.remove.push(p);
     else plan.skipped.push({ path: p, reason: "differs from the template; kept" });
   }
-  const leftovers = join50(profileDir(profile), "leftovers.json");
-  if (profile !== "full" && existsSync45(abs(leftovers))) {
+  const leftovers = join54(profileDir(profile), "leftovers.json");
+  if (profile !== "full" && existsSync48(abs(leftovers))) {
     const hashes = JSON.parse(read(leftovers));
     for (const [p, hash] of Object.entries(hashes)) {
-      if (!existsSync45(abs(p))) continue;
+      if (!existsSync48(abs(p))) continue;
       const others = filesUnder(o.root, dirname15(p)).filter((f) => f !== p && !plan.remove.includes(f));
-      if (sha256(readFileSync40(abs(p))) === hash && others.length === 0) plan.remove.push(p);
+      if (sha256(readFileSync44(abs(p))) === hash && others.length === 0) plan.remove.push(p);
       else plan.skipped.push({ path: p, reason: "differs from the template; kept" });
     }
   }
   const activate = (from, active) => {
-    if (!existsSync45(abs(from))) {
+    if (!existsSync48(abs(from))) {
       plan.skipped.push({ path: active, reason: `${from} is missing; copy it from the template` });
       return;
     }
     const text3 = read(from);
-    if (!existsSync45(abs(active)) || read(active) !== text3)
+    if (!existsSync48(abs(active)) || read(active) !== text3)
       plan.edits.push({ path: active, action: "write", text: text3 });
     files[active] = sha256(text3);
   };
@@ -14818,8 +15371,8 @@ function planInit(o) {
 }
 function pruneEmpty(root, dir) {
   for (let d = dir; d !== "." && d !== ""; d = dirname15(d)) {
-    const abs = join50(root, d);
-    if (!existsSync45(abs) || readdirSync10(abs).length > 0) return;
+    const abs = join54(root, d);
+    if (!existsSync48(abs) || readdirSync11(abs).length > 0) return;
     rmdirSync(abs);
   }
 }
@@ -14827,20 +15380,20 @@ function runInit(o, plan) {
   const result = { actions: [], skipped: [...plan.skipped], notes: [] };
   const act = (path, action) => result.actions.push({ path, action });
   for (const e of plan.edits) {
-    mkdirSync12(dirname15(join50(o.root, e.path)), { recursive: true });
-    writeFileSync19(join50(o.root, e.path), e.text);
+    mkdirSync12(dirname15(join54(o.root, e.path)), { recursive: true });
+    writeFileSync20(join54(o.root, e.path), e.text);
     act(e.path, e.action);
     if (e.path === UPGRADE_WORKFLOW.active) result.notes.push(UPGRADE_WORKFLOW_NOTE);
   }
   for (const p of plan.remove) {
-    rmSync2(join50(o.root, p));
+    rmSync2(join54(o.root, p));
     pruneEmpty(o.root, dirname15(p));
     act(p, "remove");
   }
   if (plan.openspec) {
-    const config = readFileSync40(join50(o.root, OPENSPEC_CONFIG2), "utf8");
+    const config = readFileSync44(join54(o.root, OPENSPEC_CONFIG2), "utf8");
     openspecInit(o.root, plan.tools);
-    writeIfChanged(join50(o.root, OPENSPEC_CONFIG2), config);
+    writeIfChanged(join54(o.root, OPENSPEC_CONFIG2), config);
     act("openspec/", `run openspec init --tools ${openspecTools(plan.tools).join(",")}`);
   }
   const settings = loadConfig(o.root);
@@ -14878,7 +15431,7 @@ function runInit(o, plan) {
   }
   if (plan.limit !== void 0 && writeLimit(o.root, plan.limit).length > 0)
     act(LOCAL_SETTINGS, `set subagent limit to ${plan.limit}`);
-  if (writeIfChanged(join50(o.root, MANIFEST_PATH), plan.manifest)) act(MANIFEST_PATH, "write");
+  if (writeIfChanged(join54(o.root, MANIFEST_PATH), plan.manifest)) act(MANIFEST_PATH, "write");
   return result;
 }
 
@@ -14925,8 +15478,8 @@ register({
     const skippedLines = (skipped) => skipped.map((s) => `${s.path}: skipped: ${s.reason}`);
     const filled2 = { stack: stack.value, source_globs: sourceGlobs.value };
     if (dryRun) {
-      const manifestPath = join51(root, MANIFEST_PATH);
-      const manifestChanges = !existsSync46(manifestPath) || readFileSync41(manifestPath, "utf8") !== plan.manifest;
+      const manifestPath = join55(root, MANIFEST_PATH);
+      const manifestChanges = !existsSync49(manifestPath) || readFileSync45(manifestPath, "utf8") !== plan.manifest;
       const actions = [
         ...plan.edits.map((e) => ({ path: e.path, action: e.action })),
         ...plan.remove.map((path) => ({ path, action: "remove" })),
@@ -14995,9 +15548,9 @@ register({
 import { resolve as resolve9 } from "node:path";
 
 // src/migrate/inventory.ts
-var import_yaml24 = __toESM(require_dist(), 1);
-import { existsSync as existsSync47, readFileSync as readFileSync42 } from "node:fs";
-import { join as join52 } from "node:path";
+var import_yaml30 = __toESM(require_dist(), 1);
+import { existsSync as existsSync50, readFileSync as readFileSync46 } from "node:fs";
+import { join as join56 } from "node:path";
 
 // src/migrate/types.ts
 var SPECFOLD_TYPES = [
@@ -15065,7 +15618,7 @@ function classifyBundleFile(path, text3) {
 }
 function knownTypes(root) {
   try {
-    const data = (0, import_yaml24.parse)(readFileSync42(join52(root, "specfold.yaml"), "utf8"));
+    const data = (0, import_yaml30.parse)(readFileSync46(join56(root, "specfold.yaml"), "utf8"));
     if (Array.isArray(data?.types)) return data.types.map(String);
   } catch {
   }
@@ -15073,12 +15626,12 @@ function knownTypes(root) {
 }
 function inventory(root) {
   const tracked = git(root, ["ls-files", "-z"]).split("\0").filter(Boolean).sort();
-  const known = existsSync47(join52(root, "specfold.yaml")) ? knownTypes(root) : SPECFOLD_TYPES;
+  const known = existsSync50(join56(root, "specfold.yaml")) ? knownTypes(root) : SPECFOLD_TYPES;
   const out = [];
   for (const path of tracked) {
     let text3 = "";
     try {
-      text3 = readFileSync42(join52(root, path), "utf8");
+      text3 = readFileSync46(join56(root, path), "utf8");
     } catch {
     }
     const bundle = classifyBundleFile(path, text3);
@@ -15502,7 +16055,7 @@ register({
 });
 
 // src/stats/command.ts
-import { existsSync as existsSync48 } from "node:fs";
+import { existsSync as existsSync51 } from "node:fs";
 import { resolve as resolve10 } from "node:path";
 var label = (item) => item.kind === "skill" ? `skill ${item.name}` : item.kind === "hook" ? "SessionStart hook output" : item.kind === "context" ? `${item.path} context` : item.path;
 var overLine = (o) => `over budget: ${o.item ? label(o.item) : "always-loaded set"} ${o.tokens} > ${o.limit} (stats.budget.${o.budget})`;
@@ -15525,7 +16078,7 @@ register({
 `);
     if (positionals.length > 0) {
       const paths = positionals.map((p) => resolve10(io.cwd, p));
-      const missing = positionals.filter((_, i) => !existsSync48(paths[i]));
+      const missing = positionals.filter((_, i) => !existsSync51(paths[i]));
       if (missing.length > 0) throw new EnvError(`no such file or folder: ${missing.join(", ")}`);
       const files = estimateFiles(config.root, paths);
       const sum2 = files.reduce((s, f) => s + f.tokens, 0);
@@ -15586,19 +16139,19 @@ register({
 });
 
 // src/sync/command.ts
-import { existsSync as existsSync49, readdirSync as readdirSync11, writeFileSync as writeFileSync20 } from "node:fs";
-import { join as join53 } from "node:path";
+import { existsSync as existsSync52, readdirSync as readdirSync12, writeFileSync as writeFileSync21 } from "node:fs";
+import { join as join57 } from "node:path";
 var NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var ARCHIVED2 = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 function resolveArchived(config, arg) {
   if (!arg) throw new UsageError("missing change name");
-  const archive = join53(config.root, "openspec", "changes", "archive");
-  if (ARCHIVED2.test(arg) && existsSync49(join53(archive, arg))) return arg;
+  const archive = join57(config.root, "openspec", "changes", "archive");
+  if (ARCHIVED2.test(arg) && existsSync52(join57(archive, arg))) return arg;
   if (!NAME.test(arg)) throw new UsageError(`'${arg}' is not a change name or archived change id`);
-  const ids = existsSync49(archive) ? readdirSync11(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
+  const ids = existsSync52(archive) ? readdirSync12(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
   const newest = ids.at(-1);
   if (newest) return newest;
-  if (existsSync49(join53(config.root, "openspec", "changes", arg)))
+  if (existsSync52(join57(config.root, "openspec", "changes", arg)))
     throw new EnvError(`change '${arg}' is not archived yet: run 'openspec archive ${arg}' first`);
   throw new EnvError(`unknown change '${arg}': no archived folder openspec/changes/archive/<date>-${arg}/`);
 }
@@ -15636,7 +16189,7 @@ register({
       if (needsLog) {
         const count = (kind) => ops.filter((o) => o.op === kind).length;
         const entry = `* **Change**: ${id}: created ${count("create")}, updated ${count("update")}, deprecated ${count("deprecate")}`;
-        writeFileSync20(logPath, insertEntry(logText, localDate(), entry));
+        writeFileSync21(logPath, insertEntry(logText, localDate(), entry));
       }
     }
     if (needsLog) actions.push({ path: logRel, action: "add log entry" });
@@ -15655,8 +16208,8 @@ register({
 });
 
 // src/tasks/progress-command.ts
-import { existsSync as existsSync50, readdirSync as readdirSync12, readFileSync as readFileSync43 } from "node:fs";
-import { join as join54 } from "node:path";
+import { existsSync as existsSync53, readFileSync as readFileSync47 } from "node:fs";
+import { join as join58 } from "node:path";
 
 // src/tasks/progress.ts
 function progressOf(tasks) {
@@ -15680,13 +16233,46 @@ function progressOf(tasks) {
 
 // src/tasks/progress-command.ts
 function readTasks(config, change) {
-  const path = join54(changeDir(config, change), "tasks.md");
-  return existsSync50(path) ? parseTasks(readFileSync43(path, "utf8")) : void 0;
+  const path = join58(changeDir(config, change), "tasks.md");
+  return existsSync53(path) ? parseTasks(readFileSync47(path, "utf8")) : void 0;
 }
-function activeChanges2(config) {
-  const dir = join54(config.root, "openspec", "changes");
-  if (!existsSync50(dir)) return [];
-  return readdirSync12(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort();
+function changeRows(config, cwd) {
+  let bundleRoot;
+  return activeChangeNames(config).map((name) => {
+    const tasks = readTasks(config, name);
+    const progress = tasks && progressOf(tasks);
+    if (progress && progress.total > 0 && progress.done === progress.total)
+      return { change: name, progress, state: "done", readyFails: [] };
+    if (progress && progress.done > 0)
+      return { change: name, progress, state: "in-progress", readyFails: [] };
+    if (readChangeMeta(config, name).ready === void 0)
+      return { change: name, progress, state: "planning", readyFails: [] };
+    bundleRoot ??= resolveBundleRoot(cwd, void 0, config);
+    const fails = [
+      ...new Set(
+        checkChangeReady(config, bundleRoot, name).filter((f) => f.severity === "error").map((f) => f.rule)
+      )
+    ].sort();
+    return { change: name, progress, state: fails.length > 0 ? "planning" : "ready", readyFails: fails };
+  });
+}
+function readyOrder(config, rows) {
+  const active = new Set(rows.map((r) => r.change));
+  const ready = rows.filter((r) => r.state === "ready").map((r) => r.change);
+  const listed = new Set(ready);
+  const deps = new Map(
+    ready.map((name) => [name, (dependsOn(readChangeMeta(config, name)) ?? []).filter((d) => active.has(d))])
+  );
+  const placed = /* @__PURE__ */ new Set();
+  const out = [];
+  while (out.length < ready.length) {
+    const open = ready.filter((n) => !placed.has(n));
+    const free = open.filter((n) => (deps.get(n) ?? []).every((d) => !listed.has(d) || placed.has(d)));
+    const next = (free.length > 0 ? free : open).sort()[0];
+    placed.add(next);
+    out.push({ change: next, dependsOn: deps.get(next) ?? [] });
+  }
+  return out;
 }
 function commitsByTask(config, change) {
   const out = /* @__PURE__ */ new Map();
@@ -15707,27 +16293,47 @@ function nextLine(p) {
 register({
   name: "status",
   summary: "show task progress per group and the next open task",
-  usage: "specfold status [<change>] [--json]",
-  options: { json: { type: "boolean" } },
+  usage: "specfold status [<change>] [--ready] [--json]",
+  options: { json: { type: "boolean" }, ready: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     if (positionals.length > 1) throw new UsageError(`unexpected argument '${positionals[1]}'`);
-    const config = requireConfig(io.cwd);
     const [change] = positionals;
+    if (values.ready && change !== void 0)
+      throw new UsageError("--ready lists every ready change and takes no change");
+    const config = requireConfig(io.cwd);
+    if (values.ready) {
+      const changes = readyOrder(config, changeRows(config, io.cwd));
+      if (values.json) io.stdout(`${JSON.stringify({ changes }, null, 2)}
+`);
+      else if (changes.length === 0) io.stdout("no ready changes\n");
+      else {
+        const width2 = Math.max(0, ...changes.map((c) => c.change.length));
+        const lines4 = changes.map(
+          (c) => c.dependsOn.length > 0 ? `${c.change.padEnd(width2)}  after ${c.dependsOn.join(", ")}` : c.change
+        );
+        io.stdout(`${lines4.join("\n")}
+`);
+      }
+      return 0;
+    }
     if (change === void 0) {
-      const rows = activeChanges2(config).map((name) => {
-        const tasks2 = readTasks(config, name);
-        return { change: name, tasks: tasks2, progress: tasks2 && progressOf(tasks2) };
-      });
+      const rows = changeRows(config, io.cwd);
       if (values.json) {
         const changes = rows.map(
-          ({ change: name, progress: p15 }) => p15 ? { change: name, done: p15.done, total: p15.total, next: nextJson(p15) } : { change: name, done: 0, total: 0, next: null, tasksFile: false }
+          ({ change: name, progress: p15, state, readyFails }) => p15 ? { change: name, state, done: p15.done, total: p15.total, next: nextJson(p15), readyFails } : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails }
         );
         io.stdout(`${JSON.stringify({ changes }, null, 2)}
 `);
       } else {
         const width2 = Math.max(0, ...rows.map((r) => r.change.length));
+        const stateWidth2 = Math.max(0, ...rows.map((r) => r.state.length));
         const lines4 = rows.map(
-          ({ change: name, progress: p15 }) => p15 ? `${name.padEnd(width2)}  ${p15.done}/${p15.total}  ${nextLine(p15)}` : `${name.padEnd(width2)}  no tasks.md`
+          ({ change: name, progress: p15, state, readyFails }) => [
+            name.padEnd(width2),
+            state.padEnd(stateWidth2),
+            ...p15 ? [`${p15.done}/${p15.total}`, nextLine(p15)] : ["no tasks.md"],
+            ...readyFails.length > 0 ? [`ready marker fails: ${readyFails.join(", ")}`] : []
+          ].join("  ")
         );
         io.stdout(lines4.length > 0 ? `${lines4.join("\n")}
 ` : "no active changes\n");
@@ -15891,39 +16497,39 @@ register({
 });
 
 // src/upgrade/command.ts
-var import_yaml28 = __toESM(require_dist(), 1);
+var import_yaml34 = __toESM(require_dist(), 1);
 import { spawnSync as spawnSync3 } from "node:child_process";
-import { existsSync as existsSync53, mkdirSync as mkdirSync14, mkdtempSync as mkdtempSync2, readFileSync as readFileSync46, rmSync as rmSync5, writeFileSync as writeFileSync23 } from "node:fs";
+import { existsSync as existsSync56, mkdirSync as mkdirSync14, mkdtempSync as mkdtempSync2, readFileSync as readFileSync50, rmSync as rmSync5, writeFileSync as writeFileSync24 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname17, join as join59, resolve as resolve11 } from "node:path";
+import { dirname as dirname17, join as join63, resolve as resolve11 } from "node:path";
 
 // src/upgrade/apply.ts
-import { chmodSync as chmodSync3, existsSync as existsSync51, mkdirSync as mkdirSync13, readFileSync as readFileSync44, rmSync as rmSync3, writeFileSync as writeFileSync21 } from "node:fs";
-import { dirname as dirname16, join as join55 } from "node:path";
+import { chmodSync as chmodSync3, existsSync as existsSync54, mkdirSync as mkdirSync13, readFileSync as readFileSync48, rmSync as rmSync3, writeFileSync as writeFileSync22 } from "node:fs";
+import { dirname as dirname16, join as join59 } from "node:path";
 var setKitVersion = (text3, version) => text3.replace(/^(kit_version:\s*)("?)[^"\s#]+("?)/m, `$1$2${version}$3`);
 function applyPlan(root, plan, ref) {
   const put = (p, data, mode) => {
-    mkdirSync13(dirname16(join55(root, p)), { recursive: true });
-    writeFileSync21(join55(root, p), data);
-    if (mode !== void 0) chmodSync3(join55(root, p), mode);
+    mkdirSync13(dirname16(join59(root, p)), { recursive: true });
+    writeFileSync22(join59(root, p), data);
+    if (mode !== void 0) chmodSync3(join59(root, p), mode);
   };
   for (const f of plan.files) {
-    if (f.action === "remove") rmSync3(join55(root, f.path), { force: true });
+    if (f.action === "remove") rmSync3(join59(root, f.path), { force: true });
     else if (f.data !== void 0) put(f.path, f.data, f.mode);
   }
   for (const step of [...plan.blocks, ...plan.configs])
     if (step.text !== void 0) put(step.path, step.text);
-  const settings = join55(root, CONFIG_FILE);
-  if (existsSync51(settings)) put(CONFIG_FILE, setKitVersion(readFileSync44(settings, "utf8"), plan.to));
+  const settings = join59(root, CONFIG_FILE);
+  if (existsSync54(settings)) put(CONFIG_FILE, setKitVersion(readFileSync48(settings, "utf8"), plan.to));
   put(MANIFEST_PATH, manifestText(plan.to, ref, plan.manifest, plan.profile));
 }
 
 // src/upgrade/migrations.ts
-import { join as join56 } from "node:path";
+import { join as join60 } from "node:path";
 import { pathToFileURL } from "node:url";
 async function runMigrations(root, from, versions, report) {
   for (const version of versions) {
-    const file = join56(from, "upgrade/migrations", `${version}.mjs`);
+    const file = join60(from, "upgrade/migrations", `${version}.mjs`);
     try {
       const module = await import(pathToFileURL(file).href);
       if (typeof module.default !== "function") throw new Error("has no default export function");
@@ -15935,12 +16541,12 @@ async function runMigrations(root, from, versions, report) {
 }
 
 // src/upgrade/plan.ts
-var import_yaml27 = __toESM(require_dist(), 1);
-import { existsSync as existsSync52, readdirSync as readdirSync13, readFileSync as readFileSync45, statSync as statSync13 } from "node:fs";
-import { join as join58 } from "node:path";
+var import_yaml33 = __toESM(require_dist(), 1);
+import { existsSync as existsSync55, readdirSync as readdirSync13, readFileSync as readFileSync49, statSync as statSync13 } from "node:fs";
+import { join as join62 } from "node:path";
 
 // src/upgrade/config.ts
-var import_yaml25 = __toESM(require_dist(), 1);
+var import_yaml31 = __toESM(require_dist(), 1);
 import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
 var isRecord9 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var isSpecfoldGroup = (g) => {
@@ -16007,16 +16613,16 @@ function upgradeSettings(local, base, next) {
 }
 var withoutStack = (context) => context.replace(/^Stack:.*$/m, "").trimEnd();
 function literal2(text3) {
-  const node = new import_yaml25.Scalar(text3);
-  node.type = import_yaml25.Scalar.BLOCK_LITERAL;
+  const node = new import_yaml31.Scalar(text3);
+  node.type = import_yaml31.Scalar.BLOCK_LITERAL;
   return node;
 }
 function upgradeOpenspecConfig(local, base, next) {
-  const doc = (0, import_yaml25.parseDocument)(local);
+  const doc = (0, import_yaml31.parseDocument)(local);
   if (doc.errors[0]) return { conflict: `is not valid YAML: ${doc.errors[0].message.split("\n")[0]}` };
-  if (!(0, import_yaml25.isMap)(doc.contents)) return { conflict: "is not a YAML mapping" };
-  const want = (0, import_yaml25.parse)(next) ?? {};
-  const was = (base ? (0, import_yaml25.parse)(base) : void 0) ?? {};
+  if (!(0, import_yaml31.isMap)(doc.contents)) return { conflict: "is not a YAML mapping" };
+  const want = (0, import_yaml31.parse)(next) ?? {};
+  const was = (base ? (0, import_yaml31.parse)(base) : void 0) ?? {};
   const notes = [];
   let touched = false;
   const edit = (apply) => {
@@ -16042,7 +16648,7 @@ function upgradeOpenspecConfig(local, base, next) {
       if (Object.keys(wantSection).length > 0) edit(() => doc.set(section2, doc.createNode(wantSection)));
       continue;
     }
-    if (!(0, import_yaml25.isMap)(doc.get(section2))) {
+    if (!(0, import_yaml31.isMap)(doc.get(section2))) {
       notes.push(`${section2} is not a mapping; left as it is`);
       continue;
     }
@@ -16063,16 +16669,16 @@ function upgradeOpenspecConfig(local, base, next) {
 
 // src/upgrade/merge.ts
 import { execFileSync as execFileSync10 } from "node:child_process";
-import { mkdtempSync, rmSync as rmSync4, writeFileSync as writeFileSync22 } from "node:fs";
+import { mkdtempSync, rmSync as rmSync4, writeFileSync as writeFileSync23 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join57 } from "node:path";
+import { join as join61 } from "node:path";
 function mergeThreeWay(local, base, next) {
-  const dir = mkdtempSync(join57(tmpdir(), "specfold-merge-"));
+  const dir = mkdtempSync(join61(tmpdir(), "specfold-merge-"));
   try {
-    const files = { local: join57(dir, "local"), base: join57(dir, "base"), next: join57(dir, "next") };
-    writeFileSync22(files.local, local);
-    writeFileSync22(files.base, base);
-    writeFileSync22(files.next, next);
+    const files = { local: join61(dir, "local"), base: join61(dir, "base"), next: join61(dir, "next") };
+    writeFileSync23(files.local, local);
+    writeFileSync23(files.base, base);
+    writeFileSync23(files.next, next);
     const args = [
       "merge-file",
       "-p",
@@ -16105,7 +16711,7 @@ function mergeThreeWay(local, base, next) {
 // src/upgrade/plan.ts
 function readInstalled(root) {
   try {
-    const data = JSON.parse(readFileSync45(join58(root, MANIFEST_PATH), "utf8"));
+    const data = JSON.parse(readFileSync49(join62(root, MANIFEST_PATH), "utf8"));
     return { ...data, files: data.files ?? {}, blocks: data.blocks ?? {} };
   } catch {
     return { files: {}, blocks: {} };
@@ -16118,8 +16724,8 @@ function profileChange(root, profile) {
   return profile === "full" ? "to-full" : "to-knowledge";
 }
 function toolsOf(root, m) {
-  const path = join58(root, CONFIG_FILE);
-  const data = existsSync52(path) ? (0, import_yaml27.parse)(readFileSync45(path, "utf8")) : null;
+  const path = join62(root, CONFIG_FILE);
+  const data = existsSync55(path) ? (0, import_yaml33.parse)(readFileSync49(path, "utf8")) : null;
   if (data?.tools !== void 0) return loadConfig(root).tools;
   return Object.keys(m.files).some((p) => p.startsWith(".claude/")) || "CLAUDE.md" in m.blocks ? ["agents", "claude"] : ["agents"];
 }
@@ -16137,7 +16743,7 @@ function blockContent2(text3, path) {
 var sameBlock = (content, hash) => hash !== void 0 && [content, `${content}
 `].some((c) => sha256(c) === hash);
 function versionsIn(dir, ext, installed, target) {
-  if (!existsSync52(dir)) return [];
+  if (!existsSync55(dir)) return [];
   return readdirSync13(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).filter(
     (v) => isVersion(v) && (!isVersion(installed) || compareVersions(v, installed) > 0) && compareVersions(v, target) <= 0
   ).sort(compareVersions);
@@ -16152,21 +16758,21 @@ function planUpgrade(o) {
   const files = [];
   const blocks = [];
   const manifest = { files: {}, blocks: {} };
-  const local = (p) => join58(o.root, p);
+  const local = (p) => join62(o.root, p);
   const baseCopy = (p, hash) => {
-    if (!o.base || hash === void 0 || !existsSync52(join58(o.base, copyOf(p)))) return void 0;
-    const data = readFileSync45(join58(o.base, copyOf(p)));
+    if (!o.base || hash === void 0 || !existsSync55(join62(o.base, copyOf(p)))) return void 0;
+    const data = readFileSync49(join62(o.base, copyOf(p)));
     return sha256(data) === hash ? data : void 0;
   };
   const shipped = new Set(kitOwned(o.from, tools, profile));
-  if (installed.files[UPGRADE_WORKFLOW.active] && existsSync52(join58(o.from, UPGRADE_WORKFLOW.shipped)))
+  if (installed.files[UPGRADE_WORKFLOW.active] && existsSync55(join62(o.from, UPGRADE_WORKFLOW.shipped)))
     shipped.add(UPGRADE_WORKFLOW.active);
-  if (tools.includes("omp") && existsSync52(join58(o.from, OMP_ADAPTER.shipped))) shipped.add(OMP_ADAPTER.active);
+  if (tools.includes("omp") && existsSync55(join62(o.from, OMP_ADAPTER.shipped))) shipped.add(OMP_ADAPTER.active);
   const paths = [.../* @__PURE__ */ new Set([...shipped, ...Object.keys(installed.files)])].sort();
   for (const p of paths) {
     const recorded = installed.files[p];
-    const exists = existsSync52(local(p));
-    const current = exists ? readFileSync45(local(p)) : void 0;
+    const exists = existsSync55(local(p));
+    const current = exists ? readFileSync49(local(p)) : void 0;
     const changed = current !== void 0 && sha256(current) !== recorded;
     if (!shipped.has(p)) {
       if (current === void 0) continue;
@@ -16179,8 +16785,8 @@ function planUpgrade(o) {
         });
       continue;
     }
-    const next = readFileSync45(join58(o.from, copyOf(p)));
-    const mode = statSync13(join58(o.from, copyOf(p))).mode & 511;
+    const next = readFileSync49(join62(o.from, copyOf(p)));
+    const mode = statSync13(join62(o.from, copyOf(p))).mode & 511;
     const hash = sha256(next);
     if (current === void 0) {
       files.push({ path: p, action: "add", data: next, mode });
@@ -16214,10 +16820,10 @@ function planUpgrade(o) {
   }
   for (const p of BLOCK_FILES) {
     if (p === "CLAUDE.md" && !tools.includes("claude")) continue;
-    if (!existsSync52(join58(o.from, p))) continue;
+    if (!existsSync55(join62(o.from, p))) continue;
     const next = blockContent(o.from, p, profile);
     const recorded = installed.blocks[p];
-    const text3 = existsSync52(local(p)) ? readFileSync45(local(p), "utf8") : void 0;
+    const text3 = existsSync55(local(p)) ? readFileSync49(local(p), "utf8") : void 0;
     if (recorded === void 0) {
       if (text3 !== void 0)
         blocks.push({ path: p, action: "unmanaged", reason: "not in the manifest; left as it is" });
@@ -16241,7 +16847,7 @@ function planUpgrade(o) {
       const applied = applyBlock(text3, next, style);
       blocks.push({ path: p, action: "replace", text: "text" in applied ? applied.text : text3 });
     } else {
-      const base = o.base && existsSync52(join58(o.base, p)) ? blockContent(o.base, p, installedProfile) : void 0;
+      const base = o.base && existsSync55(join62(o.base, p)) ? blockContent(o.base, p, installedProfile) : void 0;
       if (base === void 0 || sha256(base) !== recorded) {
         blocks.push({
           path: p,
@@ -16269,19 +16875,19 @@ function planUpgrade(o) {
   const merges = [["openspec/config.yaml", upgradeOpenspecConfig]];
   if (tools.includes("claude")) merges.unshift([".claude/settings.json", upgradeSettings]);
   for (const [p, merge] of merges) {
-    if (!existsSync52(local(p)) || !existsSync52(join58(o.from, p))) continue;
-    const base = o.base && existsSync52(join58(o.base, p)) ? readFileSync45(join58(o.base, p), "utf8") : void 0;
-    const result = merge(readFileSync45(local(p), "utf8"), base, readFileSync45(join58(o.from, p), "utf8"));
+    if (!existsSync55(local(p)) || !existsSync55(join62(o.from, p))) continue;
+    const base = o.base && existsSync55(join62(o.base, p)) ? readFileSync49(join62(o.base, p), "utf8") : void 0;
+    const result = merge(readFileSync49(local(p), "utf8"), base, readFileSync49(join62(o.from, p), "utf8"));
     if ("conflict" in result)
       configs.push({ path: p, action: "conflict", reason: result.conflict, notes: [] });
     else if (result.changed)
       configs.push({ path: p, action: "merge", text: result.text, notes: result.notes });
     else configs.push({ path: p, action: "unchanged", notes: result.notes });
   }
-  const migrations = versionsIn(join58(o.from, "upgrade/migrations"), ".mjs", o.installed, o.target);
-  const notes = versionsIn(join58(o.from, "upgrade/notes"), ".md", o.installed, o.target).map((version) => ({
+  const migrations = versionsIn(join62(o.from, "upgrade/migrations"), ".mjs", o.installed, o.target);
+  const notes = versionsIn(join62(o.from, "upgrade/notes"), ".md", o.installed, o.target).map((version) => ({
     version,
-    text: readFileSync45(join58(o.from, "upgrade/notes", `${version}.md`), "utf8").trimEnd()
+    text: readFileSync49(join62(o.from, "upgrade/notes", `${version}.md`), "utf8").trimEnd()
   }));
   return {
     from: o.installed,
@@ -16384,7 +16990,7 @@ ${r.stderr ?? ""}`.split("\n").filter((l) => l.trim() !== "");
 function followUps(root, start) {
   const cli = (...args) => followUp(root, `specfold ${args.join(" ")}`, process.execPath, ["scripts/specfold.mjs", ...args]);
   const results = [];
-  if (existsSync53(join59(root, "openspec/config.yaml")))
+  if (existsSync56(join63(root, "openspec/config.yaml")))
     results.push(followUp(root, "openspec update", openspecBinary(root).command, ["update"]));
   for (const args of [
     ["agents", "sync"],
@@ -16398,19 +17004,19 @@ function followUps(root, start) {
   return results;
 }
 function switchToFull(root, from) {
-  const config = join59(root, "openspec/config.yaml");
-  const text3 = existsSync53(config) ? readFileSync46(config, "utf8") : readFileSync46(join59(from, "openspec/config.yaml"), "utf8");
+  const config = join63(root, "openspec/config.yaml");
+  const text3 = existsSync56(config) ? readFileSync50(config, "utf8") : readFileSync50(join63(from, "openspec/config.yaml"), "utf8");
   mkdirSync14(dirname17(config), { recursive: true });
-  writeFileSync23(config, text3);
+  writeFileSync24(config, text3);
   openspecInit(root, toolsOf(root, readInstalled(root)));
-  writeFileSync23(config, text3);
+  writeFileSync24(config, text3);
 }
 async function inner(io, config, f, from, base, ref) {
   const root = config.root;
   for (const p of [CONFIG_FILE, "scripts/specfold.mjs"])
-    if (!existsSync53(join59(from, p)))
+    if (!existsSync56(join63(from, p)))
       throw new EnvError(`--from ${from} is not a Specfold release: missing ${p}`);
-  const shipped = (0, import_yaml28.parse)(readFileSync46(join59(from, CONFIG_FILE), "utf8"))?.kit_version;
+  const shipped = (0, import_yaml34.parse)(readFileSync50(join63(from, CONFIG_FILE), "utf8"))?.kit_version;
   const target = f.to ?? (typeof shipped === "string" ? shipped : void 0);
   if (!target) throw new EnvError(`--from ${from} has no kit_version; pass --to <version>`);
   const plan = planUpgrade({
@@ -16442,8 +17048,8 @@ async function inner(io, config, f, from, base, ref) {
   await runMigrations(root, from, plan.migrations, (version, line) => lines3.push({ version, line }));
   const results = followUps(root, start);
   const report = reportText(plan, { migrations: lines3, followUps: results });
-  mkdirSync14(dirname17(join59(root, REPORT_PATH)), { recursive: true });
-  writeFileSync23(join59(root, REPORT_PATH), report);
+  mkdirSync14(dirname17(join63(root, REPORT_PATH)), { recursive: true });
+  writeFileSync24(join63(root, REPORT_PATH), report);
   const message = config.upgradeCommitMessage.replaceAll("{version}", target);
   git(root, ["add", "-A", "--", "."]);
   git(root, ["commit", "-q", "-m", message]);
@@ -16452,7 +17058,7 @@ async function inner(io, config, f, from, base, ref) {
     git(root, ["push", "-q", "-u", "origin", branch]);
     const r = spawnSync3(
       "gh",
-      ["pr", "create", "--head", branch, "--title", message, "--body-file", join59(root, REPORT_PATH)],
+      ["pr", "create", "--head", branch, "--title", message, "--body-file", join63(root, REPORT_PATH)],
       {
         cwd: root,
         encoding: "utf8"
@@ -16516,12 +17122,12 @@ async function outer(io, config, f, passThrough) {
 `);
     return 0;
   }
-  const work = mkdtempSync2(join59(tmpdir2(), "specfold-upgrade-"));
+  const work = mkdtempSync2(join63(tmpdir2(), "specfold-upgrade-"));
   try {
-    const next = await fetchRelease(source, target, join59(work, "target"));
+    const next = await fetchRelease(source, target, join63(work, "target"));
     let base;
     try {
-      base = await fetchRelease(source, installed, join59(work, "installed"));
+      base = await fetchRelease(source, installed, join63(work, "installed"));
     } catch (error) {
       io.stderr(
         `specfold: the installed release ${installed} is not available (${error.message}); locally changed kit files become conflicts
@@ -16530,7 +17136,7 @@ async function outer(io, config, f, passThrough) {
     }
     const ref = source.tag(target);
     const args = [
-      join59(next, "scripts/specfold.mjs"),
+      join63(next, "scripts/specfold.mjs"),
       "upgrade",
       "--from",
       next,
@@ -16592,17 +17198,17 @@ register({
 });
 
 // src/verify/command.ts
-import { existsSync as existsSync54, readFileSync as readFileSync47, statSync as statSync14, writeFileSync as writeFileSync24 } from "node:fs";
-import { join as join60, relative as relative22, resolve as resolve12, sep as sep22 } from "node:path";
+import { existsSync as existsSync57, readFileSync as readFileSync51, statSync as statSync14, writeFileSync as writeFileSync25 } from "node:fs";
+import { join as join64, relative as relative22, resolve as resolve12, sep as sep22 } from "node:path";
 function check(arg, root, bundleRoot) {
   const inBundle = [resolve12(root, arg), resolve12(bundleRoot, arg)].map((abs) => relative22(bundleRoot, abs).split(sep22).join("/")).filter((rel2) => rel2 !== "" && !rel2.startsWith("..") && !rel2.startsWith("/"));
-  const rel = inBundle.find((r) => existsSync54(join60(bundleRoot, r)) && statSync14(join60(bundleRoot, r)).isFile());
+  const rel = inBundle.find((r) => existsSync57(join64(bundleRoot, r)) && statSync14(join64(bundleRoot, r)).isFile());
   if (!rel)
     return { arg, reason: inBundle.length === 0 ? "outside the bundle" : "no such file in the bundle" };
   if (!rel.endsWith(".md") || !isConcept(rel))
     return { arg, rel, reason: "not a concept (index.md and log.md are generated)" };
   const parsed = parseFile(bundleRoot, rel);
-  if (!isRecord4(parsed.frontmatter?.data)) return { arg, rel, reason: "no readable frontmatter" };
+  if (!isRecord2(parsed.frontmatter?.data)) return { arg, rel, reason: "no readable frontmatter" };
   if (parsed.frontmatter.data.status === "deprecated")
     return { arg, rel, reason: "deprecated concepts are not verified" };
   return { arg, rel };
@@ -16628,10 +17234,10 @@ register({
     if (refused.length === 0) {
       const at = isoWithOffset(/* @__PURE__ */ new Date());
       const written = targets.map((t) => {
-        const abs = join60(bundleRoot, t.rel);
-        return { abs, text: verifyText(readFileSync47(abs, "utf8"), login, at) };
+        const abs = join64(bundleRoot, t.rel);
+        return { abs, text: verifyText(readFileSync51(abs, "utf8"), login, at) };
       });
-      for (const w of written) writeFileSync24(w.abs, w.text);
+      for (const w of written) writeFileSync25(w.abs, w.text);
       verified.push(...targets.map(shown));
     }
     const ok2 = refused.length === 0;
@@ -16660,15 +17266,15 @@ register({
 });
 
 // src/wt/plan.ts
-import { existsSync as existsSync55, readdirSync as readdirSync14, readFileSync as readFileSync48, statSync as statSync15 } from "node:fs";
-import { join as join61 } from "node:path";
+import { existsSync as existsSync58, readdirSync as readdirSync14, readFileSync as readFileSync52, statSync as statSync15 } from "node:fs";
+import { join as join65 } from "node:path";
 var CHANGES2 = "openspec/changes";
-var dirs = (path) => existsSync55(path) ? readdirSync14(path).filter((d) => !d.startsWith(".") && statSync15(join61(path, d)).isDirectory()).sort() : [];
-function activeChanges3(root) {
-  return dirs(join61(root, CHANGES2)).filter((d) => d !== "archive").map((name) => {
-    const tasks = join61(root, CHANGES2, name, "tasks.md");
-    const files = existsSync55(tasks) ? parseTasks(readFileSync48(tasks, "utf8")).groups.filter((g) => g.name !== KNOWLEDGE_GROUP).flatMap((g) => g.meta?.files ?? []) : void 0;
-    return { name, capabilities: dirs(join61(root, CHANGES2, name, "specs")), files };
+var dirs = (path) => existsSync58(path) ? readdirSync14(path).filter((d) => !d.startsWith(".") && statSync15(join65(path, d)).isDirectory()).sort() : [];
+function activeChanges2(root) {
+  return dirs(join65(root, CHANGES2)).filter((d) => d !== "archive").map((name) => {
+    const tasks = join65(root, CHANGES2, name, "tasks.md");
+    const files = existsSync58(tasks) ? parseTasks(readFileSync52(tasks, "utf8")).groups.filter((g) => g.name !== KNOWLEDGE_GROUP).flatMap((g) => g.meta?.files ?? []) : void 0;
+    return { name, capabilities: dirs(join65(root, CHANGES2, name, "specs")), files };
   });
 }
 function conflictOf(a, b, repoFiles) {
@@ -16680,7 +17286,7 @@ function conflictOf(a, b, repoFiles) {
   return files ? `both own ${files}` : void 0;
 }
 function planBatches(root, limit) {
-  const changes = activeChanges3(root);
+  const changes = activeChanges2(root);
   let files;
   const repoFiles = () => {
     files ??= git(root, ["ls-files"]).split("\n").filter(Boolean);
@@ -16709,8 +17315,8 @@ function planBatches(root, limit) {
 
 // src/wt/worktrees.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import { cpSync, existsSync as existsSync56, readFileSync as readFileSync49, realpathSync as realpathSync2 } from "node:fs";
-import { basename as basename2, join as join62, relative as relative23, sep as sep23 } from "node:path";
+import { cpSync, existsSync as existsSync59, readFileSync as readFileSync53, realpathSync as realpathSync2 } from "node:fs";
+import { basename as basename2, join as join66, relative as relative23, sep as sep23 } from "node:path";
 var WORKTREES = ".claude/worktrees";
 var INDEX_FILE = ".specfold/wt-index";
 var INCLUDE_FILE = ".worktreeinclude";
@@ -16737,7 +17343,7 @@ function listWorktrees(cwd) {
 function setupWorktree(cwd, log) {
   const top = git(cwd, ["rev-parse", "--show-toplevel"]).trim();
   const lines3 = [];
-  const lock = LOCKFILES.find(([file]) => existsSync56(join62(top, file)));
+  const lock = LOCKFILES.find(([file]) => existsSync59(join66(top, file)));
   if (lock) {
     const [command, ...args] = lock[1];
     const run = spawnSync4(command, args, { cwd: top, encoding: "utf8" });
@@ -16748,8 +17354,8 @@ function setupWorktree(cwd, log) {
       );
     lines3.push(`install: ${lock[1].join(" ")}`);
   } else lines3.push("install: no lockfile found, nothing installed");
-  const index = listWorktrees(top).findIndex((w) => existsSync56(w.path) && same(w.path, top));
-  writeIfChanged(join62(top, INDEX_FILE), `${index}
+  const index = listWorktrees(top).findIndex((w) => existsSync59(w.path) && same(w.path, top));
+  writeIfChanged(join66(top, INDEX_FILE), `${index}
 `);
   lines3.push(`index: ${index} (${INDEX_FILE})`);
   return { lines: lines3, ok: true };
@@ -16762,20 +17368,20 @@ function includes(pattern, entry) {
   return globToRegExp(p).test(path);
 }
 function copyIncluded(root, target) {
-  const file = join62(root, INCLUDE_FILE);
-  if (!existsSync56(file)) return [];
-  const patterns2 = readFileSync49(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
+  const file = join66(root, INCLUDE_FILE);
+  if (!existsSync59(file)) return [];
+  const patterns2 = readFileSync53(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
   const ignored = git(root, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"]).split("\n").filter(Boolean);
   const copied = ignored.filter((entry) => patterns2.some((p) => includes(p, entry)));
-  for (const entry of copied) cpSync(join62(root, entry), join62(target, entry), { recursive: true });
+  for (const entry of copied) cpSync(join66(root, entry), join66(target, entry), { recursive: true });
   return copied;
 }
 function newWorktree(root, change, log) {
-  const path = join62(root, WORKTREES, change);
+  const path = join66(root, WORKTREES, change);
   const rel = posix4(relative23(root, path));
-  if (!activeChanges3(root).some((c) => c.name === change))
+  if (!activeChanges2(root).some((c) => c.name === change))
     return { lines: [`'${change}' is not an active change in openspec/changes/`], ok: false };
-  if (existsSync56(path)) return { lines: [`${rel} already exists`], ok: false };
+  if (existsSync59(path)) return { lines: [`${rel} already exists`], ok: false };
   if (git(root, ["branch", "--list", change]).trim() !== "")
     return { lines: [`branch '${change}' already exists`], ok: false };
   git(root, ["worktree", "add", "--quiet", "-b", change, path, "HEAD"]);
@@ -16788,9 +17394,9 @@ var unmerged = (root, base, branch) => git(root, ["cherry", base, branch]).split
 function cleanWorktrees(root, ref) {
   if (ref !== void 0 && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
-  const folder = join62(root, WORKTREES);
+  const folder = join66(root, WORKTREES);
   const isCandidate = (w) => {
-    if (!existsSync56(folder) || !existsSync56(w.path)) return false;
+    if (!existsSync59(folder) || !existsSync59(w.path)) return false;
     const rel = relative23(realpathSync2(folder), realpathSync2(w.path));
     return rel !== "" && !rel.startsWith("..") && !rel.includes(sep23);
   };
