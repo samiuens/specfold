@@ -3,6 +3,7 @@
 ## 2026-11-30
 
 * **Change**: add-agent-latitude-and-ready: created 6, updated 8, deprecated 0 (autonomy frame and ready state, drafted before archive)
+* **Change**: 2026-11-30-add-agent-latitude-and-ready: created 6, updated 8, deprecated 0
 
 ## 2026-11-15
 

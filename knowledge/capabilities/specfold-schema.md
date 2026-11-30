@@ -3,7 +3,7 @@ type: Capability
 title: specfold schema
 description: Why changes use the specfold OpenSpec schema with brief and knowledge artifacts, and where its contract lives.
 status: draft
-change: 2026-10-26-add-commitment-gate
+change: 2026-11-30-add-agent-latitude-and-ready
 resource: ../../openspec/specs/specfold-schema/spec.md
 spec: openspec/specs/specfold-schema/spec.md
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T12:51:50+01:00 }
@@ -14,6 +14,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-10-26-add-commitment-gate/proposal.md
   - id: design-2026-10-26-add-commitment-gate
     resource: ../../openspec/changes/archive/2026-10-26-add-commitment-gate/design.md
+  - id: proposal-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/proposal.md
+  - id: design-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/design.md
 ---
 
 # Why

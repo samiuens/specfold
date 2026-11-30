@@ -4,12 +4,13 @@ title: Ready is an explicit marker
 description: Ready is an explicit marker in .openspec.yaml, set only when the ready check passes, rather than a state derived on the fly.
 status: draft
 decision: accepted
+change: 2026-11-30-add-agent-latitude-and-ready
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T09:10:00+01:00 }
 sources:
-  - id: brief-add-agent-latitude-and-ready
-    resource: ../../openspec/changes/add-agent-latitude-and-ready/brief.md
-  - id: design-add-agent-latitude-and-ready
-    resource: ../../openspec/changes/add-agent-latitude-and-ready/design.md
+  - id: brief-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/brief.md
+  - id: design-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/design.md
 ---
 
 # Decision
