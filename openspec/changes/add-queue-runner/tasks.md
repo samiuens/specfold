@@ -117,7 +117,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 8.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
+- [x] 8.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [ ] 8.2 Run `node scripts/specfold.mjs agents sync` in the kit and in `template/` to link `sf-run`, leaving `.omp/agents/` unchanged
   - Done when: `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`, `git status --porcelain .omp/agents` prints nothing, and `node scripts/specfold.mjs stats` lists `skill sf-run` at 60 tokens or fewer
