@@ -8,6 +8,7 @@ import { openspecValidateChange } from "../gate/openspec.ts";
 import { git, gitSucceeds } from "../git.ts";
 import { localBase } from "../hooks/base.ts";
 import { type OpenSpecBinary, openspecBinary } from "../openspec.ts";
+import { openQuestions } from "../questions/files.ts";
 import type { Config } from "../repo.ts";
 import { parseTasks } from "../tasks/parse.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
@@ -89,7 +90,7 @@ export interface ReadyOptions {
   base?: string | undefined;
 }
 
-/** Rules R1-R5 for one active change. */
+/** Rules R1-R6 for one active change. */
 export function checkReady(config: Config, change: string, opts: ReadyOptions = {}): TaskFinding[] {
   const dir = join(changesDir(config), change);
   const rel = `openspec/changes/${change}`;
@@ -172,6 +173,26 @@ export function checkReady(config: Config, change: string, opts: ReadyOptions = 
   const brief = `${rel}/brief.md`;
   for (const error of effectiveFrame(config, change).errors.filter((e) => e.file !== brief))
     add("R5", error.file, error.message, "fix the autonomy frame", { line: error.line });
+
+  const questions = openQuestions(config, change);
+  for (const problem of questions.problems)
+    add(
+      "R6",
+      problem.file,
+      `${problem.message}; a malformed questions.md parks the change`,
+      "fix questions.md",
+      {
+        line: problem.line,
+      },
+    );
+  for (const question of questions.open)
+    add(
+      "R6",
+      questions.file,
+      `${question.id} is open: ${question.question}`,
+      `answer it with specfold questions answer ${change} ${question.id} "<answer>"`,
+      { line: question.line },
+    );
   return out;
 }
 

@@ -55,9 +55,9 @@ scenarios: [specfold-change-check#clean-change, specfold-change-check#unknown-ch
 agent: implementer
 ```
 
-- [ ] 4.1 Add rule R6 to `checkReady`
+- [x] 4.1 Add rule R6 to `checkReady`
   - Done when: `npx vitest run test/change-ready.test.ts` covers specfold-change-check#open-question-blocks-ready and specfold-change-check#answered-questions-pass
-- [ ] 4.2 Name R1-R6 in `checkChangeReady` and the `change` command
+- [x] 4.2 Name R1-R6 in `checkChangeReady` and the `change` command
   - Done when: `npx vitest run test/change-check.test.ts test/change-ready.test.ts` covers specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#ready-change and specfold-change-check#each-missing-criterion-reported
 
 ## 5. Parked state in status
