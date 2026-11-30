@@ -3,21 +3,38 @@ import { EnvError, UsageError } from "../errors.ts";
 import { plural } from "../findings.ts";
 import { requireConfig } from "../repo.ts";
 import { SETTINGS_FILE } from "./render.ts";
-import { planLines, syncPermissions } from "./sync.ts";
+import { showLines, showPermissions } from "./show.ts";
+import { planLines, readPermissionsSetting, syncPermissions } from "./sync.ts";
 import { UNATTENDED_FILE } from "./unattended.ts";
 
 register({
   name: "permissions",
-  summary: "render the permissions in specfold.yaml into agent tool settings",
-  usage: "specfold permissions sync [--check] [--json]",
-  options: { check: { type: "boolean" }, json: { type: "boolean" } },
+  summary: "render the permissions in specfold.yaml into agent tool settings, or show their levels",
+  usage: "specfold permissions sync [--check] [--json] | show [--unattended] [--json]",
+  options: { check: { type: "boolean" }, unattended: { type: "boolean" }, json: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     const [sub, ...extra] = positionals;
-    if (sub !== "sync")
+    if (sub !== "sync" && sub !== "show")
       throw new UsageError(
-        sub ? `unknown permissions subcommand '${sub}'` : "missing subcommand: specfold permissions sync",
+        sub
+          ? `unknown permissions subcommand '${sub}'`
+          : "missing subcommand: specfold permissions sync or show",
       );
     if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
+    if (sub === "show") {
+      if (values.check) throw new UsageError("permissions show does not take --check");
+      const config = requireConfig(io.cwd);
+      const unattended = values.unattended === true;
+      const shown = showPermissions(readPermissionsSetting(config.root), unattended);
+      const ok = shown.problems.length === 0;
+      io.stdout(
+        values.json
+          ? `${JSON.stringify({ ok, unattended, ...shown }, null, 2)}\n`
+          : `${showLines(shown).join("\n")}\n`,
+      );
+      return ok ? 0 : 1;
+    }
+    if (values.unattended) throw new UsageError("permissions sync does not take --unattended");
     const config = requireConfig(io.cwd);
     const check = values.check === true;
     const plan = syncPermissions(config, check);

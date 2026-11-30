@@ -123,6 +123,15 @@ describe("permissions sync: command", () => {
     expect((await run(["permissions", "sync", "x"], repo())).code).toBe(2);
   });
 
+  // spec: specfold-permissions#unattended-flag-on-sync
+  it("rejects --unattended on sync with a usage error", async () => {
+    const root = repo();
+    const result = await run(["permissions", "sync", "--unattended"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("permissions sync does not take --unattended");
+    expect(existsSync(join(root, ".claude"))).toBe(false);
+  });
+
   // spec: specfold-permissions#omp-only
   it("writes only the omp rules when omp is the only tool", async () => {
     const root = repo("types: []\nagents:\n  targets: []\ntools: [agents, omp]\n");

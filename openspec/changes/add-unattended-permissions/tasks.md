@@ -31,7 +31,7 @@ agent: implementer
   - Done when: `npx vitest run test/permissions-command.test.ts` covers specfold-permissions#no-unattended-block, specfold-permissions#action-not-set-in-the-block, specfold-permissions#tighter-unattended-level, specfold-permissions#ask-rendered-as-deny, specfold-permissions#omp-only-without-unattended-rules and specfold-permissions#team-rule-kept-in-the-unattended-file
 - [x] 2.2 Report the unattended file in the command as design.md "Sync" describes: its conflict as an environment error naming it, its lines in `planLines`, `unattended_target` and its changes with `target` in the JSON output; adjust the existing tests that count changes
   - Done when: `npx vitest run test/permissions-command.test.ts` covers specfold-permissions#broken-unattended-file, specfold-permissions#unattended-rules-out-of-date and specfold-permissions#unattended-changes-in-json
-- [ ] 2.3 Add `permissions/show.ts` with `showPermissions` and `showLines`, and the `show` subcommand with `--unattended` and `--json`, the usage line, summary and usage errors of design.md "`permissions show`"
+- [x] 2.3 Add `permissions/show.ts` with `showPermissions` and `showLines`, and the `show` subcommand with `--unattended` and `--json`, the usage line, summary and usage errors of design.md "`permissions show`"
   - Done when: `npx vitest run test/permissions-show.test.ts test/permissions-command.test.ts` covers specfold-permissions#attended-levels, specfold-permissions#unattended-without-a-block, specfold-permissions#unattended-action-not-set, specfold-permissions#show-with-an-invalid-setting, specfold-permissions#unattended-flag-on-sync and specfold-permissions#show-as-json, and `npm run check` in `tools/specfold` passes
 
 ## 3. Doctor
