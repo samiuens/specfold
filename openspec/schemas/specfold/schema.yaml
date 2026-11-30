@@ -20,6 +20,9 @@ artifacts:
         recommended answer first with a one-line reason. Work outcome and scope
         first, then behavior, edge cases, constraints and non-functional needs.
       - A missing or timed-out answer is never consent: pause and ask again.
+      - Ask once whether this change should deviate from the repository's
+        autonomy frame; show the effective frame with
+        `specfold autonomy show <change>`.
 
       Sections:
       - **Wish**: one paragraph in the user's words.
@@ -29,6 +32,8 @@ artifacts:
       - **Out of scope**: what this change deliberately does not do.
       - **Open questions**: empty, or each item as
         `- <question> (owner: <actor>) <why it does not block the spec>`.
+      - **Agent latitude** (optional): `decide: [<ids>]` and `park: [<ids>]`,
+        the categories this change decides or parks unlike the repository frame.
       - **Confirmation**: `confirmed_by: human:<login>` and `confirmed_at:` with
         an ISO 8601 timestamp including the offset.
 
@@ -38,7 +43,7 @@ artifacts:
       Changes with `skip_specs: true` (no behavior change) may use a short
       brief with only Wish and Confirmation.
 
-      `specfold change check <change>` checks this file (rules B0-B4).
+      `specfold change check <change>` checks this file (rules B0-B5).
     requires: []
 
   - id: proposal
