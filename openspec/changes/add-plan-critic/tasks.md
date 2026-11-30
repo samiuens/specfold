@@ -23,7 +23,7 @@ scenarios: [specfold-plan-critic#no-plan-critic-key, specfold-plan-critic#empty-
 agent: implementer
 ```
 
-- [ ] 2.1 Add `planCritic` to the JSON of `status` without a change and of `status --ready` as design.md "Status JSON" describes, leaving the text output and `status <change>` as they are, and add `planCritic: true` to the exact-object assertions of both test files
+- [x] 2.1 Add `planCritic` to the JSON of `status` without a change and of `status --ready` as design.md "Status JSON" describes, leaving the text output and `status <change>` as they are, and add `planCritic: true` to the exact-object assertions of both test files
   - Done when: `npx vitest run test/status-states.test.ts test/tasks-progress.test.ts` covers specfold-plan-critic#no-plan-critic-key, specfold-plan-critic#empty-plan-critic-value, specfold-plan-critic#critic-switched-off, specfold-plan-critic#setting-in-the-ready-list and specfold-plan-critic#setting-not-in-the-text-output, and `npm run check` in `tools/specfold` passes
 
 ## 3. Settings comments and docs
