@@ -105,7 +105,7 @@ agent: implementer
   - Done when: `grep -c "plan/<change>" template/.claude/agents/planner.md` prints at least 3 and `grep -n "sf-run" template/.claude/agents/planner.md` prints a line
 - [x] 7.3 Copy both files to the kit's `.agents/skills/sf-plan/SKILL.md` and `.claude/agents/planner.md`
   - Done when: `diff -r template/.agents/skills/sf-plan .agents/skills/sf-plan` and `diff -r template/.claude/agents .claude/agents` print nothing
-- [ ] 7.4 Reorder the parked-plan refresh of `template/.claude/agents/planner.md` and the kit's `.claude/agents/planner.md` as design.md "Refresh of a parked stale plan" describes for the planner: read the question with `git show` and ask it in plan mode, then after `ExitPlanMode` switch to `plan/<change>` and record the answer with `sf-questions` before merging the default branch
+- [x] 7.4 Reorder the parked-plan refresh of `template/.claude/agents/planner.md` and the kit's `.claude/agents/planner.md` as design.md "Refresh of a parked stale plan" describes for the planner: read the question with `git show` and ask it in plan mode, then after `ExitPlanMode` switch to `plan/<change>` and record the answer with `sf-questions` before merging the default branch
   - Done when: `grep -n "git show plan/<change>:" template/.claude/agents/planner.md` prints a line, and `diff -r template/.claude/agents .claude/agents` prints nothing
 
 ## 8. Bundle, generated files and skill links
