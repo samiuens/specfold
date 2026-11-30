@@ -107,12 +107,12 @@ When a change that R7 applies to has a commit as `x-base` but neither `origin/HE
 - **THEN** `specfold change check <change> --ready` prints an `R7` warning that it cannot check and exits with 0
 
 ### Requirement: Refreshing the ready marker
-With `--ready --mark --refresh`, the command SHALL replace a recorded `x-base` by the merge base of HEAD with `origin/HEAD`, else `origin/main`, judge the ready rules against it, and on success write it and `x-ready` as `--mark` does. When that merge base equals the recorded `x-base`, it SHALL exit with 1, write nothing, and say to merge the default branch first.
+With `--ready --mark --refresh`, the command SHALL replace a recorded `x-base` by the merge base of HEAD with `origin/HEAD`, else `origin/main`, judge the ready rules against it, and on success write it and `x-ready` as `--mark` does. When that merge base equals the recorded `x-base`, it SHALL exit with 1, write nothing, and say to merge the default branch first; with `--json` as `{"ok": false, "change", "errors": 0, "warnings": 0, "findings": [], "marked": false, "message"}`.
 
 #### Scenario: Refresh after merging the default branch
 - **WHEN** a marked change fails R7, the default branch was merged into HEAD since, and `specfold change check <change> --ready --mark --refresh --by human:alice` runs
 - **THEN** `.openspec.yaml` holds the new merge base as `x-base` and `x-ready` with `by: human:alice` and a new `at`, and the command exits with 0
 
 #### Scenario: Refresh without a new merge base
-- **WHEN** a change's recorded `x-base` is still the merge base of HEAD with `origin/main` and `--ready --mark --refresh` runs
-- **THEN** the command exits with 1, says to merge the default branch first, and `.openspec.yaml` is unchanged
+- **WHEN** a change's recorded `x-base` is still the merge base of HEAD with `origin/main` and `--ready --mark --refresh --json` runs
+- **THEN** the command exits with 1, stdout parses as JSON with `"ok": false`, `"errors": 0`, `"warnings": 0`, `"findings": []`, `"marked": false` and a `message` saying to merge the default branch first, and `.openspec.yaml` is unchanged
