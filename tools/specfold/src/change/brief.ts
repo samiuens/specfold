@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LATITUDE_SECTION, parseLatitude } from "../autonomy/brief.ts";
 import type { Severity } from "../findings.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
 import { isTimestamp } from "../validate/profile.ts";
@@ -37,7 +38,7 @@ export function splitSections(text: string): Map<string, Section> {
 
 const filled = (s: Section) => s.lines.filter((l) => l.text.trim() !== "");
 
-/** Rules B0-B4 for an active change's brief.md. */
+/** Rules B0-B5 for an active change's brief.md. */
 export function checkBrief(
   bundleRoot: string,
   dir: string,
@@ -154,5 +155,14 @@ export function checkBrief(
     else if (m[1] && !existsSync(join(bundleRoot, m[1])))
       add("B4", row.line, `decision ${label} cites missing concept /${m[1]}`, "point at an existing concept");
   }
+
+  const latitude = sections.get(LATITUDE_SECTION);
+  for (const problem of latitude ? parseLatitude(latitude).problems : [])
+    add(
+      "B5",
+      problem.line,
+      problem.message,
+      "list known category ids, never scope, foreign-files, security, secrets or permissions in decide, and each id once",
+    );
   return out;
 }

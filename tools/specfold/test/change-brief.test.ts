@@ -164,3 +164,34 @@ describe("checkBrief", () => {
     ]);
   });
 });
+
+describe("checkBrief: B5 agent latitude", () => {
+  const withLatitude = (lines: string) =>
+    replace("## Confirmation", `## Agent latitude\n\n<!-- optional -->\n${lines}\n\n## Confirmation`);
+
+  it("accepts the template's empty lists and a valid section", () => {
+    expect(check(withLatitude("decide: []\npark: []"))).toEqual([]);
+    expect(check(withLatitude("decide: [naming, edge-case]\npark: [dev-dependency]"))).toEqual([]);
+  });
+
+  // spec: specfold-change-check#floor-category-delegated-in-a-brief
+  it("reports a hard-floor category in decide", () => {
+    const findings = check(withLatitude("decide: [naming, security]"));
+    expect(findings).toEqual([expect.objectContaining({ rule: "B5", severity: "error", line: 24 })]);
+    expect(findings[0]?.message).toContain("security");
+  });
+
+  // spec: specfold-change-check#unknown-id-in-a-brief
+  it("reports an unknown id with its line, and lines that are not lists", () => {
+    const findings = check(withLatitude("park: [colours]\nlet the agent pick"));
+    expect(findings.map((f) => [f.rule, f.line])).toEqual([
+      ["B5", 25],
+      ["B5", 24],
+    ]);
+    expect(findings.map((f) => f.message).join("\n")).toContain("colours");
+  });
+
+  it("reports a category in both lists", () => {
+    expect(check(withLatitude("decide: [naming]\npark: [naming]")).map((f) => f.rule)).toEqual(["B5"]);
+  });
+});

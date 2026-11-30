@@ -25,25 +25,25 @@ scenarios: [specfold-autonomy#no-autonomy-block, specfold-autonomy#personal-over
 agent: implementer
 ```
 
-- [ ] 2.1 Add `specfold autonomy show [<change>] [--json]`
+- [x] 2.1 Add `specfold autonomy show [<change>] [--json]`
   - Done when: `npx vitest run test/autonomy-command.test.ts` covers specfold-autonomy#no-autonomy-block, specfold-autonomy#personal-override-loosens, specfold-autonomy#show-as-json and specfold-autonomy#show-for-an-unknown-change
-- [ ] 2.2 Add `specfold autonomy set <level>`, editing `specfold.yaml` with `Splice`
+- [x] 2.2 Add `specfold autonomy set <level>`, editing `specfold.yaml` with `Splice`
   - Done when: `npx vitest run test/autonomy-command.test.ts` covers specfold-autonomy#comments-kept, specfold-autonomy#block-appended and specfold-autonomy#unknown-level-refused
 
 ## 3. Latitude and ready rules in change check
 
 ```yaml
-files: [tools/specfold/src/change/brief.ts, tools/specfold/src/change/command.ts, tools/specfold/src/change/ready.ts, tools/specfold/src/gate/openspec.ts, tools/specfold/test/change-brief.test.ts, tools/specfold/test/change-ready.test.ts, tools/specfold/test/change-check.test.ts]
+files: [tools/specfold/src/change/brief.ts, tools/specfold/src/change/command.ts, tools/specfold/src/change/ready.ts, tools/specfold/src/gate/openspec.ts, tools/specfold/test/change-brief.test.ts, tools/specfold/test/change-ready.test.ts, tools/specfold/test/change-check.test.ts, tools/specfold/test/gate-helpers.ts]
 depends: [1]
 scenarios: [specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#floor-category-delegated-in-a-brief, specfold-change-check#unknown-id-in-a-brief, specfold-change-check#ready-change, specfold-change-check#each-missing-criterion-reported, specfold-change-check#strict-validation-fails, specfold-change-check#prose-only-done-criterion, specfold-change-check#scenario-id-as-done-criterion, specfold-change-check#unknown-dependency, specfold-change-check#archived-dependency, specfold-change-check#base-not-in-history, specfold-change-check#loosening-personal-override, specfold-change-check#marking-a-ready-change, specfold-change-check#marking-a-change-that-is-not-ready]
 agent: implementer
 ```
 
-- [ ] 3.1 Add rule B5 to `checkBrief`
+- [x] 3.1 Add rule B5 to `checkBrief`
   - Done when: `npx vitest run test/change-brief.test.ts` covers specfold-change-check#floor-category-delegated-in-a-brief and specfold-change-check#unknown-id-in-a-brief
-- [ ] 3.2 Add `change/ready.ts` with R1-R5, and let `openspecValidate` take one change
+- [x] 3.2 Add `change/ready.ts` with R1-R5, and let `openspecValidate` take one change
   - Done when: `npx vitest run test/change-ready.test.ts` covers specfold-change-check#strict-validation-fails, specfold-change-check#prose-only-done-criterion, specfold-change-check#scenario-id-as-done-criterion, specfold-change-check#unknown-dependency, specfold-change-check#archived-dependency, specfold-change-check#base-not-in-history and specfold-change-check#loosening-personal-override
-- [ ] 3.3 Add `--ready`, `--mark` and `--by` to `specfold change check`
+- [x] 3.3 Add `--ready`, `--mark` and `--by` to `specfold change check`
   - Done when: `npx vitest run test/change-check.test.ts test/change-ready.test.ts` covers specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#ready-change, specfold-change-check#each-missing-criterion-reported, specfold-change-check#marking-a-ready-change and specfold-change-check#marking-a-change-that-is-not-ready
 
 ## 4. Change states in status
@@ -83,11 +83,11 @@ scenarios: [specfold-schema#brief-rendered-for-a-new-change, specfold-schema#lat
 agent: implementer
 ```
 
-- [ ] 6.1 Add the `autonomy` block to `template/specfold.yaml`, `level: off` with the other keys commented
+- [x] 6.1 Add the `autonomy` block to `template/specfold.yaml`, `level: off` with the other keys commented
   - Done when: `npx vitest run test/template-manifest.test.ts test/repo.test.ts` passes
-- [ ] 6.2 Add the `Agent latitude` section and the frame question to the brief template and instruction, in both schema copies
+- [x] 6.2 Add the `Agent latitude` section and the frame question to the brief template and instruction, in both schema copies
   - Done when: `npx vitest run test/schema.test.ts` covers specfold-schema#brief-rendered-for-a-new-change and specfold-schema#latitude-section-in-the-template
-- [ ] 6.3 Make `sf-interview`, `sf-plan` and the `planner` role ask once about deviating from the frame and show `specfold autonomy show <change>` in the plan
+- [x] 6.3 Make `sf-interview`, `sf-plan` and the `planner` role ask once about deviating from the frame and show `specfold autonomy show <change>` in the plan
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems and `diff -r template/.agents/skills/sf-interview .agents/skills/sf-interview` is empty
 
 ## 7. Bundle and docs
