@@ -3,17 +3,20 @@ type: Capability
 title: specfold plan critic
 description: Why the plan_critic setting exists, why the CLI only checks and reports it, and where the critic's role and review steps live.
 status: draft
+spec: openspec/specs/specfold-plan-critic/spec.md
+resource: ../../openspec/specs/specfold-plan-critic/spec.md
+change: 2026-12-01-add-plan-critic
 generated: { by: omp/claude-opus-5-5, at: 2026-12-01T00:05:06+01:00 }
 sources:
-  - id: proposal-add-plan-critic
-    resource: ../../openspec/changes/add-plan-critic/proposal.md
-  - id: design-add-plan-critic
-    resource: ../../openspec/changes/add-plan-critic/design.md
+  - id: proposal-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/proposal.md
+  - id: design-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/design.md
 ---
 
 # Why
 
-Before a change is marked ready, a read-only `plan-critic` subagent on another model reviews its plan and dry-runs its task packets, so gaps reach the user as questions instead of as guesses during an unattended run ([a read-only plan critic reviews a plan before it is marked ready](/decisions/plan-critic.md)). The review costs a second model's tokens on every plan, so a repository can switch it off with the top-level `plan_critic` setting in `specfold.yaml`. The contract for the setting lives in `openspec/specs/specfold-plan-critic/spec.md`, created when the change `add-plan-critic` is archived.
+Before a change is marked ready, a read-only `plan-critic` subagent on another model reviews its plan and dry-runs its task packets, so gaps reach the user as questions instead of as guesses during an unattended run ([a read-only plan critic reviews a plan before it is marked ready](/decisions/plan-critic.md)). The review costs a second model's tokens on every plan, so a repository can switch it off with the top-level `plan_critic` setting in `specfold.yaml`. The contract for the setting lives in `openspec/specs/specfold-plan-critic/spec.md`, created by the change `add-plan-critic` (archived as `2026-12-01-add-plan-critic`).
 
 # Choices made while specifying and building
 

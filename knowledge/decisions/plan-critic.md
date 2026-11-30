@@ -4,12 +4,13 @@ title: A read-only plan critic reviews a plan before it is marked ready
 description: A read-only plan-critic on another model reviews and dry-runs a plan before it is marked ready; it only advises, and a setting can switch it off.
 status: draft
 decision: accepted
+change: 2026-12-01-add-plan-critic
 generated: { by: omp/claude-opus-5-5, at: 2026-12-01T00:05:06+01:00 }
 sources:
-  - id: brief-add-plan-critic
-    resource: ../../openspec/changes/add-plan-critic/brief.md
-  - id: design-add-plan-critic
-    resource: ../../openspec/changes/add-plan-critic/design.md
+  - id: brief-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/brief.md
+  - id: design-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/design.md
   - id: role
     resource: ../../template/.claude/agents/plan-critic.md
 ---
