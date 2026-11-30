@@ -23,6 +23,8 @@ A change the refresh check reports as `needs-refresh` is not re-planned by an ag
 
 It needs ready changes, parking, the refresh check and the unattended permissions profile first ([add park and question inbox](/backlog/add-park-and-question-inbox.md), [add refresh check](/backlog/add-refresh-check.md)). Proposed with `add-agent-latitude-and-ready` (2026-11-30).
 
+Implemented by the change `add-queue-runner` (2026-11-30): `specfold next` with its claim in `.specfold/run.json`, the `queue` water marks and their hint, and the `sf-run` skill ([the CLI picks the next change, the sf-run skill runs it](/decisions/queue-runner.md), [specfold queue](/capabilities/specfold-queue.md)).
+
 # Related
 
 - [Ready is an explicit marker](/decisions/explicit-ready-marker.md)

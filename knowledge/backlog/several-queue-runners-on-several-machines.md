@@ -12,7 +12,7 @@ sources: []
 
 # Idea
 
-The queue runner keeps its claim in a git-ignored `.specfold/run.json`, so only one runner per repository can work a queue safely. Several hosts could share one queue if a runner claimed a change by pushing its branch first and `specfold next` skipped changes with a claimed branch on the remote.
+The queue runner keeps its claim in a git-ignored `.specfold/run.json`, so only one runner per repository can work a queue safely. `specfold next` already skips a change while a `feat/<change>` or `plan/<change>` branch exists locally or on `origin` (change `add-queue-runner`, [the CLI picks the next change, the sf-run skill runs it](/decisions/queue-runner.md)). What remains for several hosts sharing one queue is claiming a change atomically across machines, for example by pushing its branch first, so two runners never start the same change between a fetch and a push.
 
 # Why it waits
 

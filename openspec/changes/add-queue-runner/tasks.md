@@ -131,9 +131,9 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 9.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/queue-runner.md` with the considered options from its notes
+- [x] 9.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/queue-runner.md` with the considered options from its notes
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-queue-runner` reports no K-rule errors
-- [ ] 9.2 Regenerate the indexes and add one log entry
+- [x] 9.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## 10. CI run

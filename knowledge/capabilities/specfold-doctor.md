@@ -53,6 +53,7 @@ An old Node, a missing or incompatible OpenSpec, git hooks that were never insta
 - D2 checks the `profile` value and reports an unknown one as a failure. D3 returns `ok` for the knowledge profile without looking for an openspec binary ([specfold profile](/capabilities/specfold-profile.md)).
 - D2 also fails on an invalid `autonomy` setting, naming the key and the value, because the settings loader rejects it for every command ([specfold autonomy](/capabilities/specfold-autonomy.md)).
 - D2 also fails on a broken `permissions.unattended` block, with the loader's message, and D8 compares `.claude/settings.unattended.json` as well: a conflict in either file warns naming that file, and out-of-date rules warn naming the files with changes (change `add-unattended-permissions`, [an unattended permissions profile that only tightens](/decisions/unattended-permissions-profile.md)).
+- D2 also fails on a broken `queue` setting (not a mapping, a water mark that is not a non-negative integer, or `low` above `high`), with the loader's message; D2 itself needed no change, because it reports every loader error (change `add-queue-runner`, [specfold queue](/capabilities/specfold-queue.md)).
 
 # Related
 
