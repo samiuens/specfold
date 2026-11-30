@@ -81,13 +81,29 @@ describe("specfold schema", { timeout: 30_000 }, () => {
   it("renders the brief template and its confirmation rule", () => {
     const brief = json(repoWithSchema(), ["instructions", "brief", "--change", "demo"]);
     const sections = [...brief.template.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
-    expect(sections).toEqual(["Wish", "Decisions", "Out of scope", "Open questions", "Confirmation"]);
+    expect(sections).toEqual([
+      "Wish",
+      "Decisions",
+      "Out of scope",
+      "Open questions",
+      "Agent latitude",
+      "Confirmation",
+    ]);
     expect(brief.template).toContain("| # | Question | Answer | Source |");
     expect(brief.template).toMatch(/^confirmed_by:/m);
     expect(brief.template).toMatch(/^confirmed_at:/m);
     expect(brief.instruction).toContain(
       "Never fill Confirmation yourself without the user's explicit approval",
     );
+  });
+
+  // spec: specfold-schema#latitude-section-in-the-template
+  it("renders the agent latitude section before Confirmation", () => {
+    const brief = json(repoWithSchema(), ["instructions", "brief", "--change", "demo"]);
+    expect(brief.template).toMatch(
+      /^## Agent latitude\n[\s\S]*^decide: \[\]\npark: \[\]\n\n## Confirmation$/m,
+    );
+    expect(brief.instruction).toContain("specfold autonomy show");
   });
 
   // spec: specfold-schema#knowledge-rendered-for-a-change
