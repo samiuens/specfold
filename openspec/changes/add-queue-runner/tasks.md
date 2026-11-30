@@ -73,7 +73,7 @@ agent: implementer
   - Done when: `npx vitest run test/queue-template.test.ts` covers specfold-queue#template-ignores-the-claim, and `git check-ignore .specfold/run.json` prints the path in the kit
 - [x] 5.2 Add the commented `queue:` block after the `refresh` block of `template/specfold.yaml` and the kit's `specfold.yaml`, setting nothing
   - Done when: `grep -n "# queue:" template/specfold.yaml specfold.yaml` prints a line for each file, and `npx vitest run test/repo.test.ts test/permissions-template.test.ts` passes in `tools/specfold`
-- [ ] 5.3 Add the section "Unattended runs" before "Working in parallel" in `docs/workflow.md`, with the content design.md "Docs and generated files" lists
+- [x] 5.3 Add the section "Unattended runs" before "Working in parallel" in `docs/workflow.md`, with the content design.md "Docs and generated files" lists
   - Done when: `grep -n "## Unattended runs" docs/workflow.md` prints a line
 
 ## 6. Runner skill
