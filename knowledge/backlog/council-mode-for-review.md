@@ -20,6 +20,8 @@ Open points: which models and how many reviewers, how findings are matched for d
 
 Recorded at the user's request on 2026-11-02, after the `fix-migration-findings` verify rounds. It overlaps with the [plan-critic role](/backlog/plan-critic-subagent-role.md), a single critic on a different model before plan approval. Both are best planned together.
 
+A single plan critic now exists (change `add-plan-critic`, [a read-only plan critic reviews a plan before it is marked ready](/decisions/plan-critic.md)): one read-only reviewer on `sonnet` before a change is marked ready. Council mode would add more reviewers on more models to it and to verify, and merge their findings; that change left several critics out of scope.
+
 # Related
 
 - [Agent layer](/architecture/agent-layer.md)
