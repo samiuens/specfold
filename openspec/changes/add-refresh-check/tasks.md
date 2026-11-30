@@ -73,7 +73,7 @@ agent: implementer
 
 - [x] 5.1 Add the section "Refresh a stale change" to `sf-plan` in both copies: fetch, show the R7 paths and commits, review the affected artifacts, get approval, merge the default branch, apply, check, and re-mark with `--refresh`
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems and `diff -r template/.agents/skills/sf-plan .agents/skills/sf-plan` is empty
-- [ ] 5.2 Add the section "Refreshing a stale change" to the `planner` in both copies, with `git fetch` and `git show` among its read-only commands, approval through `ExitPlanMode`, and the merge of the default branch as the one exception to its write rule
+- [x] 5.2 Add the section "Refreshing a stale change" to the `planner` in both copies, with `git fetch` and `git show` among its read-only commands, approval through `ExitPlanMode`, and the merge of the default branch as the one exception to its write rule
   - Done when: `diff template/.claude/agents/planner.md .claude/agents/planner.md` is empty and `node scripts/specfold.mjs agents sync --check` exits 0
 
 ## 6. Bundle and docs
