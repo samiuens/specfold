@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTING } from "../src/autonomy/frame.ts";
 import { checkKnowledge } from "../src/change/knowledge.ts";
 import type { Config } from "../src/repo.ts";
 import { tempDir } from "./helpers.ts";
@@ -65,6 +66,7 @@ function setup(knowledge: string | undefined) {
     source: undefined,
     upgradeCommitMessage: "chore: upgrade Specfold to v{version}",
     upgradeReminder: true,
+    autonomy: DEFAULT_SETTING,
   };
   return { root, dir, config };
 }
