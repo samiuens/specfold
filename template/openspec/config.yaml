@@ -25,7 +25,7 @@ operations:
   apply:
     guidance:
       - Add new findings to knowledge.md while implementing, not afterwards.
-      - When a task is ambiguous, stop and ask the user instead of guessing.
+      - When a task is ambiguous, check `specfold autonomy show <change>`; at level off stop and ask the user, otherwise decide and log it inside the frame and park outside it.
   archive:
     guidance:
       - After archiving, run `specfold sync <change>` and commit its result in the same PR.
