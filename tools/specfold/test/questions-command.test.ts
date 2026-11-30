@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { checkBrief } from "../src/change/brief.ts";
 import { run, tempDir } from "./helpers.ts";
 
 const BASE = 'types: [Term, Decision]\nsource_globs: ["src/**"]\n';
@@ -214,5 +215,81 @@ describe("specfold questions list", () => {
     const text = await run(["questions", "list"], dir);
     expect(text.code).toBe(1);
     expect(text.stdout).toContain("openspec/changes/a/questions.md:3");
+  });
+});
+
+const BRIEF = `${CHANGE}/brief.md`;
+
+/** A brief whose Decisions table runs from Q1 to Q17, followed by another section. */
+function brief(): string {
+  const rows = Array.from(
+    { length: 17 },
+    (_, i) => `| Q${i + 1} | Question ${i + 1}? | Answer ${i + 1} | user |`,
+  );
+  return `# Brief\n\n## Wish\n\nA wish.\n\n## Decisions\n\n| # | Question | Answer | Source |\n| --- | --- | --- | --- |\n${rows.join("\n")}\n\n## Out of scope\n\nNothing.\n`;
+}
+
+/** A change with the brief above and the question `Q1`, answered when `answer` is given. */
+function answerRepo(answer?: string): string {
+  const dir = repo();
+  writeFileSync(join(dir, BRIEF), brief());
+  writeFileSync(join(dir, QUESTIONS), `# Questions\n\n${section("Q1", "2026-11-30T10:00:00+01:00", answer)}`);
+  return dir;
+}
+
+describe("specfold questions answer", () => {
+  it("refuses an answer with a pipe or a line break", async () => {
+    // spec: specfold-questions#pipe-in-an-answer
+    const dir = answerRepo();
+    const before = [read(dir, QUESTIONS), read(dir, BRIEF)];
+    const r = await run(["questions", "answer", "my-change", "Q1", "undici | fetch"], dir);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain("'|'");
+    expect((await run(["questions", "answer", "my-change", "Q1", "a\nb"], dir)).code).toBe(2);
+    expect([read(dir, QUESTIONS), read(dir, BRIEF)]).toEqual(before);
+  });
+
+  it("stores the answer, adds the next Decisions row and un-parks the change", async () => {
+    // spec: specfold-questions#answer-un-parks-the-change
+    const dir = answerRepo();
+    const r = await run(["questions", "answer", "my-change", "Q1", "node fetch"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Q18");
+    expect(r.stdout).toContain("no longer parked");
+    const q1 = block(read(dir, QUESTIONS) ?? "", "Q1");
+    expect(q1.answer).toBe("node fetch");
+    expect(typeof q1.answered_at).toBe("string");
+    const lines = (read(dir, BRIEF) ?? "").split("\n");
+    const at = lines.indexOf("| Q18 | Name Q1? | node fetch | user |");
+    expect(at).toBe(lines.indexOf("| Q17 | Question 17? | Answer 17 | user |") + 1);
+    expect(lines[at + 1]).toBe("");
+    const status = JSON.parse((await run(["status", "--json"], dir)).stdout) as {
+      changes: { change: string; state: string }[];
+    };
+    expect(status.changes.find((c) => c.change === "my-change")?.state).not.toBe("parked");
+    const findings = checkBrief(dir, join(dir, CHANGE), "my-change", false);
+    expect(findings.filter((f) => f.rule === "B4")).toEqual([]);
+  });
+
+  it("refuses a question that is already answered", async () => {
+    // spec: specfold-questions#question-answered-twice
+    const dir = answerRepo("node fetch");
+    const before = [read(dir, QUESTIONS), read(dir, BRIEF)];
+    const r = await run(["questions", "answer", "my-change", "Q1", "undici"], dir);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toContain("already answered");
+    expect([read(dir, QUESTIONS), read(dir, BRIEF)]).toEqual(before);
+  });
+
+  it("refuses an unknown question id and a brief without a Decisions table", async () => {
+    // spec: specfold-questions#unknown-question-id
+    const dir = answerRepo();
+    const r = await run(["questions", "answer", "my-change", "Q9", "yes"], dir);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain("Q9");
+    writeFileSync(join(dir, BRIEF), "# Brief\n\n## Wish\n\nA wish.\n");
+    const before = read(dir, QUESTIONS);
+    expect((await run(["questions", "answer", "my-change", "Q1", "yes"], dir)).code).toBe(2);
+    expect(read(dir, QUESTIONS)).toBe(before);
   });
 });

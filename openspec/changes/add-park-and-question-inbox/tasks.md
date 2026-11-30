@@ -43,7 +43,7 @@ agent: implementer
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#open-question-written, specfold-questions#gap-in-question-ids, specfold-questions#question-parks-the-change, specfold-questions#reserved-category-refused, specfold-questions#recommendation-outside-the-options and specfold-questions#parking-writes-no-marker
 - [x] 3.2 Add `specfold questions list [<change>] [--json]`
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#inbox-across-changes, specfold-questions#answered-questions-left-out and specfold-questions#malformed-file-in-the-inbox
-- [ ] 3.3 Add `questions/brief-row.ts` and `specfold questions answer`, adding the brief's Decisions row
+- [x] 3.3 Add `questions/brief-row.ts` and `specfold questions answer`, adding the brief's Decisions row
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#pipe-in-an-answer, specfold-questions#answer-un-parks-the-change, specfold-questions#question-answered-twice and specfold-questions#unknown-question-id, with the answered brief passing B4
 - [ ] 3.4 Add `assumptions add`, `questions add`, `questions answer`, `autonomy set` and `change check` with `--mark` to the write commands in `upgrade/skew.ts`, so the version-skew guard refuses them while `assumptions list`, `questions list`, `autonomy show` and `change check` without `--mark` keep working
   - Done when: `npx vitest run test/upgrade-skew.test.ts` covers the five writes refused (`change check <change> --ready --mark` among them) and `assumptions list`, `questions list`, `autonomy show` and `change check <change> --ready` allowed under a newer manifest
