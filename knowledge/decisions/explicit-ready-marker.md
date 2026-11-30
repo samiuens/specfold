@@ -19,6 +19,8 @@ A change is ready when an agent can implement it without the user. `specfold cha
 
 `specfold status` treats a marked change that still passes as `ready` and lists ready changes, dependencies first, with `--ready`; gate rule G20 warns when a branch touches a marked change that no longer passes ([specfold tasks](/capabilities/specfold-tasks.md), [specfold gate](/capabilities/specfold-gate.md)).
 
+A marked plan goes stale when merges since `x-base` touch what it covers: ready rule R7 then fails, `specfold status` shows `needs-refresh`, and G20 warns. After a reviewed re-plan, `change check --ready --mark --refresh` rewrites `x-base` to the new merge base and `x-ready` to the new actor and time ([a ready plan goes stale by overlap](/decisions/stale-plan-by-overlap.md)).
+
 # Why
 
 Ready is a hand-off: someone decided the plan is done. A derived state cannot tell a change still being planned from one that was finished and later broke, so the gate would warn on every planning PR. The marker records the hand-off; the check stays derived, so a stale marker never counts as ready.
