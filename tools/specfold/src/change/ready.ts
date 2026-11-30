@@ -14,6 +14,7 @@ import { parseTasks } from "../tasks/parse.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
 import { knownScenarioIds } from "../tasks/scenarios.ts";
 import { yamlText } from "../yaml.ts";
+import { checkRefresh } from "./refresh.ts";
 
 export const META_FILE = ".openspec.yaml";
 
@@ -88,9 +89,11 @@ export interface ReadyOptions {
   openspec?: OpenSpecBinary;
   /** A base to check in place of a missing `x-base`, as `--mark` will write it. */
   base?: string | undefined;
+  /** The change is being marked (`--mark`), so R7 checks it although it carries no `x-ready` yet. */
+  marking?: boolean | undefined;
 }
 
-/** Rules R1-R6 for one active change. */
+/** Rules R1-R7 for one active change. */
 export function checkReady(config: Config, change: string, opts: ReadyOptions = {}): TaskFinding[] {
   const dir = join(changesDir(config), change);
   const rel = `openspec/changes/${change}`;
@@ -193,6 +196,7 @@ export function checkReady(config: Config, change: string, opts: ReadyOptions = 
       `answer it with specfold questions answer ${change} ${question.id} "<answer>"`,
       { line: question.line },
     );
+  out.push(...checkRefresh(config, change, { base, marking: opts.marking }));
   return out;
 }
 
