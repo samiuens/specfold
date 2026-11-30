@@ -69,6 +69,7 @@ function setup(knowledge: string | undefined) {
     autonomy: DEFAULT_SETTING,
     refreshIgnore: [],
     queue: { low: 2, high: 8 },
+    planCritic: true,
   };
   return { root, dir, config };
 }
