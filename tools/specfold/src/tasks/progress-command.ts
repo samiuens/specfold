@@ -4,6 +4,7 @@ import { checkChangeReady } from "../change/command.ts";
 import { activeChangeNames, dependsOn, readChangeMeta } from "../change/ready.ts";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
+import { type OpenQuestions, openQuestions } from "../questions/files.ts";
 import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
 import { changeDir } from "./command.ts";
 import { readCommits, taskIdsFor } from "./git.ts";
@@ -15,7 +16,7 @@ function readTasks(config: Config, change: string): TasksFile | undefined {
   return existsSync(path) ? parseTasks(readFileSync(path, "utf8")) : undefined;
 }
 
-type ChangeState = "done" | "in-progress" | "ready" | "planning";
+type ChangeState = "parked" | "done" | "in-progress" | "ready" | "planning";
 
 interface ChangeRow {
   change: string;
@@ -23,14 +24,22 @@ interface ChangeRow {
   state: ChangeState;
   /** Failing ready rule ids of a change marked `x-ready`, unique and sorted; empty otherwise. */
   readyFails: string[];
+  /** The open questions of a parked change; unset otherwise. */
+  questions?: OpenQuestions;
 }
 
-/** The state of each active change; only changes marked `x-ready` run the ready check. */
+/**
+ * The state of each active change; a parked change (an open question or a malformed `questions.md`) is
+ * `parked` ahead of every other state, and only unparked changes marked `x-ready` run the ready check.
+ */
 function changeRows(config: Config, cwd: string): ChangeRow[] {
   let bundleRoot: string | undefined;
   return activeChangeNames(config).map((name) => {
     const tasks = readTasks(config, name);
     const progress = tasks && progressOf(tasks);
+    const questions = openQuestions(config, name);
+    if (questions.open.length > 0 || questions.problems.length > 0)
+      return { change: name, progress, state: "parked", readyFails: [], questions };
     if (progress && progress.total > 0 && progress.done === progress.total)
       return { change: name, progress, state: "done", readyFails: [] };
     if (progress && progress.done > 0)
