@@ -101,7 +101,26 @@ describe("migrate install: files", () => {
       expect.arrayContaining(["Bash(git push *)", "Bash(gh pr create *)"]),
     );
     expect(Object.keys(data.hooks)).toEqual(["SessionStart", "PostToolUse", "Stop"]);
+    expect(JSON.parse(read(root, ".claude/settings.unattended.json")).permissions.deny).toEqual(
+      expect.arrayContaining(["Bash(git push *)", "Bash(gh pr create *)"]),
+    );
+    expect(result.actions).toContainEqual({
+      path: ".claude/settings.unattended.json",
+      action: "run permissions sync",
+    });
     expect(result.conflicts).toEqual([]);
+  });
+
+  it("reports a broken unattended settings file as a conflict and writes no rules", () => {
+    const root = fixtureRepo("cursor-openspec");
+    write(root, ".claude/settings.unattended.json", "not json\n");
+    const result = install(root);
+    expect(result.conflicts).toEqual([
+      { path: ".claude/settings.unattended.json", reason: "permissions sync: is not valid JSON" },
+    ]);
+    expect(result.actions.map((a) => a.action)).not.toContain("run permissions sync");
+    expect(read(root, ".claude/settings.unattended.json")).toBe("not json\n");
+    expect(JSON.parse(read(root, ".claude/settings.json")).permissions.ask).toBeUndefined();
   });
 
   it("reports an invalid permissions setting as a conflict and installs the rest", () => {
