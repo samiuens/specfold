@@ -25,18 +25,34 @@ export type Desired = Record<Level, string[]>;
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const strictness: Record<Level, number> = { allow: 0, ask: 1, deny: 2 };
+/** The rank of a level; a higher one is stricter. */
+export const strictness: Record<Level, number> = { allow: 0, ask: 1, deny: 2 };
 
-/** The level of every action from the raw `permissions` value, or the problems that make it invalid. */
-export function resolveLevels(setting: unknown): { levels: Record<ActionName, Level>; problems: Problem[] } {
+/**
+ * Where a level comes from: set in `specfold.yaml`, the default of an action left unset, or, for the
+ * unattended profile only, the default of a missing `permissions.unattended` block.
+ */
+export type Source = "specfold.yaml" | "default" | "missing-block";
+
+/**
+ * The level and source of every action from the raw `permissions` value, or the problems that make it
+ * invalid. The key `unattended` is the unattended profile, not an action; `resolveUnattended` reads it.
+ */
+export function resolveLevels(setting: unknown): {
+  levels: Record<ActionName, Level>;
+  sources: Record<ActionName, Source>;
+  problems: Problem[];
+} {
   const levels = Object.fromEntries(ACTIONS.map((a) => [a, "ask"])) as Record<ActionName, Level>;
+  const sources = Object.fromEntries(ACTIONS.map((a) => [a, "default"])) as Record<ActionName, Source>;
   const problems: Problem[] = [];
-  if (setting === undefined || setting === null) return { levels, problems };
+  if (setting === undefined || setting === null) return { levels, sources, problems };
   if (!isRecord(setting)) {
     problems.push({ action: "permissions", message: "'permissions' must map action names to a level" });
-    return { levels, problems };
+    return { levels, sources, problems };
   }
   for (const [name, level] of Object.entries(setting)) {
+    if (name === "unattended") continue;
     if (!(ACTIONS as readonly string[]).includes(name)) {
       problems.push({
         action: name,
@@ -49,6 +65,7 @@ export function resolveLevels(setting: unknown): { levels: Record<ActionName, Le
       });
     } else {
       levels[name as ActionName] = level as Level;
+      sources[name as ActionName] = "specfold.yaml";
     }
   }
   for (const action of ACTION_TABLE) {
@@ -61,7 +78,7 @@ export function resolveLevels(setting: unknown): { levels: Record<ActionName, Le
         message: `'${action.name}: ${own}' is looser than '${action.parent}: ${parent}'; the ${action.parent} rule matches it too, so set it to ${parent} or stricter`,
       });
   }
-  return { levels, problems };
+  return { levels, sources, problems };
 }
 
 /** The owned patterns per list, in the order of the action table. */
@@ -116,7 +133,7 @@ export function applyRules(settings: Record<string, unknown>, desired: Desired):
 }
 
 export interface Plan {
-  /** `.claude/settings.json`, or null when no tool needs rendered rules. */
+  /** The settings file to write, or null when no tool needs rendered rules. */
   target: string | null;
   problems: Problem[];
   changes: Change[];
@@ -135,18 +152,31 @@ export function planPermissions(
   const { levels, problems } = resolveLevels(setting);
   const target = agentTargets.includes(CLAUDE_TARGET) ? SETTINGS_FILE : null;
   if (problems.length > 0 || target === null) return { target, problems, changes: [] };
+  return planFile(target, desiredRules(levels), settingsText);
+}
+
+/**
+ * Plans one Claude Code settings file from its current text (undefined when it is missing): the owned
+ * patterns move into their lists of `desired`, every other key and rule stays.
+ */
+export function planFile(target: string, desired: Desired, text: string | undefined): Plan {
   let settings: unknown = {};
-  if (settingsText !== undefined) {
+  if (text !== undefined) {
     try {
-      settings = JSON.parse(settingsText);
+      settings = JSON.parse(text);
     } catch {
-      return { target, problems, changes: [], conflict: "is not valid JSON" };
+      return { target, problems: [], changes: [], conflict: "is not valid JSON" };
     }
   }
-  if (!isRecord(settings)) return { target, problems, changes: [], conflict: "is not a JSON object" };
-  const result = applyRules(settings, desiredRules(levels));
-  if ("conflict" in result) return { target, problems, changes: [], conflict: result.conflict };
+  if (!isRecord(settings)) return { target, problems: [], changes: [], conflict: "is not a JSON object" };
+  const result = applyRules(settings, desired);
+  if ("conflict" in result) return { target, problems: [], changes: [], conflict: result.conflict };
   if (result.changes.length === 0 || isDeepStrictEqual(result.settings, settings))
-    return { target, problems, changes: result.changes };
-  return { target, problems, changes: result.changes, text: `${JSON.stringify(result.settings, null, 2)}\n` };
+    return { target, problems: [], changes: result.changes };
+  return {
+    target,
+    problems: [],
+    changes: result.changes,
+    text: `${JSON.stringify(result.settings, null, 2)}\n`,
+  };
 }
