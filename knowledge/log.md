@@ -14,6 +14,7 @@
 * **Change**: add-unattended-permissions: created 1, updated 5, deprecated 0 (the unattended permissions profile, drafted before archive)
 * **Change**: 2026-11-30-add-unattended-permissions: created 1, updated 5, deprecated 0
 * **Retro**: 2026-11-30-add-unattended-permissions: 1 answer
+* **Change**: add-queue-runner: created 2, updated 7, deprecated 0 (the queue runner, drafted before archive)
 
 ## 2026-11-15
 
