@@ -9,7 +9,7 @@ import { type Commit, readCommits, taskIdsFor } from "../tasks/git.ts";
 import { parseTasks } from "../tasks/parse.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
 import { checkKnowledge, deltaCapabilities } from "./knowledge.ts";
-import { dependsOn, readChangeMeta } from "./ready.ts";
+import { dependsOn, META_FILE, readChangeMeta } from "./ready.ts";
 
 /** The knowledge bundle folder under the repository root; its concepts count only through knowledge.md. */
 const BUNDLE = "knowledge";
@@ -57,7 +57,19 @@ export function checkRefresh(config: Config, change: string, opts: RefreshOption
   if (base === undefined || !gitSucceeds(config.root, ["cat-file", "-e", `${base}^{commit}`])) return [];
 
   const ref = localBase(config.root);
-  if (!ref) return [];
+  if (!ref)
+    return [
+      {
+        rule: "R7",
+        severity: "warning",
+        file: `openspec/changes/${change}/${META_FILE}`,
+        group: null,
+        task: null,
+        line: null,
+        message: "cannot check for merges since x-base: no origin/HEAD or origin/main",
+        fix: "fetch the default branch, or run git remote set-head origin --auto",
+      },
+    ];
   const deps = dependsOn(meta) ?? [];
   const commits = readCommits(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
 

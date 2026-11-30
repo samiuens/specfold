@@ -31,7 +31,7 @@ agent: implementer
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#generated-index-ignored
 - [x] 2.4 Skip the commits of the change itself and of the changes in `x-depends-on`, by `Task:` trailer or by their change folder, and for dependencies also by their archive folder
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#dependency-task-commit-skipped, specfold-change-check#dependency-archive-commit-skipped and specfold-change-check#own-planning-commit-skipped
-- [ ] 2.5 Report one R7 warning on `.openspec.yaml` when neither `origin/HEAD` nor `origin/main` exists, and name R1-R7 in `ready.ts`
+- [x] 2.5 Report one R7 warning on `.openspec.yaml` when neither `origin/HEAD` nor `origin/main` exists, and name R1-R7 in `ready.ts`
   - Done when: `npx vitest run test/change-refresh.test.ts test/change-ready.test.ts` covers the warning without a default ref, specfold-change-check#ready-change and specfold-change-check#each-missing-criterion-reported
 - [ ] 2.6 Cover G20 reporting an R7 error of a touched marked change, without a gate code change
   - Done when: `npx vitest run test/gate-g20.test.ts` passes with a test whose `G20` warning names `R7` and the overlapping path

@@ -12,6 +12,7 @@ const META = "openspec/changes/demo/.openspec.yaml";
 const TASKS = "openspec/changes/demo/tasks.md";
 const QUESTIONS = "openspec/changes/demo/questions.md";
 const AT = "2026-11-30T10:00:00+01:00";
+const MARKER = "x-ready: { by: human:samiuens, at: 2026-11-30T09:00:00Z }\n";
 const ANSWERED = "node fetch";
 
 /** A `questions.md` with one question per `[id, answer]`; a `null` answer leaves it open. */
@@ -60,10 +61,27 @@ describe("change check --ready", () => {
   // spec: specfold-change-check#ready-change
   it("passes a change that meets every criterion", async () => {
     const root = readyRepo();
-    withBase(root);
+    const base = git(root, "rev-parse", "main").trim();
+    git(root, "checkout", "-q", "main");
+    commit(root, { "src/billing/pay.ts": "export const pay = 1;\n" }, "unrelated merge");
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
+    git(root, "checkout", "-q", "work");
+    write(root, META, `${readFileSync(join(root, META), "utf8")}x-base: ${base}\n${MARKER}`);
     expect(rules(root)).toEqual([]);
     const result = await run(["change", "check", "demo", "--ready"], root);
     expect(result.stdout).toContain("0 errors");
+    expect(result.code).toBe(0);
+  });
+
+  it("R7: only warns when there is no default branch to compare against", async () => {
+    const root = readyRepo();
+    withBase(root);
+    write(root, META, `${readFileSync(join(root, META), "utf8")}${MARKER}`);
+    git(root, "update-ref", "-d", "refs/remotes/origin/main");
+    const findings = checkReady(requireConfig(root), "demo");
+    expect(findings).toEqual([expect.objectContaining({ rule: "R7", severity: "warning", file: META })]);
+    const result = await run(["change", "check", "demo", "--ready"], root);
+    expect(result.stdout).toContain("0 errors, 1 warning");
     expect(result.code).toBe(0);
   });
 
