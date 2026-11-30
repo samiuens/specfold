@@ -11,7 +11,7 @@ agent: implementer
 
 - [x] 1.1 Make `resolveLevels` in `render.ts` skip the key `unattended` and return `sources` per action (`specfold.yaml` or `default`), exporting the `Source` type with `missing-block`
   - Done when: `npx vitest run test/permissions-render.test.ts` covers specfold-permissions#no-permissions-key, specfold-permissions#unknown-action, specfold-permissions#unknown-level and specfold-permissions#unattended-key-is-no-action
-- [ ] 1.2 Add `permissions/unattended.ts` with `UNATTENDED_FILE` and `resolveUnattended`: `deny` with source `missing-block` without a block or for `null`, `deny` with source `default` for an action not set in the block, and the five errors of design.md in their order and wording
+- [x] 1.2 Add `permissions/unattended.ts` with `UNATTENDED_FILE` and `resolveUnattended`: `deny` with source `missing-block` without a block or for `null`, `deny` with source `default` for an action not set in the block, and the five errors of design.md in their order and wording
   - Done when: `npx vitest run test/permissions-unattended.test.ts` covers each default, each error message and an invalid attended entry counting as `ask`
 - [ ] 1.3 Reject a broken block in `loadConfig` with one `EnvError` joining the errors, after the `autonomy` check, without a new `Config` field
   - Done when: `npx vitest run test/permissions-unattended.test.ts` covers specfold-permissions#looser-unattended-level, specfold-permissions#looser-sub-action-in-the-block, specfold-permissions#unknown-unattended-action and specfold-permissions#unattended-block-that-is-not-a-mapping through the CLI
