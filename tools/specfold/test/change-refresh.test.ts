@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkRefresh } from "../src/change/refresh.ts";
 import { requireConfig } from "../src/repo.ts";
@@ -157,5 +159,50 @@ describe("ready rule R7", () => {
     expect(refresh(root, base)).toEqual([]);
     merge(root, { "docs/workflow.md": "# Workflow\n" });
     expect(refresh(root, base).map((f) => f.file)).toEqual(["docs/workflow.md"]);
+  });
+
+  // spec: specfold-change-check#dependency-task-commit-skipped
+  it("skips the task commits of a declared dependency, but not its other commits", () => {
+    const { root, base } = planned({
+      edit: (plan) => replace(plan, META, "x-depends-on: []", "x-depends-on: [add-mail]"),
+    });
+    merge(root, { "src/mail/send.ts": "export const send = 1;\n" }, "add mail\n\nTask: add-mail#2.1");
+    expect(refresh(root, base)).toEqual([]);
+    const sha = merge(root, { "src/mail/send.ts": "export const send = 2;\n" }, "fix mail");
+    const findings = refresh(root, base);
+    expect(findings.map((f) => f.file)).toEqual(["src/mail/send.ts"]);
+    expect(findings[0]?.message).toContain(`: ${sha}; `);
+  });
+
+  // spec: specfold-change-check#dependency-archive-commit-skipped
+  it("skips the archive commit of a declared dependency", () => {
+    const { root, base } = planned({
+      files: { "openspec/changes/add-mail/proposal.md": "# Proposal\n" },
+      edit: (plan) => {
+        replace(plan, META, "x-depends-on: []", "x-depends-on: [add-mail]");
+        plan["openspec/changes/demo/specs/mail/spec.md"] = "## ADDED Requirements\n";
+      },
+    });
+    git(root, "checkout", "-q", "main");
+    mkdirSync(join(root, "openspec/changes/archive"), { recursive: true });
+    git(root, "mv", "openspec/changes/add-mail", "openspec/changes/archive/2026-11-30-add-mail");
+    commit(root, { "openspec/specs/mail/spec.md": "# mail\n" }, "archive add-mail");
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
+    git(root, "checkout", "-q", "work");
+    expect(refresh(root, base)).toEqual([]);
+    merge(root, { "openspec/specs/mail/spec.md": "# mail, edited\n" }, "edit mail spec");
+    expect(refresh(root, base).map((f) => f.file)).toEqual(["openspec/specs/mail/spec.md"]);
+  });
+
+  // spec: specfold-change-check#own-planning-commit-skipped
+  it("skips a commit that touches the change's own folder or names its tasks", () => {
+    const { root, base } = planned();
+    merge(root, {
+      [TASKS]: "# Tasks\n",
+      "src/mail/send.ts": "export const send = 1;\n",
+    });
+    expect(refresh(root, base)).toEqual([]);
+    merge(root, { "src/mail/send.ts": "export const send = 2;\n" }, "fix mail\n\nTask: demo#2.1");
+    expect(refresh(root, base)).toEqual([]);
   });
 });

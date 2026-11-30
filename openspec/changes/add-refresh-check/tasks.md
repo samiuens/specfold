@@ -29,7 +29,7 @@ agent: implementer
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#main-spec-of-a-modified-capability, specfold-change-check#concept-in-the-knowledge-delta and specfold-change-check#knowledge-group-glob-ignored
 - [x] 2.3 Skip paths matching `DEFAULT_REFRESH_IGNORE` or `config.refreshIgnore`
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#generated-index-ignored
-- [ ] 2.4 Skip the commits of the change itself and of the changes in `x-depends-on`, by `Task:` trailer or by their change folder, and for dependencies also by their archive folder
+- [x] 2.4 Skip the commits of the change itself and of the changes in `x-depends-on`, by `Task:` trailer or by their change folder, and for dependencies also by their archive folder
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#dependency-task-commit-skipped, specfold-change-check#dependency-archive-commit-skipped and specfold-change-check#own-planning-commit-skipped
 - [ ] 2.5 Report one R7 warning on `.openspec.yaml` when neither `origin/HEAD` nor `origin/main` exists, and name R1-R7 in `ready.ts`
   - Done when: `npx vitest run test/change-refresh.test.ts test/change-ready.test.ts` covers the warning without a default ref, specfold-change-check#ready-change and specfold-change-check#each-missing-criterion-reported
