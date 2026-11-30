@@ -146,3 +146,73 @@ describe("specfold questions add", () => {
     expect(status.changes.find((c) => c.change === "my-change")?.state).toBe("parked");
   });
 });
+
+describe("specfold questions list", () => {
+  it("lists the open questions of all active changes, oldest first", async () => {
+    // spec: specfold-questions#inbox-across-changes
+    const dir = repo("a-first", "b-second");
+    writeFileSync(
+      join(dir, "openspec/changes/a-first/questions.md"),
+      `# Questions\n\n${section("Q1", "2026-11-30T11:00:00+01:00")}`,
+    );
+    writeFileSync(
+      join(dir, "openspec/changes/b-second/questions.md"),
+      `# Questions\n\n${section("Q1", "2026-11-30T10:00:00+01:00")}`,
+    );
+    const r = await run(["questions", "list"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout.indexOf("b-second Q1")).toBeGreaterThanOrEqual(0);
+    expect(r.stdout.indexOf("b-second Q1")).toBeLessThan(r.stdout.indexOf("a-first Q1"));
+    expect(r.stdout).toContain("a (recommended) | b");
+    const json = JSON.parse((await run(["questions", "list", "--json"], dir)).stdout) as {
+      questions: { change: string; id: string }[];
+    };
+    expect(json.questions.map((q) => q.change)).toEqual(["b-second", "a-first"]);
+    expect(json.questions[0]).toEqual({
+      change: "b-second",
+      id: "Q1",
+      category: "naming",
+      question: "Name Q1?",
+      options: ["a", "b"],
+      recommendation: "a",
+      owner: "user",
+      task: "1.1",
+      askedAt: "2026-11-30T10:00:00+01:00",
+    });
+    const one = await run(["questions", "list", "a-first"], dir);
+    expect(one.stdout).toContain("a-first Q1");
+    expect(one.stdout).not.toContain("b-second");
+  });
+
+  it("leaves answered questions out", async () => {
+    // spec: specfold-questions#answered-questions-left-out
+    const dir = repo();
+    writeFileSync(join(dir, QUESTIONS), `# Questions\n\n${section("Q1", "2026-11-30T10:00:00+01:00", "a")}`);
+    const r = await run(["questions", "list"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe("no open questions\n");
+  });
+
+  it("reports a malformed file and still lists the other changes", async () => {
+    // spec: specfold-questions#malformed-file-in-the-inbox
+    const dir = repo("a", "b");
+    writeFileSync(join(dir, "openspec/changes/a/questions.md"), "# Questions\n\n## Q2\n");
+    writeFileSync(
+      join(dir, "openspec/changes/b/questions.md"),
+      `# Questions\n\n${section("Q1", "2026-11-30T10:00:00+01:00")}`,
+    );
+    const r = await run(["questions", "list", "--json"], dir);
+    expect(r.code).toBe(1);
+    const json = JSON.parse(r.stdout) as {
+      ok: boolean;
+      errors: { file: string; line: number }[];
+      questions: { change: string }[];
+    };
+    expect(json.ok).toBe(false);
+    expect(json.errors[0]).toMatchObject({ file: "openspec/changes/a/questions.md", line: 3 });
+    expect(json.questions.map((q) => q.change)).toEqual(["b"]);
+    const text = await run(["questions", "list"], dir);
+    expect(text.code).toBe(1);
+    expect(text.stdout).toContain("openspec/changes/a/questions.md:3");
+  });
+});

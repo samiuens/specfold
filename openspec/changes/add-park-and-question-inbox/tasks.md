@@ -41,7 +41,7 @@ agent: implementer
 
 - [x] 3.1 Add `specfold questions add`
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#open-question-written, specfold-questions#gap-in-question-ids, specfold-questions#question-parks-the-change, specfold-questions#reserved-category-refused, specfold-questions#recommendation-outside-the-options and specfold-questions#parking-writes-no-marker
-- [ ] 3.2 Add `specfold questions list [<change>] [--json]`
+- [x] 3.2 Add `specfold questions list [<change>] [--json]`
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#inbox-across-changes, specfold-questions#answered-questions-left-out and specfold-questions#malformed-file-in-the-inbox
 - [ ] 3.3 Add `questions/brief-row.ts` and `specfold questions answer`, adding the brief's Decisions row
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#pipe-in-an-answer, specfold-questions#answer-un-parks-the-change, specfold-questions#question-answered-twice and specfold-questions#unknown-question-id, with the answered brief passing B4
