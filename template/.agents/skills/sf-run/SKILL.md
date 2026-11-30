@@ -35,6 +35,8 @@ Never force-push, never push tags, never close a PR, never commit to the default
 3. Require a clean tree (`git status --porcelain` prints nothing), then `git switch <default>` and `git merge --ff-only origin/<default>`. If any of the three fails, stop the run and report it.
 4. `node scripts/specfold.mjs next --claim --json`: `none` stops the run; `park` goes to [Park a stale plan](#park-a-stale-plan); `run` goes to [Run](#run).
 
+Any `specfold next` call of the run, with or without `--claim`, and `next --release`, that exits with 2 (a malformed claim, a broken setting, a CLI older than the repository's kit) stops the run: leave `.specfold/run.json` as it is, never release or delete it, and report the command's stderr. The user fixes the cause, by hand with `specfold next --release` when the claim is the problem.
+
 ## Park a stale plan
 
 For action `park`, a change whose plan needs a refresh:
