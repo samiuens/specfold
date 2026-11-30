@@ -332,6 +332,7 @@ describe("status --ready", () => {
         { change: "a-first", dependsOn: ["b-second"] },
       ],
       queue: { ready: 2, low: 2, high: 8, hint: null },
+      planCritic: true,
     });
   });
 
@@ -347,6 +348,7 @@ describe("status --ready", () => {
     expect(out).toEqual({
       changes: [{ change: "r", dependsOn: [] }],
       queue: { ready: 1, low: 0, high: 1, hint: "high" },
+      planCritic: true,
     });
   });
 
@@ -360,6 +362,61 @@ describe("status --ready", () => {
     expect(JSON.parse((await run(["status", "--ready", "--json"], root)).stdout)).toEqual({
       changes: [],
       queue: { ready: 0, low: 2, high: 8, hint: "low" },
+      planCritic: true,
     });
+  });
+});
+
+describe("status: plan critic setting", () => {
+  const BASE = "types: [Term, Decision, Reference, Capability]\nsource_globs: ['src/**']\n";
+
+  /** A repository with the kit's OpenSpec, one planned change and `extra` appended to `specfold.yaml`. */
+  function settingRepo(extra: string): string {
+    const root = gateRepo({ "specfold.yaml": BASE + extra });
+    linkOpenspec(root);
+    commit(root, changeAs("c-planned"), "plan");
+    return root;
+  }
+
+  const json = async (args: string[], root: string) =>
+    JSON.parse((await run(args, root)).stdout) as { planCritic: unknown };
+
+  // spec: specfold-plan-critic#no-plan-critic-key
+  it("is true without a plan_critic key", async () => {
+    const out = await json(["status", "--ready", "--json"], settingRepo(""));
+    expect(out.planCritic).toBe(true);
+  });
+
+  // spec: specfold-plan-critic#empty-plan-critic-value
+  it("is true for a plan_critic line with no value", async () => {
+    const out = await json(["status", "--ready", "--json"], settingRepo("plan_critic:\n"));
+    expect(out.planCritic).toBe(true);
+  });
+
+  // spec: specfold-plan-critic#critic-switched-off
+  it("is false when plan_critic is false", async () => {
+    const root = settingRepo("plan_critic: false\n");
+    expect((await json(["status", "--json"], root)).planCritic).toBe(false);
+    expect((await json(["status", "--ready", "--json"], root)).planCritic).toBe(false);
+  });
+
+  // spec: specfold-plan-critic#setting-in-the-ready-list
+  it("sits next to the queue in an empty ready list", async () => {
+    const out = await json(["status", "--ready", "--json"], settingRepo(""));
+    expect(out).toEqual({
+      changes: [],
+      queue: { ready: 0, low: 2, high: 8, hint: "low" },
+      planCritic: true,
+    });
+  });
+
+  // spec: specfold-plan-critic#setting-not-in-the-text-output
+  it("is left out of the text output", async () => {
+    const root = settingRepo("plan_critic: false\n");
+    for (const args of [["status"], ["status", "--ready"], ["status", "c-planned"]]) {
+      const result = await run(args, root);
+      expect(result.code).toBe(0);
+      expect(result.stdout.split("\n").filter((l) => /plan_?critic/i.test(l))).toEqual([]);
+    }
   });
 });

@@ -83,6 +83,8 @@ describe("status: command", () => {
       ["demo", "in-progress"],
       ["no-tasks", "planning"],
     ]);
+    expect(all.planCritic).toBe(true);
+    expect(out).not.toHaveProperty("planCritic");
   });
 });
 

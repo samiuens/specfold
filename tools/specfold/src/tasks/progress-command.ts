@@ -54,8 +54,10 @@ register({
         io.stdout(`${[...lines, ...(hint === undefined ? [] : [hint])].join("\n")}\n`);
 
       if (values.ready) {
-        if (values.json) io.stdout(`${JSON.stringify({ changes: order, queue }, null, 2)}\n`);
-        else if (order.length === 0) print(["no ready changes"]);
+        if (values.json) {
+          const out = { changes: order, queue, planCritic: config.planCritic };
+          io.stdout(`${JSON.stringify(out, null, 2)}\n`);
+        } else if (order.length === 0) print(["no ready changes"]);
         else {
           const width = Math.max(0, ...order.map((c) => c.change.length));
           print(
@@ -78,7 +80,7 @@ register({
             ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length }
             : {}),
         }));
-        io.stdout(`${JSON.stringify({ changes, queue }, null, 2)}\n`);
+        io.stdout(`${JSON.stringify({ changes, queue, planCritic: config.planCritic }, null, 2)}\n`);
       } else {
         const width = Math.max(0, ...rows.map((r) => r.change.length));
         const stateWidth = Math.max(0, ...rows.map((r) => r.state.length));
