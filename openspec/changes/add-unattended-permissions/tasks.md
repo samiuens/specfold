@@ -111,9 +111,9 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 8.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/unattended-permissions-profile.md` with the considered options from its notes, and check `claude --settings` against Claude Code's docs before updating `/references/claude-code.md`
+- [x] 8.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/unattended-permissions-profile.md` with the considered options from its notes, and check `claude --settings` against Claude Code's docs before updating `/references/claude-code.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-unattended-permissions` reports no K-rule errors
-- [ ] 8.2 Regenerate the indexes and add one log entry
+- [x] 8.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## 9. CI run

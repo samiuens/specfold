@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Claude Code features Specfold relies on
-description: Skills, hooks, question tool, subagents, plan mode, worktrees and permission rules in Claude Code, as documented on 2026-10-26 and 2026-11-04.
+description: Skills, hooks, question tool, subagents, plan mode, worktrees, permission rules and claude --settings, as documented on 2026-10-26, 2026-11-04 and 2026-11-30.
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T08:34:50+01:00 }
 stale_after: 2026-11-25T00:00:00+01:00
@@ -24,6 +24,10 @@ sources:
     resource: https://code.claude.com/docs/en/env-vars.md
   - id: permissions
     resource: https://code.claude.com/docs/en/permissions.md
+  - id: cli
+    resource: https://code.claude.com/docs/en/cli-reference.md
+  - id: settings
+    resource: https://code.claude.com/docs/en/settings.md
 ---
 
 # Skills and instructions
@@ -70,3 +74,15 @@ Checked against the permissions page on 2026-11-04.[^permissions]
 - Bash rules match only the form Claude writes: `Bash(git push *)` misses `git -C . push`, `git -c x=y push` and `git 'push'`. The docs call argument-constraining patterns fragile and point at sandboxing or PreToolUse hooks for hard boundaries.
 - `Bash(command:...)` parameter rules are ignored with a startup warning; use `Bash(<command> *)`.
 - `Read(./path/**)` deny rules cover file tools and recognized Bash file commands, not `grep -r`.
+
+## Extra settings with `--settings`
+
+Checked against the CLI reference, the settings page and the permissions page on 2026-11-30 for `.claude/settings.unattended.json`.[^cli][^settings][^permissions]
+
+- `claude --settings <file-or-json>` takes a path to a settings JSON file (a regular file of at most 2 MiB) or an inline JSON string, for that session only; it writes nothing.
+- Its level sits above user, project and local settings and below managed settings. A key set there overrides the same key in the files, and a key left out keeps its value from them.
+- Lists merge instead of overriding: `permissions.allow`, `ask` and `deny` from `--settings` are combined with those of every settings file, so each source adds rules without removing another's.
+- A deny at any level can't be allowed by another, and deny rules from every source are checked before allow rules; so the deny rules of an extra file hold against the project's allow rules.
+- Workspace trust gates only the `allow` rules of the project's `.claude/settings.json`; the docs name no such wait for a file passed with `--settings`.
+- A `/path` in a rule from a `--settings` file resolves against that file's directory.
+- `permissions.denyInsteadOfPrompting: true`, from user settings or `--settings`, turns calls that would wait on a prompt into denials (Claude Code v2.1.319 or later); Specfold renders `ask` as a deny rule instead, which needs no setting.

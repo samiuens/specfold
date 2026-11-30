@@ -48,6 +48,7 @@ An old Node, a missing or incompatible OpenSpec, git hooks that were never insta
 - D3 also finds `node_modules/.bin/openspec` in the current directory when there is no `specfold.yaml` yet, and D4 counts `specfold.mjs hook` entries in a hook manager's config as installed hooks (change `fix-migration-findings`).
 - D2 checks the `profile` value and reports an unknown one as a failure. D3 returns `ok` for the knowledge profile without looking for an openspec binary ([specfold profile](/capabilities/specfold-profile.md)).
 - D2 also fails on an invalid `autonomy` setting, naming the key and the value, because the settings loader rejects it for every command ([specfold autonomy](/capabilities/specfold-autonomy.md)).
+- D2 also fails on a broken `permissions.unattended` block, with the loader's message, and D8 compares `.claude/settings.unattended.json` as well: a conflict in either file warns naming that file, and out-of-date rules warn naming the files with changes (change `add-unattended-permissions`, [an unattended permissions profile that only tightens](/decisions/unattended-permissions-profile.md)).
 
 # Related
 
