@@ -6,6 +6,7 @@ const KNOWLEDGE_EXCLUDED = [
   ".agents/skills/sf-plan/",
   ".agents/skills/sf-apply/",
   ".agents/skills/sf-sync/",
+  ".agents/skills/sf-run/",
 ];
 
 /** Whether a repository-relative path belongs to the profile's file set. */

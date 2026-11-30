@@ -39,6 +39,7 @@ describe("profile file set", () => {
     ".agents/skills/sf-plan/SKILL.md",
     ".agents/skills/sf-apply/references/packet-and-split.md",
     ".agents/skills/sf-sync/SKILL.md",
+    ".agents/skills/sf-run/SKILL.md",
     ".agents/skills/sf-interview/SKILL.md",
     ".claude/agents/scout.md",
     ".claude/agents/planner.md",

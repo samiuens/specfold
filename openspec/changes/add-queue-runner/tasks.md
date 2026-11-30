@@ -57,7 +57,7 @@ scenarios: [specfold-profile#runner-skill-left-out]
 agent: implementer
 ```
 
-- [ ] 4.1 Add `.agents/skills/sf-run/` to `KNOWLEDGE_EXCLUDED` in `profile.ts` and `.agents/skills/sf-run/SKILL.md` to the path list of `profile-setting.test.ts`
+- [x] 4.1 Add `.agents/skills/sf-run/` to `KNOWLEDGE_EXCLUDED` in `profile.ts` and `.agents/skills/sf-run/SKILL.md` to the path list of `profile-setting.test.ts`
   - Done when: `npx vitest run test/profile-setting.test.ts` covers specfold-profile#runner-skill-left-out, and `npm run check` in `tools/specfold` passes
 
 ## 5. Settings comments, ignores and docs
