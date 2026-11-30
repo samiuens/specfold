@@ -3,12 +3,35 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { checkReady } from "../src/change/ready.ts";
+import { renderEntry } from "../src/questions/files.ts";
 import { requireConfig } from "../src/repo.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange, write } from "./gate-helpers.ts";
 import { run } from "./helpers.ts";
 
 const META = "openspec/changes/demo/.openspec.yaml";
 const TASKS = "openspec/changes/demo/tasks.md";
+const QUESTIONS = "openspec/changes/demo/questions.md";
+const AT = "2026-11-30T10:00:00+01:00";
+const ANSWERED = "node fetch";
+
+/** A `questions.md` with one question per `[id, answer]`; a `null` answer leaves it open. */
+const questionsFile = (...entries: [string, string | null][]) =>
+  `# Questions\n\n${entries
+    .map(([id, answer]) =>
+      renderEntry({
+        id,
+        category: "runtime-dependency",
+        question: `Which HTTP client for ${id}?`,
+        options: ["node fetch", "undici"],
+        recommendation: "node fetch",
+        owner: "user",
+        task: "none",
+        askedAt: AT,
+        answer,
+        answeredAt: answer === null ? null : AT,
+      }),
+    )
+    .join("\n")}`;
 
 /** A git repository holding the ready `demo` change, planned against `main`, with `origin/main` and the kit's OpenSpec. */
 function readyRepo(files: Record<string, string> = {}): string {
@@ -138,6 +161,36 @@ describe("change check --ready", () => {
     write(root, ".specfold/local.yaml", "autonomy:\n  level: broad\n");
     const findings = checkReady(requireConfig(root), "demo");
     expect(findings).toEqual([expect.objectContaining({ rule: "R5", file: ".specfold/local.yaml" })]);
+  });
+
+  // spec: specfold-change-check#open-question-blocks-ready
+  it("R6: reports each open question by id", async () => {
+    const root = readyRepo();
+    withBase(root);
+    write(root, QUESTIONS, questionsFile(["Q1", ANSWERED], ["Q2", null]));
+    const findings = checkReady(requireConfig(root), "demo");
+    expect(findings).toEqual([
+      expect.objectContaining({ rule: "R6", file: QUESTIONS, message: expect.stringContaining("Q2") }),
+    ]);
+    const result = await run(["change", "check", "demo", "--ready"], root);
+    expect(result.stdout).toContain("Q2");
+    expect(result.code).toBe(1);
+  });
+
+  // spec: specfold-change-check#answered-questions-pass
+  it("R6: passes when every question has an answer", () => {
+    const root = readyRepo();
+    withBase(root);
+    write(root, QUESTIONS, questionsFile(["Q1", ANSWERED], ["Q2", "undici"]));
+    expect(rules(root)).toEqual([]);
+  });
+
+  it("R6: reports a malformed questions.md", () => {
+    const root = readyRepo();
+    withBase(root);
+    write(root, QUESTIONS, "# Questions\n\n## Q1\n\nno block\n");
+    const findings = checkReady(requireConfig(root), "demo");
+    expect(findings).toEqual([expect.objectContaining({ rule: "R6", file: QUESTIONS, line: 3 })]);
   });
 
   // spec: specfold-change-check#marking-a-ready-change
