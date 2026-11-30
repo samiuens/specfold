@@ -13,6 +13,7 @@ import { syncIndexes } from "../indexes/command.ts";
 import { generateIndexes } from "../indexes/generate.ts";
 import { locationsByConcept, scanReferences } from "../indexes/refs.ts";
 import type { OpenSpecBinary } from "../openspec.ts";
+import { openQuestions, readAssumptions } from "../questions/files.ts";
 import type { Config } from "../repo.ts";
 import { alwaysLoaded, loadedFiles, OPENSPEC_CONFIG, overBudget } from "../stats/stats.ts";
 import { planSync } from "../sync/plan.ts";
@@ -260,6 +261,34 @@ export const g18: GateRule = (ctx) =>
   plannedChanges(ctx).flatMap((change) =>
     checkChangeTasks(ctx.config, change, ctx.diff.ref).map((f) => fromChange("G18", f)),
   );
+
+/** G21: touched active changes that are parked, and each problem of their `assumptions.md` or `questions.md`. */
+export const g21: GateRule = (ctx) =>
+  ctx.diff.activeChanges.flatMap((change) => {
+    const questions = openQuestions(ctx.config, change);
+    const problems = [...readAssumptions(ctx.config, change).problems, ...questions.problems];
+    const findings: GateFinding[] = problems.map((p) => ({
+      rule: "G21",
+      effect: "warn",
+      path: p.file,
+      line: p.line,
+      message: `${change}: ${p.message}`,
+      fix: "fix the entry by hand; the specfold assumptions and questions commands refuse to write until then",
+    }));
+    const first = questions.open[0];
+    if (first) {
+      const count = questions.open.length;
+      findings.unshift({
+        rule: "G21",
+        effect: "warn",
+        path: questions.file,
+        line: first.line,
+        message: `${change} is parked with ${count === 1 ? "1 open question" : `${count} open questions`}`,
+        fix: `answer them with specfold questions answer ${change} <id> "<answer>" (see specfold questions list ${change})`,
+      });
+    }
+    return findings;
+  });
 
 /**
  * G15: scenarios added or modified by touched active and archived changes with a tasks.md need a test
@@ -619,6 +648,7 @@ export const RULES: GateRule[] = [
   g18,
   g19,
   g20,
+  g21,
 ];
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -636,7 +666,7 @@ export function sortGateFindings(findings: GateFinding[]): GateFinding[] {
 }
 
 /** Rules about OpenSpec specs and changes; the knowledge profile does not run them. */
-export const OPENSPEC_RULES = new Set<GateRule>([g3, g4, g5, g6, g13, g15, g18, g20]);
+export const OPENSPEC_RULES = new Set<GateRule>([g3, g4, g5, g6, g13, g15, g18, g20, g21]);
 
 /** Rules only the knowledge profile runs. */
 export const KNOWLEDGE_RULES = new Set<GateRule>([g19]);

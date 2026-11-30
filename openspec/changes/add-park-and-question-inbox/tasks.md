@@ -83,7 +83,7 @@ scenarios: [specfold-gate#parked-change-warns, specfold-gate#malformed-assumptio
 agent: implementer
 ```
 
-- [ ] 6.1 Add rule G21 and list it among the OpenSpec rules
+- [x] 6.1 Add rule G21 and list it among the OpenSpec rules
   - Done when: `npx vitest run test/gate-g21.test.ts` covers specfold-gate#parked-change-warns, specfold-gate#malformed-assumption-log-warns and specfold-gate#answered-questions-quiet
 
 ## 7. Skills, roles and rule texts
