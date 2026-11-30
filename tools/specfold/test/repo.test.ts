@@ -49,6 +49,7 @@ describe("repo", () => {
       upgradeCommitMessage: "chore: upgrade Specfold to v{version}",
       upgradeReminder: true,
       autonomy: DEFAULT_SETTING,
+      refreshIgnore: [],
     });
   });
 
@@ -191,6 +192,23 @@ describe("repo", () => {
       writeFileSync(join(root, "specfold.yaml"), bad);
       expect(() => requireConfig(root)).toThrow(EnvError);
     }
+  });
+
+  it("reads the refresh ignore list", () => {
+    const root = tempDir();
+    writeFileSync(join(root, "specfold.yaml"), "refresh:\n  ignore: [docs/commands.md, 'scripts/*.mjs']\n");
+    expect(requireConfig(root).refreshIgnore).toEqual(["docs/commands.md", "scripts/*.mjs"]);
+  });
+
+  // spec: specfold-change-check#ignore-list-that-is-not-a-list
+  it("ignore list that is not a list: change check exits with 2 naming refresh.ignore", async () => {
+    const root = tempDir();
+    mkdirSync(join(root, "knowledge"));
+    mkdirSync(join(root, "openspec", "changes", "demo"), { recursive: true });
+    writeFileSync(join(root, "specfold.yaml"), "types: []\nrefresh:\n  ignore: docs/commands.md\n");
+    const result = await run(["change", "check", "demo"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("'refresh.ignore' must be a list of strings");
   });
 
   // spec: specfold-tools#omp-listed
