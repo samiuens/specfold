@@ -93,6 +93,8 @@ export interface Config {
   refreshIgnore: string[];
   /** `queue.low` and `queue.high`: water marks of ready changes for the planning hints; 2 and 8 when unset. */
   queue: { low: number; high: number };
+  /** `plan_critic`: whether the planning roles have the plan critic review a plan; true when unset. */
+  planCritic: boolean;
 }
 
 export const DEFAULT_UPGRADE_MESSAGE = "chore: upgrade Specfold to v{version}";
@@ -183,6 +185,14 @@ function queueSetting(v: unknown): Config["queue"] {
   return { low, high };
 }
 
+/** `plan_critic:` as a boolean, true for a missing key or a bare `plan_critic:` line. */
+function planCriticSetting(v: unknown): boolean {
+  if (v === undefined || v === null) return true;
+  if (typeof v !== "boolean")
+    throw new EnvError(`${CONFIG_FILE}: 'plan_critic' must be true or false, not ${JSON.stringify(v)}`);
+  return v;
+}
+
 const stringList = (v: unknown, key: string): string[] => {
   if (v === undefined) return [];
   if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) {
@@ -241,6 +251,7 @@ export function loadConfig(root: string): Config {
   const unattended = resolveUnattended(data.permissions).errors;
   if (unattended.length > 0) throw new EnvError(`${CONFIG_FILE}: ${unattended.join("; ")}`);
   const queue = queueSetting(data.queue);
+  const planCritic = planCriticSetting(data.plan_critic);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -288,6 +299,7 @@ export function loadConfig(root: string): Config {
     autonomy: autonomy.setting,
     refreshIgnore: stringList(refresh.ignore, "refresh.ignore"),
     queue,
+    planCritic,
   };
 }
 
