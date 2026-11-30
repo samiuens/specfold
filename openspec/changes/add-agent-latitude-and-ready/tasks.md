@@ -113,9 +113,9 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 8.1 Write the concepts listed in knowledge.md, and add the backlog items with `specfold backlog add --origin human`
+- [x] 8.1 Write the concepts listed in knowledge.md, and add the backlog items with `specfold backlog add --origin human`
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-agent-latitude-and-ready` reports no K-rule errors
-- [ ] 8.2 Regenerate the indexes and add one log entry
+- [x] 8.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## Workflow follow-up

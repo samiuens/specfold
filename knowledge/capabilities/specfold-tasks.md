@@ -32,6 +32,7 @@ Subagents do their best work on small, bounded units: a group of tasks that owns
 - **The change's own `tasks.md` is exempt** from the scope and size checks, because every task commit ticks it (found while dogfooding `add-specfold-validate`).
 - **Rules T10 and T11 need `--base`,** because they read git history from the merge base. Without it, the check runs on the file alone, which suits editors and hooks. They read commit files relative to the folder holding `specfold.yaml`, so `files:` globs match in a Specfold root below the repository root, and files outside it count toward neither scope nor size (found in the pattern-2 run).
 - **This change archives only what it builds.** `change check` including the tasks findings belongs to `add-specfold-change-check`, and gate rule G18 to the M4 gate change.
+- **Status knows change states.** Without a change, `specfold status` shows each active change as `planning`, `ready`, `in-progress` or `done`. Only changes carrying `x-ready` run the ready check, because it calls OpenSpec; a marked change that no longer passes shows `planning` with the failing rule ids. `status --ready` lists the ready changes in dependency order, ties by name, as the queue an unattended run would take ([ready is an explicit marker](/decisions/explicit-ready-marker.md)).
 
 # Related
 
