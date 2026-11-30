@@ -76,6 +76,7 @@ The checks that keep knowledge and specs honest exist as separate commands (`val
 - **What must be fixed comes first.** Blocking findings come first, then warnings, each sorted by rule number; JSON `counts` gives totals per effect and per rule for the workflow summary.
 - **The knowledge profile has fewer rules.** G3, G4, G5, G6, G13, G15, G18 and the design part of G17 are skipped before OpenSpec is called, so the gate runs without the openspec binary. G19 takes G4's place: a diff touching `source_globs` needs a change under `knowledge/`, or the escape label (`no-knowledge` by default) and a `No-knowledge reason:` line. It shares G4's glob match, adoption-PR exemption and label check, and warns instead of blocking with `--local` ([a knowledge-only profile](/decisions/knowledge-profile.md)).
 - **Ready changes stay ready.** G20 warns for every ready-check error of a touched change that carries `x-ready`, so a PR that breaks a planned change says so before a run picks it up; unmarked changes are ignored, so planning PRs stay quiet. G13 reports `B5` latitude errors as warnings. Both only warn until the next major ([ready is an explicit marker](/decisions/explicit-ready-marker.md)).
+- **Parked changes say so.** G21 warns for a touched change with open questions, with their count, and for each problem of a malformed `assumptions.md` or `questions.md`, so a PR does not merge a change that still waits for the user without the reviewer seeing it. It is an OpenSpec rule, skipped in the knowledge profile. A parked change with `x-ready` also gets a G20 warning for R6; both only warn until the next major, so the overlap is accepted rather than special-cased ([specfold questions](/capabilities/specfold-questions.md)).
 
 # Related
 
@@ -86,3 +87,4 @@ The checks that keep knowledge and specs honest exist as separate commands (`val
 - [specfold drift](/capabilities/specfold-drift.md)
 - [specfold CLI](/architecture/specfold-cli.md)
 - [specfold profile](/capabilities/specfold-profile.md)
+- [specfold questions](/capabilities/specfold-questions.md)

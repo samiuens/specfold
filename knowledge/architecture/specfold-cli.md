@@ -23,7 +23,7 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/errors.ts` | `UsageError` and `EnvError`, both mapped to exit code 2 |
 | `src/repo.ts` | finds the repository root (nearest `specfold.yaml`) and loads the config |
 | `src/findings.ts` | the `Finding` shape, ordering, human and JSON rendering |
-| `src/change/` | the `change check` command: brief rules B0 to B5, knowledge rules K0 to K6 (reused by `sync` on archived changes), combined with the tasks findings; `ready.ts` holds the ready rules R1 to R5 and the `x-ready` marker |
+| `src/change/` | the `change check` command: brief rules B0 to B5, knowledge rules K0 to K6 (reused by `sync` on archived changes), combined with the tasks findings; `ready.ts` holds the ready rules R1 to R6 and the `x-ready` marker |
 | `src/autonomy/` | the `autonomy` command and the frame: categories, levels, hard floor and resolution (`frame.ts`), the personal override, the brief's `Agent latitude` section; `repo.ts` parses the setting with it |
 | `src/agents/` | the `agents sync` command: relative symlinks from `.agents/skills/` into each `agents.targets` folder, keeping real folders and foreign links |
 | `src/audit/` | the `audit` command: rules A1 to A8 over the parsed bundle, the main specs, code references and the root agent instruction files |
@@ -31,13 +31,14 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/commitments/` | the `commitments` command: list by due date, fulfill, and withdraw behind the `verify` agent guard |
 | `src/future/` | backlog items and commitments: their folders and types, lookup by name or path, due dates from triggers, key edits; shared by the commands, audit, lookup and the session-start hook |
 | `src/bundle.ts` | walks a bundle and splits frontmatter from the body with line numbers |
-| `src/gate/` | the `gate` command: the diff against a merge base (touched and archived changes), rules G1-G10, G12-G18 and G20 over existing rule functions (G4 skipped for adoption PRs), `openspec validate`, the human claims a branch adds and the PR author and approvers from the GitHub REST API (G7), ordering and counts |
+| `src/gate/` | the `gate` command: the diff against a merge base (touched and archived changes), rules G1-G10, G12-G18, G20 and G21 over existing rule functions (G4 skipped for adoption PRs), `openspec validate`, the human claims a branch adds and the PR author and approvers from the GitHub REST API (G7), ordering and counts |
 | `src/git.ts` | runs git; failures become environment errors |
 | `src/openspec.ts` | finds the OpenSpec binary: `node_modules/.bin/openspec`, then the PATH |
 | `src/doctor/` | the `doctor` command: checks D1 to D6 over an injected environment, version ranges |
 | `src/drift/` | the `drift` command: dependent paths per concept (resources, sources, `see knowledge:` code), baselines and triggering commits from `git log`; shared by lookup's `drift` flag and gate rule G16 |
 | `src/glob.ts` | dependency-free glob matching (`**` also matches zero folders) and the repository file walk |
 | `src/trace/` | the `trace` command: scenario ids from main and delta specs (sections, removed requirements), the `spec:` reference scan over `trace.test_globs`, and the report gate rule G15 shares |
+| `src/questions/` | the `assumptions` and `questions` commands: both file formats and their parser with line numbers (`files.ts`, `openQuestions` shared by R6, status and G21), frame enforcement, the review window, and the Decisions row an answer adds to the brief (`brief-row.ts`) |
 | `src/verify/` | the `verify` command: agent guard, login from `gh` or `.specfold/local.yaml`, path checks, line-level `verified` entries |
 | `src/validate/` | the `validate` command and its rule sets (OKF, profile including P12-P14 for backlog items, commitments and visions, links) |
 | `src/graphify/` | the `graphify setup` command: graphify's project skill and its link, `.graphifyignore`, the wrapped Claude Code guard and the code-only first build |
@@ -51,7 +52,7 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/stats/` | the `stats` command: the always-loaded set (files with their `@` imports, config context, skill descriptions, SessionStart output), the budget check G11 reuses, knowledge per folder and named files |
 | `src/parallel/` | the `parallel` command: the personal subagent limit, read from the environment, `.claude/settings.local.json` and `.specfold/local.yaml`, written to both files |
 | `src/sync/` | the `sync` command: resolves archived changes, plans (`planSync`, also used by the gate) and applies delta ops, edits frontmatter line by line, then indexes and log |
-| `src/tasks/` | the `tasks check`, `status` and `resume` commands: the `tasks.md` parser, rules T0 to T11, file overlap between parallel groups, task commits from git trailers, group progress |
+| `src/tasks/` | the `tasks check`, `status` and `resume` commands: the `tasks.md` parser, rules T0 to T11, file overlap between parallel groups, task commits from git trailers, group progress, change states including `parked` |
 | `src/upgrade/` | the `upgrade` command: versions and channels, the `github`, `url` and `path` sources with checksums, the hand-off to the target release's CLI, the plan with three-way merges, migrations, the report, and the table of write commands for the skew check |
 | `src/wt/` | the `wt` command: batches active changes by capability and owned files, creates worktrees with their included files, installs dependencies and the worktree index, removes merged clean worktrees |
 
@@ -71,6 +72,7 @@ Under Node, `yaml` resolves to its CommonJS build, so the bundle banner provides
 - [specfold drift](/capabilities/specfold-drift.md)
 - [specfold backlog](/capabilities/specfold-backlog.md)
 - [specfold commitments](/capabilities/specfold-commitments.md)
+- [specfold questions](/capabilities/specfold-questions.md)
 - [specfold agents sync](/capabilities/specfold-agents-sync.md)
 - [specfold audit](/capabilities/specfold-audit.md)
 - [specfold change check](/capabilities/specfold-change-check.md)
