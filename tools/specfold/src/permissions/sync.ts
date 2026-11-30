@@ -53,6 +53,7 @@ export function planLines(plan: SyncPlan): string[] {
   return [
     ...plan.problems.map((p) => `${p.action}: ${p.message}`),
     ...plan.changes.map((c) => `${c.pattern}: ${c.from} -> ${c.to}`),
+    ...plan.unattended.changes.map((c) => `${UNATTENDED_FILE} ${c.pattern}: ${c.from} -> ${c.to}`),
     ...(plan.omp?.changes ?? []).map((c) => `${c.target} ${c.pattern}: ${c.from} -> ${c.to}`),
   ];
 }
