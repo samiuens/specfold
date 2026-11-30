@@ -9,9 +9,9 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 1.1 Add `questions/files.ts` with the `Assumption` and `Question` types, `readAssumptions` and `readQuestions` returning entries and problems with line numbers, `renderEntry` and `appendEntry`
+- [x] 1.1 Add `questions/files.ts` with the `Assumption` and `Question` types, `readAssumptions` and `readQuestions` returning entries and problems with line numbers, `renderEntry` and `appendEntry`
   - Done when: `npx vitest run test/questions-files.test.ts` covers a round trip of both files, a gap in ids, a section without a `yaml` block, a missing key, an unknown category and `assumptions` allowed only in `questions.md`
-- [ ] 1.2 Add `openQuestions(config, change)` and the update of one question's block with `answer` and `answered_at`, leaving the other sections byte-identical
+- [x] 1.2 Add `openQuestions(config, change)` and the update of one question's block with `answer` and `answered_at`, leaving the other sections byte-identical
   - Done when: `npx vitest run test/questions-files.test.ts` covers open, answered and malformed files and an unchanged neighbouring section
 
 ## 2. Assumptions command
