@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
+import { run } from "./helpers.ts";
+
+const MARK = "x-ready: { by: human:alice, at: 2026-11-30T09:00:00+01:00 }\n";
+
+/** The files of the ready `demo` change under another name, with `extraMeta` appended to its `.openspec.yaml`. */
+function changeAs(name: string, extraMeta = ""): Record<string, string> {
+  const files = Object.entries(readyChange()).map(([rel, content]) =>
+    rel.startsWith("openspec/changes/demo/")
+      ? [rel.replace("/demo/", `/${name}/`), rel.endsWith(".openspec.yaml") ? content + extraMeta : content]
+      : [rel, content],
+  );
+  return Object.fromEntries(files);
+}
+
+/** A repository with the kit's OpenSpec whose changes are built by `files` from the sha of `main`. */
+function repo(files: (base: string) => Record<string, string>): string {
+  const root = gateRepo();
+  linkOpenspec(root);
+  commit(root, files(git(root, "rev-parse", "main").trim()), "plan");
+  return root;
+}
+
+const tick = (text: string, ids: string[]) =>
+  ids.reduce((t, id) => t.replace(`- [ ] ${id} `, `- [x] ${id} `), text);
+
+interface StatusJson {
+  changes: { change: string; state: string; readyFails: string[] }[];
+}
+
+describe("status: change states", () => {
+  // spec: specfold-tasks#states-per-change
+  it("gives each active change its state", async () => {
+    const root = repo((base) => {
+      const a = changeAs("a");
+      a["openspec/changes/a/tasks.md"] = tick(a["openspec/changes/a/tasks.md"] as string, ["1.1"]).replace(
+        "- [ ] 3.1 Write the capability card\n  - Done when: `specfold validate` exits 0\n",
+        "- [ ] 3.1 Write the capability card\n  - Done when: `specfold validate` exits 0\n- [x] 3.2 Link it\n  - Done when: `specfold validate` exits 0\n",
+      );
+      const b = changeAs("b");
+      delete b["openspec/changes/b/tasks.md"];
+      return { ...a, ...b, ...changeAs("c", `x-base: ${base}\n${MARK}`) };
+    });
+    const result = await run(["status", "--json"], root);
+    expect(result.code).toBe(0);
+    const out = JSON.parse(result.stdout) as StatusJson;
+    expect(out.changes.map((c) => [c.change, c.state, c.readyFails])).toEqual([
+      ["a", "in-progress", []],
+      ["b", "planning", []],
+      ["c", "ready", []],
+    ]);
+    expect(out.changes[0]).toMatchObject({ done: 2, total: 4 });
+    const text = await run(["status"], root);
+    expect(text.stdout).toBe(
+      [
+        "a  in-progress  2/4  next: 2.1 Mail the receipt",
+        "b  planning     no tasks.md",
+        "c  ready        0/3  next: 1.1 Add guest payment",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("shows a change with every task ticked as done", async () => {
+    const root = repo(() => {
+      const d = changeAs("d");
+      d["openspec/changes/d/tasks.md"] = tick(d["openspec/changes/d/tasks.md"] as string, [
+        "1.1",
+        "2.1",
+        "3.1",
+      ]);
+      return d;
+    });
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes.map((c) => c.state)).toEqual(["done"]);
+  });
+
+  // spec: specfold-tasks#marked-change-that-fails
+  it("shows a marked change that fails the ready check as planning with the failing rules", async () => {
+    const root = gateRepo();
+    linkOpenspec(root);
+    git(root, "checkout", "-q", "-b", "elsewhere", "main");
+    commit(root, { "src/other.ts": "export const other = 1;\n" }, "elsewhere");
+    const base = git(root, "rev-parse", "HEAD").trim();
+    git(root, "checkout", "-q", "work");
+    commit(root, changeAs("c", `x-base: ${base}\n${MARK}`), "plan");
+
+    const result = await run(["status"], root);
+    expect(result.stdout).toBe("c  planning  0/3  next: 1.1 Add guest payment  ready marker fails: R4\n");
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "c", state: "planning", readyFails: ["R4"] }),
+    ]);
+  });
+});

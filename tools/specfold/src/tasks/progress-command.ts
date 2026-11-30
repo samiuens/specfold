@@ -1,8 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkChangeReady } from "../change/command.ts";
+import { activeChangeNames, readChangeMeta } from "../change/ready.ts";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
-import { type Config, requireConfig } from "../repo.ts";
+import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
 import { changeDir } from "./command.ts";
 import { readCommits, taskIdsFor } from "./git.ts";
 import { parseTasks, type TasksFile } from "./parse.ts";
@@ -13,13 +15,38 @@ function readTasks(config: Config, change: string): TasksFile | undefined {
   return existsSync(path) ? parseTasks(readFileSync(path, "utf8")) : undefined;
 }
 
-function activeChanges(config: Config): string[] {
-  const dir = join(config.root, "openspec", "changes");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith("."))
-    .map((d) => d.name)
-    .sort();
+type ChangeState = "done" | "in-progress" | "ready" | "planning";
+
+interface ChangeRow {
+  change: string;
+  progress: Progress | undefined;
+  state: ChangeState;
+  /** Failing ready rule ids of a change marked `x-ready`, unique and sorted; empty otherwise. */
+  readyFails: string[];
+}
+
+/** The state of each active change; only changes marked `x-ready` run the ready check. */
+function changeRows(config: Config, cwd: string): ChangeRow[] {
+  let bundleRoot: string | undefined;
+  return activeChangeNames(config).map((name) => {
+    const tasks = readTasks(config, name);
+    const progress = tasks && progressOf(tasks);
+    if (progress && progress.total > 0 && progress.done === progress.total)
+      return { change: name, progress, state: "done", readyFails: [] };
+    if (progress && progress.done > 0)
+      return { change: name, progress, state: "in-progress", readyFails: [] };
+    if (readChangeMeta(config, name).ready === undefined)
+      return { change: name, progress, state: "planning", readyFails: [] };
+    bundleRoot ??= resolveBundleRoot(cwd, undefined, config);
+    const fails = [
+      ...new Set(
+        checkChangeReady(config, bundleRoot, name)
+          .filter((f) => f.severity === "error")
+          .map((f) => f.rule),
+      ),
+    ].sort();
+    return { change: name, progress, state: fails.length > 0 ? "planning" : "ready", readyFails: fails };
+  });
 }
 
 /** Short sha of the commit carrying each task's trailer on HEAD; empty outside a git repository. */
@@ -53,23 +80,24 @@ register({
     const [change] = positionals;
 
     if (change === undefined) {
-      const rows = activeChanges(config).map((name) => {
-        const tasks = readTasks(config, name);
-        return { change: name, tasks, progress: tasks && progressOf(tasks) };
-      });
+      const rows = changeRows(config, io.cwd);
       if (values.json) {
-        const changes = rows.map(({ change: name, progress: p }) =>
+        const changes = rows.map(({ change: name, progress: p, state, readyFails }) =>
           p
-            ? { change: name, done: p.done, total: p.total, next: nextJson(p) }
-            : { change: name, done: 0, total: 0, next: null, tasksFile: false },
+            ? { change: name, state, done: p.done, total: p.total, next: nextJson(p), readyFails }
+            : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails },
         );
         io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
       } else {
         const width = Math.max(0, ...rows.map((r) => r.change.length));
-        const lines = rows.map(({ change: name, progress: p }) =>
-          p
-            ? `${name.padEnd(width)}  ${p.done}/${p.total}  ${nextLine(p)}`
-            : `${name.padEnd(width)}  no tasks.md`,
+        const stateWidth = Math.max(0, ...rows.map((r) => r.state.length));
+        const lines = rows.map(({ change: name, progress: p, state, readyFails }) =>
+          [
+            name.padEnd(width),
+            state.padEnd(stateWidth),
+            ...(p ? [`${p.done}/${p.total}`, nextLine(p)] : ["no tasks.md"]),
+            ...(readyFails.length > 0 ? [`ready marker fails: ${readyFails.join(", ")}`] : []),
+          ].join("  "),
         );
         io.stdout(lines.length > 0 ? `${lines.join("\n")}\n` : "no active changes\n");
       }
