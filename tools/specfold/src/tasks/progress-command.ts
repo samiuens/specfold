@@ -1,6 +1,7 @@
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
 import type { OpenQuestions } from "../questions/files.ts";
+import { hintLine, queueSummary } from "../queue/hint.ts";
 import { type Config, requireConfig } from "../repo.ts";
 import { readCommits, taskIdsFor } from "./git.ts";
 import { type Progress, progressOf } from "./progress.ts";
@@ -44,22 +45,30 @@ register({
       throw new UsageError("--ready lists every ready change and takes no change");
     const config = requireConfig(io.cwd);
 
-    if (values.ready) {
-      const changes = readyOrder(config, changeRows(config, io.cwd));
-      if (values.json) io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
-      else if (changes.length === 0) io.stdout("no ready changes\n");
-      else {
-        const width = Math.max(0, ...changes.map((c) => c.change.length));
-        const lines = changes.map((c) =>
-          c.dependsOn.length > 0 ? `${c.change.padEnd(width)}  after ${c.dependsOn.join(", ")}` : c.change,
-        );
-        io.stdout(`${lines.join("\n")}\n`);
-      }
-      return 0;
-    }
-
-    if (change === undefined) {
+    if (values.ready || change === undefined) {
       const rows = changeRows(config, io.cwd);
+      const order = readyOrder(config, rows);
+      const queue = queueSummary(config, order.length);
+      const hint = hintLine(queue);
+      const print = (lines: string[]) =>
+        io.stdout(`${[...lines, ...(hint === undefined ? [] : [hint])].join("\n")}\n`);
+
+      if (values.ready) {
+        if (values.json) io.stdout(`${JSON.stringify({ changes: order, queue }, null, 2)}\n`);
+        else if (order.length === 0) print(["no ready changes"]);
+        else {
+          const width = Math.max(0, ...order.map((c) => c.change.length));
+          print(
+            order.map((c) =>
+              c.dependsOn.length > 0
+                ? `${c.change.padEnd(width)}  after ${c.dependsOn.join(", ")}`
+                : c.change,
+            ),
+          );
+        }
+        return 0;
+      }
+
       if (values.json) {
         const changes = rows.map(({ change: name, progress: p, state, readyFails, questions }) => ({
           ...(p
@@ -69,7 +78,7 @@ register({
             ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length }
             : {}),
         }));
-        io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
+        io.stdout(`${JSON.stringify({ changes, queue }, null, 2)}\n`);
       } else {
         const width = Math.max(0, ...rows.map((r) => r.change.length));
         const stateWidth = Math.max(0, ...rows.map((r) => r.state.length));
@@ -82,7 +91,7 @@ register({
             ...(questions ? [questionsNote(questions)] : []),
           ].join("  "),
         );
-        io.stdout(lines.length > 0 ? `${lines.join("\n")}\n` : "no active changes\n");
+        print(lines.length > 0 ? lines : ["no active changes"]);
       }
       return 0;
     }

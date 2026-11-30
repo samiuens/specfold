@@ -59,7 +59,7 @@ describe("status: command", () => {
   it("prints one line per active change", async () => {
     const result = await run(["status"], tempDir("tasks"));
     expect(result.stdout).toBe(
-      "demo      in-progress  1/4  next: 2.1 Mail the receipt\nno-tasks  planning     no tasks.md\n",
+      "demo      in-progress  1/4  next: 2.1 Mail the receipt\nno-tasks  planning     no tasks.md\nhint: 0 ready, below queue.low 2: plan more changes\n",
     );
   });
 
