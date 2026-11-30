@@ -59,7 +59,7 @@ scenarios: [specfold-tasks#states-per-change, specfold-tasks#marked-change-that-
 agent: implementer
 ```
 
-- [ ] 4.1 Give a marked, unstarted, unparked change with an `R7` error the state `needs-refresh`, after `parked`, `done` and `in-progress`, with every failing rule id in its note, and leave it out of `status --ready`
+- [x] 4.1 Give a marked, unstarted, unparked change with an `R7` error the state `needs-refresh`, after `parked`, `done` and `in-progress`, with every failing rule id in its note, and leave it out of `status --ready`
   - Done when: `npx vitest run test/status-states.test.ts` covers specfold-tasks#states-per-change, specfold-tasks#marked-change-that-fails, specfold-tasks#parked-before-in-progress, specfold-tasks#stale-plan-needs-refresh and specfold-tasks#parked-before-needs-refresh
 
 ## 5. Refresh step for planners

@@ -27,6 +27,14 @@ function repo(files: (base: string) => Record<string, string>): string {
   return root;
 }
 
+/** Commits `files` on `main` as a merge would bring them and points `origin/main` at it. */
+function merge(root: string, files: Record<string, string>): void {
+  git(root, "checkout", "-q", "main");
+  commit(root, files, "merged");
+  git(root, "update-ref", "refs/remotes/origin/main", "main");
+  git(root, "checkout", "-q", "work");
+}
+
 const tick = (text: string, ids: string[]) =>
   ids.reduce((t, id) => t.replace(`- [ ] ${id} `, `- [x] ${id} `), text);
 
@@ -199,6 +207,54 @@ describe("status: change states", () => {
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes[0]).not.toHaveProperty("openQuestions");
     expect((await run(["status"], root)).stdout).not.toContain("open question");
+  });
+
+  // spec: specfold-tasks#stale-plan-needs-refresh
+  it("shows a marked change whose group's file changed on origin/main since x-base as needs-refresh", async () => {
+    const root = repo((base) => changeAs("c", `x-base: ${base}\n${MARK}`));
+    merge(root, { "src/checkout/pay.ts": "export const pay = 1;\n" });
+
+    const result = await run(["status"], root);
+    expect(result).toMatchObject({
+      code: 0,
+      stdout: "c  needs-refresh  0/3  next: 1.1 Add guest payment  ready marker fails: R7\n",
+    });
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "c", state: "needs-refresh", readyFails: ["R7"] }),
+    ]);
+    expect((await run(["status", "--ready"], root)).stdout).toBe("no ready changes\n");
+  });
+
+  it("gives needs-refresh ahead of planning and lists every failing rule", async () => {
+    const root = repo((base) => {
+      const c = changeAs("c", `x-base: ${base}\n${MARK}`);
+      c["openspec/changes/c/tasks.md"] = (c["openspec/changes/c/tasks.md"] as string).replace(
+        "`specfold validate` exits 0",
+        "specfold validate exits 0",
+      );
+      return c;
+    });
+    merge(root, { "src/checkout/pay.ts": "export const pay = 1;\n" });
+
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "c", state: "needs-refresh", readyFails: ["R2", "R7"] }),
+    ]);
+  });
+
+  // spec: specfold-tasks#parked-before-needs-refresh
+  it("gives a stale change with an open question the state parked ahead of needs-refresh", async () => {
+    const root = repo((base) => ({
+      ...changeAs("c", `x-base: ${base}\n${MARK}`),
+      "openspec/changes/c/questions.md": questionsFile([question("Q1")]),
+    }));
+    merge(root, { "src/checkout/pay.ts": "export const pay = 1;\n" });
+
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "c", state: "parked", readyFails: [], openQuestions: 1 }),
+    ]);
   });
 });
 
