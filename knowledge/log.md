@@ -16,6 +16,7 @@
 * **Retro**: 2026-11-30-add-unattended-permissions: 1 answer
 * **Change**: add-queue-runner: created 2, updated 7, deprecated 0 (the queue runner, drafted before archive)
 * **Change**: 2026-11-30-add-queue-runner: created 2, updated 7, deprecated 0
+* **Retro**: 2026-11-30-add-queue-runner: 1 answer
 
 ## 2026-11-15
 
