@@ -99,7 +99,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 7.1 Add to `template/.agents/skills/sf-plan/SKILL.md` the high-water warning step, the plan-PR offer after marking, the first refresh step for a `plan/<change>` branch and the plan-PR offer at the end of the refresh, as design.md "`sf-plan` and `planner`" describes
+- [x] 7.1 Add to `template/.agents/skills/sf-plan/SKILL.md` the high-water warning step, the plan-PR offer after marking, the first refresh step for a `plan/<change>` branch and the plan-PR offer at the end of the refresh, as design.md "`sf-plan` and `planner`" describes
   - Done when: `grep -c "plan/<change>" template/.agents/skills/sf-plan/SKILL.md` prints at least 3 and `grep -n "queue.hint" template/.agents/skills/sf-plan/SKILL.md` prints a line
 - [ ] 7.2 Make the same additions to `template/.claude/agents/planner.md`, and name `sf-run` as the second way on in its report steps
   - Done when: `grep -c "plan/<change>" template/.claude/agents/planner.md` prints at least 3 and `grep -n "sf-run" template/.claude/agents/planner.md` prints a line
