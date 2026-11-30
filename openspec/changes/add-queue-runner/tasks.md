@@ -23,7 +23,7 @@ scenarios: [specfold-queue#below-the-low-mark, specfold-queue#at-the-high-mark, 
 agent: implementer
 ```
 
-- [ ] 2.1 Move `readTasks`, `ChangeState`, `ChangeRow`, `changeRows` and `readyOrder` from `progress-command.ts` into a new exported `tasks/states.ts`, adding `refreshPaths` to each row as design.md "Shared states" describes
+- [x] 2.1 Move `readTasks`, `ChangeState`, `ChangeRow`, `changeRows` and `readyOrder` from `progress-command.ts` into a new exported `tasks/states.ts`, adding `refreshPaths` to each row as design.md "Shared states" describes
   - Done when: `npx vitest run test/status-states.test.ts test/tasks-progress.test.ts` passes, with a new test that a `needs-refresh` row lists its R7 paths in `refreshPaths` and every other row an empty list
 - [ ] 2.2 Add `queue/hint.ts` with `QueueSummary`, `queueSummary` and `hintLine` as design.md "Water-mark hint" describes
   - Done when: `npx vitest run test/queue-hint.test.ts` covers specfold-queue#below-the-low-mark, specfold-queue#at-the-high-mark and specfold-queue#between-the-marks

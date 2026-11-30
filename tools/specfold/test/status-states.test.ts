@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { requireConfig } from "../src/repo.ts";
+import { changeRows } from "../src/tasks/states.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
 import { run } from "./helpers.ts";
 
@@ -224,6 +226,25 @@ describe("status: change states", () => {
       expect.objectContaining({ change: "c", state: "needs-refresh", readyFails: ["R7"] }),
     ]);
     expect((await run(["status", "--ready"], root)).stdout).toBe("no ready changes\n");
+  });
+
+  it("lists the R7 paths of a needs-refresh row in refreshPaths and none for every other row", () => {
+    const root = repo((base) => {
+      const a = changeAs("a");
+      a["openspec/changes/a/tasks.md"] = tick(a["openspec/changes/a/tasks.md"] as string, ["1.1"]);
+      return { ...a, ...changeAs("c", `x-base: ${base}\n${MARK}`), ...changeAs("p") };
+    });
+    merge(root, {
+      "src/mail/send.ts": "export const send = 1;\n",
+      "src/checkout/pay.ts": "export const pay = 1;\n",
+    });
+    merge(root, { "src/checkout/pay.ts": "export const pay = 2;\n" });
+
+    expect(changeRows(requireConfig(root), root).map((r) => [r.change, r.state, r.refreshPaths])).toEqual([
+      ["a", "in-progress", []],
+      ["c", "needs-refresh", ["src/checkout/pay.ts", "src/mail/send.ts"]],
+      ["p", "planning", []],
+    ]);
   });
 
   it("gives needs-refresh ahead of planning and lists every failing rule", async () => {
