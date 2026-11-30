@@ -84,14 +84,14 @@ Blocking findings fail the check; warnings go into the job summary and one PR co
 
 A host can work through ready changes without you. The queue is the set of ready changes on the default branch: after a change is marked ready, `sf-plan` and the planner offer a plan PR from `plan/<change>` (push and PR follow `permissions`), and the plan joins the queue when that PR merges. Changes are implemented on `feat/<change>`, branched from the default branch.
 
-**`specfold next`** names the next change and one action; it only reads and always exits 0:
+**`specfold next`** names the next change and one action:
 
 - `resume`: the change this checkout claimed, so a crashed run picks up where it stopped;
 - `park`: a `needs-refresh` change, with its R7 paths, to be parked with a question of category `scope`;
 - `run`: the first ready change in `status --ready` order whose `x-depends-on` are all archived;
 - `none`: nothing can start, with the reason.
 
-`next` skips a ready change while a branch `feat/<change>` exists locally or as `origin/feat/<change>`, and a `needs-refresh` change while `plan/<change>` does, because that change's run result lives on that branch. Delete the branch to hand the change back to the queue. `--json` prints `{ ok, action, change, reason, queue }`.
+`next` skips a ready change while a branch `feat/<change>` exists locally or as `origin/feat/<change>`, and a `needs-refresh` change while `plan/<change>` does, because that change's run result lives on that branch. Delete the branch to hand the change back to the queue. `--json` prints `{ ok, action, change, reason, queue }`. Plain `next` only reads; `--claim` and `--release` write `.specfold/run.json`. Every action exits with 0, but a malformed claim, a broken setting or a CLI too old for the repository's kit exits with 2, and `sf-run` then stops without touching the claim.
 
 **The claim.** `specfold next --claim` records the change it picks for `run`, its branch and the start time in `.specfold/run.json`, which is git-ignored; `specfold next --release` deletes it once the change has its PR or is parked. One runner works per repository.
 
