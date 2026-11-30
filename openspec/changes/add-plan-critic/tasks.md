@@ -81,7 +81,7 @@ agent: implementer
 
 - [x] 6.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, `grep -c "plan-critic.md" template/.specfold/manifest.json` prints at least 1, and `npm test` and `npm run check` in `tools/specfold` pass
-- [ ] 6.2 Run `node scripts/specfold.mjs agents sync` in the kit and in `template/` to generate `.omp/agents/plan-critic.md`
+- [x] 6.2 Run `node scripts/specfold.mjs agents sync` in the kit and in `template/` to generate `.omp/agents/plan-critic.md`
   - Done when: `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`, and `grep -n '@default' .omp/agents/plan-critic.md` prints a line
 
 ## 7. Knowledge
