@@ -74,7 +74,7 @@ For any park during a run: commit `questions.md` and `assumptions.md` on `feat/<
 
 For action `resume`, with the change and branch from the claim:
 
-- When the branch exists, `git switch <branch>` (stop the run when that fails); else `git switch <default>`, `git merge --ff-only origin/<default>` and `git switch -c <branch>`, then [Run](#run) from its step 2.
+- The branch exists when `feat/<change>` exists locally or as `origin/feat/<change>`. Then `git switch feat/<change>`, which creates a local branch tracking the remote one when only that exists; stop the run when the switch fails. Never start a fresh branch from the default branch while either exists. Only when neither exists: `git switch <default>`, `git merge --ff-only origin/<default>` and `git switch -c feat/<change>`, then [Run](#run) from its step 2.
 - The change is active and parked (`node scripts/specfold.mjs status` shows `parked`): [Park](#park).
 - The change is active otherwise: [Run](#run) from step 2; `sf-apply` starts at the first open group (`node scripts/specfold.mjs status <change>`), and verify follows when every task is done.
 - The change is archived on the branch (`openspec/changes/archive/<date>-<change>/` exists): [Run](#run) from step 5 at the first step not done yet: sync and retro when `knowledge/log.md` has no `<change>: retro skipped (unattended)` entry, then Finish, skipping a push when `origin/<branch>` is up to date and a PR when `gh pr view <branch>` finds one.
