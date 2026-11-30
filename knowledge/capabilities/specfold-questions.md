@@ -3,12 +3,15 @@ type: Capability
 title: specfold questions
 description: Why agents log assumptions inside the frame and park a change with open questions outside it, and why the user answers them in one inbox.
 status: draft
+spec: openspec/specs/specfold-questions/spec.md
+resource: ../../openspec/specs/specfold-questions/spec.md
+change: 2026-11-30-add-park-and-question-inbox
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T12:00:00+01:00 }
 sources:
-  - id: proposal-add-park-and-question-inbox
-    resource: ../../openspec/changes/add-park-and-question-inbox/proposal.md
-  - id: design-add-park-and-question-inbox
-    resource: ../../openspec/changes/add-park-and-question-inbox/design.md
+  - id: proposal-2026-11-30-add-park-and-question-inbox
+    resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/proposal.md
+  - id: design-2026-11-30-add-park-and-question-inbox
+    resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/design.md
 ---
 
 # Why
