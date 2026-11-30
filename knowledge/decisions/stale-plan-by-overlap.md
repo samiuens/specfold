@@ -4,12 +4,13 @@ title: A ready plan goes stale by overlap
 description: A ready plan is stale when commits since x-base touch its owned files, modified main specs or delta concepts; dependencies and generated files never count.
 status: draft
 decision: accepted
+change: 2026-11-30-add-refresh-check
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T17:42:49+01:00 }
 sources:
-  - id: brief-add-refresh-check
-    resource: ../../openspec/changes/add-refresh-check/brief.md
-  - id: design-add-refresh-check
-    resource: ../../openspec/changes/add-refresh-check/design.md
+  - id: brief-2026-11-30-add-refresh-check
+    resource: ../../openspec/changes/archive/2026-11-30-add-refresh-check/brief.md
+  - id: design-2026-11-30-add-refresh-check
+    resource: ../../openspec/changes/archive/2026-11-30-add-refresh-check/design.md
 ---
 
 # Decision
