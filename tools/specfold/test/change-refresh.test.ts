@@ -6,6 +6,9 @@ import { run } from "./helpers.ts";
 
 const META = "openspec/changes/demo/.openspec.yaml";
 const TASKS = "openspec/changes/demo/tasks.md";
+const KNOWLEDGE = "openspec/changes/demo/knowledge.md";
+const GUEST_ORDERS_OP =
+  "  - op: create\n    path: decisions/guest-orders.md\n    type: Decision\n    summary: Why guests order without an account.\nempty_reason";
 const MARKER = "x-ready: { by: human:samiuens, at: 2026-11-30T09:00:00Z }\n";
 
 interface Plan {
@@ -93,5 +96,47 @@ describe("ready rule R7", () => {
     const { root } = planned();
     merge(root, { "src/mail/send.ts": "export const send = 1;\n" });
     expect(refresh(root, "0".repeat(40))).toEqual([]);
+  });
+
+  // spec: specfold-change-check#main-spec-of-a-modified-capability
+  it("reports the main spec of a capability with a delta spec", () => {
+    const { root, base } = planned();
+    const sha = merge(root, { "openspec/specs/guest-checkout/spec.md": "# guest-checkout\n" });
+    const findings = refresh(root, base);
+    expect(findings.map((f) => f.file)).toEqual(["openspec/specs/guest-checkout/spec.md"]);
+    expect(findings[0]?.message).toMatch(new RegExp(`: ${sha}; main spec of guest-checkout$`));
+  });
+
+  // spec: specfold-change-check#concept-in-the-knowledge-delta
+  it("reports a concept the knowledge delta names", () => {
+    const { root, base } = planned({
+      edit: (plan) => replace(plan, KNOWLEDGE, "empty_reason", GUEST_ORDERS_OP),
+    });
+    merge(root, { "knowledge/decisions/guest-orders.md": "# Guest orders\n" });
+    const findings = refresh(root, base);
+    expect(findings.map((f) => f.file)).toEqual(["knowledge/decisions/guest-orders.md"]);
+    expect(findings[0]?.message).toMatch(/; concept in knowledge\.md$/);
+  });
+
+  // spec: specfold-change-check#knowledge-group-glob-ignored
+  it("ignores the Knowledge group's glob for concepts outside the delta", () => {
+    const { root, base } = planned({
+      edit: (plan) => replace(plan, KNOWLEDGE, "empty_reason", GUEST_ORDERS_OP),
+    });
+    merge(root, { "knowledge/decisions/other.md": "# Other\n" });
+    expect(refresh(root, base)).toEqual([]);
+  });
+
+  it("reports one finding per path, naming every commit that touched it", () => {
+    const { root, base } = planned();
+    const first = merge(root, { "src/mail/send.ts": "export const send = 1;\n" });
+    const second = merge(root, {
+      "src/mail/send.ts": "export const send = 2;\n",
+      "src/checkout/pay.ts": "export const pay = 1;\n",
+    });
+    const findings = refresh(root, base);
+    expect(findings.map((f) => f.file)).toEqual(["src/checkout/pay.ts", "src/mail/send.ts"]);
+    expect(findings[0]?.message).toMatch(new RegExp(`: ${second}; owned by group 1$`));
+    expect(findings[1]?.message).toMatch(new RegExp(`: ${first}, ${second}; owned by group 2$`));
   });
 });

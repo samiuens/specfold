@@ -8,7 +8,11 @@ import type { Config } from "../repo.ts";
 import { readCommits } from "../tasks/git.ts";
 import { parseTasks } from "../tasks/parse.ts";
 import type { TaskFinding } from "../tasks/rules.ts";
+import { checkKnowledge, deltaCapabilities } from "./knowledge.ts";
 import { readChangeMeta } from "./ready.ts";
+
+/** The knowledge bundle folder under the repository root; its concepts count only through knowledge.md. */
+const BUNDLE = "knowledge";
 
 export interface RefreshOptions {
   /** The base the ready check resolved: the recorded `x-base`, else the one `--mark` will write. */
@@ -32,9 +36,20 @@ export function checkRefresh(config: Config, change: string, opts: RefreshOption
   if (!ref) return [];
   const commits = readCommits(config.root, `${base}..${ref}`);
 
+  const specs = new Map(deltaCapabilities(dir).map((cap) => [`openspec/specs/${cap}/spec.md`, cap]));
+  const concepts = new Set(
+    checkKnowledge(config, join(config.root, BUNDLE), dir, { relDir: `openspec/changes/${change}` }).ops.map(
+      (op) => `${BUNDLE}/${op.path}`,
+    ),
+  );
   const why = (path: string): string | undefined => {
-    const group = tasks?.groups.find((g) => g.meta && matchesAny(path, g.meta.files));
-    return group ? `owned by group ${group.number}` : undefined;
+    const group = path.startsWith(`${BUNDLE}/`)
+      ? undefined
+      : tasks?.groups.find((g) => g.meta && matchesAny(path, g.meta.files));
+    if (group) return `owned by group ${group.number}`;
+    const cap = specs.get(path);
+    if (cap !== undefined) return `main spec of ${cap}`;
+    return concepts.has(path) ? "concept in knowledge.md" : undefined;
   };
 
   const hits = new Map<string, { why: string; shas: string[] }>();
