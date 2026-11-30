@@ -22,6 +22,7 @@ A ready change was planned against `x-base`. When merges since then touch what i
 | Q14 | Are the choices the spec writer took where the brief was open accepted? | Yes, as written in design.md: R7 also runs while `--mark` marks a change; every capability with a delta spec covers its main spec; a dependency commit is skipped whole; one R7 error per path; status order parked, done, in-progress, needs-refresh, ready, planning; ready-rule warnings printed without `--json`; `--refresh` refuses before the check with exit 1 and acts as `--mark` without a recorded `x-base`; the template ships a commented `refresh` block; the refresh step merges the default branch itself and asks on conflicts. | user |
 | Q15 | Do the change's own commits count for R7? | No, by the same rule as dependencies: a commit whose `Task:` trailer names the change, or that touches its own change folder, is skipped. | user |
 | Q16 | What is the `ReadyOptions` field called that lets the `--refresh` base replace a recorded `x-base`? | `refreshing` (`refreshing?: boolean`); when true, `opts.base` replaces a recorded `x-base` for R4 and R7. | user |
+| Q17 | What does `--refresh --json` print when it refuses because the merge base has not moved? | The full change-check shape plus a message: `ok` false, `change`, `errors` 0, `warnings` 0, `findings` empty, `marked` false and `message`. It replaces the shorter `ok`, `change`, `message` object of Q14 choice 7. | user |
 
 ## Out of scope
 
