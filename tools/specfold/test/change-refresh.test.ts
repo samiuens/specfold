@@ -139,4 +139,23 @@ describe("ready rule R7", () => {
     expect(findings[0]?.message).toMatch(new RegExp(`: ${second}; owned by group 1$`));
     expect(findings[1]?.message).toMatch(new RegExp(`: ${first}, ${second}; owned by group 2$`));
   });
+
+  // spec: specfold-change-check#generated-index-ignored
+  it("ignores generated files and the paths of refresh.ignore", () => {
+    const { root, base } = planned({
+      files: {
+        "specfold.yaml":
+          "types: [Term, Decision, Reference, Capability]\nsource_globs: ['src/**']\nrefresh:\n  ignore: [docs/commands.md]\n",
+      },
+      edit: (plan) => replace(plan, TASKS, "files: [src/mail/**]", "files: [src/mail/**, docs/**]"),
+    });
+    merge(root, {
+      "knowledge/decisions/index.md": "# Decisions\n",
+      "knowledge/log.md": "# Log\n",
+      "docs/commands.md": "# Commands\n",
+    });
+    expect(refresh(root, base)).toEqual([]);
+    merge(root, { "docs/workflow.md": "# Workflow\n" });
+    expect(refresh(root, base).map((f) => f.file)).toEqual(["docs/workflow.md"]);
+  });
 });

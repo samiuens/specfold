@@ -14,6 +14,9 @@ import { readChangeMeta } from "./ready.ts";
 /** The knowledge bundle folder under the repository root; its concepts count only through knowledge.md. */
 const BUNDLE = "knowledge";
 
+/** Generated files nearly every merge touches; they never make a plan stale. */
+export const DEFAULT_REFRESH_IGNORE = ["knowledge/**/index.md", "knowledge/log.md"];
+
 export interface RefreshOptions {
   /** The base the ready check resolved: the recorded `x-base`, else the one `--mark` will write. */
   base: string | undefined;
@@ -42,7 +45,9 @@ export function checkRefresh(config: Config, change: string, opts: RefreshOption
       (op) => `${BUNDLE}/${op.path}`,
     ),
   );
+  const ignored = [...DEFAULT_REFRESH_IGNORE, ...config.refreshIgnore];
   const why = (path: string): string | undefined => {
+    if (matchesAny(path, ignored)) return undefined;
     const group = path.startsWith(`${BUNDLE}/`)
       ? undefined
       : tasks?.groups.find((g) => g.meta && matchesAny(path, g.meta.files));
