@@ -27,7 +27,7 @@ agent: implementer
   - Done when: `npx vitest run test/status-states.test.ts test/tasks-progress.test.ts` passes, with a new test that a `needs-refresh` row lists its R7 paths in `refreshPaths` and every other row an empty list
 - [x] 2.2 Add `queue/hint.ts` with `QueueSummary`, `queueSummary` and `hintLine` as design.md "Water-mark hint" describes
   - Done when: `npx vitest run test/queue-hint.test.ts` covers specfold-queue#below-the-low-mark, specfold-queue#at-the-high-mark and specfold-queue#between-the-marks
-- [ ] 2.3 Print the hint line last and add `queue` to the JSON of `status` without a change and of `status --ready`, leaving `status <change>` as it is, and update the exact-output assertions these tests make
+- [x] 2.3 Print the hint line last and add `queue` to the JSON of `status` without a change and of `status --ready`, leaving `status <change>` as it is, and update the exact-output assertions these tests make
   - Done when: `npx vitest run test/status-states.test.ts test/tasks-progress.test.ts` covers specfold-queue#low-hint-in-status, specfold-queue#empty-ready-list-with-hint, specfold-queue#queue-in-status-json and specfold-queue#no-hint-between-the-marks, and `npm run check` in `tools/specfold` passes
 
 ## 3. Next command and claim
