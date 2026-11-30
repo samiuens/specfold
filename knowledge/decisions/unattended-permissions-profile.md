@@ -4,12 +4,13 @@ title: An unattended permissions profile that only tightens
 description: Unattended runs get their own permissions block that only tightens; missing means deny, ask renders as deny, skills read it via permissions show.
 status: draft
 decision: accepted
+change: 2026-11-30-add-unattended-permissions
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T22:40:00+01:00 }
 sources:
-  - id: brief-add-unattended-permissions
-    resource: ../../openspec/changes/add-unattended-permissions/brief.md
-  - id: design-add-unattended-permissions
-    resource: ../../openspec/changes/add-unattended-permissions/design.md
+  - id: brief-2026-11-30-add-unattended-permissions
+    resource: ../../openspec/changes/archive/2026-11-30-add-unattended-permissions/brief.md
+  - id: design-2026-11-30-add-unattended-permissions
+    resource: ../../openspec/changes/archive/2026-11-30-add-unattended-permissions/design.md
 ---
 
 # Decision
