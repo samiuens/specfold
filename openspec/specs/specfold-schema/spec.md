@@ -31,11 +31,15 @@ The schema SHALL make `apply` require `tasks` and track `tasks.md`.
 - **THEN** the output names `tasks.md` as the tracked file
 
 ### Requirement: Brief template
-The `brief` template SHALL contain, in order, the level-2 sections `Wish`, `Decisions` (a table with the columns `#`, `Question`, `Answer` and `Source`), `Out of scope`, `Open questions` and `Confirmation` (the lines `confirmed_by:` and `confirmed_at:`). The `brief` instruction SHALL tell the agent to ask the user every open decision, one per question with a recommended answer, before writing, and never to fill `Confirmation` without the user's explicit approval.
+The `brief` template SHALL contain, in order, the level-2 sections `Wish`, `Decisions` (columns `#`, `Question`, `Answer`, `Source`), `Out of scope`, `Open questions`, an optional `Agent latitude` (`decide: []`, `park: []`) and `Confirmation` (`confirmed_by:`, `confirmed_at:`). Its instruction SHALL have the agent ask each open decision with a recommended answer, ask once whether the change deviates from the autonomy frame, and never fill `Confirmation` without the user's approval.
 
 #### Scenario: Brief rendered for a new change
 - **WHEN** `openspec instructions brief --change <name>` runs
-- **THEN** the template in the output contains the five sections in order, and the instruction says that only the user's approval fills `Confirmation`
+- **THEN** the template contains the five required sections in order, and the instruction says that only the user's approval fills `Confirmation`
+
+#### Scenario: Latitude section in the template
+- **WHEN** `openspec instructions brief --change <name>` runs
+- **THEN** the template has an `Agent latitude` section before `Confirmation` with `decide: []` and `park: []`, and the instruction names `specfold autonomy show`
 
 ### Requirement: Knowledge template
 The `knowledge` template SHALL contain a level-2 section `Delta` holding one fenced `yaml` block with an `ops` list (entries with `op`, `path`, `type` and `summary`) and an `empty_reason` key, followed by a level-2 section `Notes`. The `knowledge` instruction SHALL require a Capability entry for every capability in the change's delta specs.

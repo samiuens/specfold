@@ -24,7 +24,7 @@ D1 SHALL fail when the running Node.js version is lower than 20.19.
 - **THEN** D1 is `ok` and names the version
 
 ### Requirement: D2 configuration
-D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, or when its `profile` is neither `full` nor `knowledge`, naming the value.
+D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, when its `profile` is neither `full` nor `knowledge`, naming the value, or when its `autonomy` setting has an error, naming the key and the value.
 
 #### Scenario: Broken configuration
 - **WHEN** `specfold.yaml` contains invalid YAML
@@ -33,6 +33,10 @@ D2 SHALL fail when no `specfold.yaml` is found from the current directory upward
 #### Scenario: Unknown profile
 - **WHEN** `specfold.yaml` sets `profile: lite`
 - **THEN** D2 fails naming `lite` and the allowed values
+
+#### Scenario: Autonomy setting error
+- **WHEN** `specfold.yaml` sets `autonomy.decide: [secrets]`
+- **THEN** D2 fails naming `secrets`
 
 ### Requirement: D3 OpenSpec
 D3 SHALL run `<repository root>/node_modules/.bin/openspec --version` when that file exists, else `openspec --version` from the PATH, and fail when neither is available or the version does not satisfy `requires.openspec` in `specfold.yaml` (space-separated comparators such as `>=1.15 <2`, defaulting to `>=1.15 <2`). Without a `specfold.yaml`, the current directory SHALL stand in for the repository root. The message SHALL say which binary was used.
