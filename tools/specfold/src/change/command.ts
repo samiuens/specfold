@@ -49,7 +49,7 @@ export function checkPlannedChange(config: Config, bundleRoot: string, change: s
     : findings.filter((f) => f.rule.startsWith("B"));
 }
 
-/** `checkChange` plus the ready rules R1-R5, ordered the same way. */
+/** `checkChange` plus the ready rules R1-R6, ordered the same way. */
 export function checkChangeReady(
   config: Config,
   bundleRoot: string,
