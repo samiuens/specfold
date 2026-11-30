@@ -97,7 +97,7 @@ agent: implementer
 
 - [x] 7.1 Make the `implementer` role check `specfold autonomy show <change>`, report its assumptions in `DONE` and return `PARKED` outside the frame, in both copies, and regenerate its omp role
   - Done when: `diff template/.claude/agents/implementer.md .claude/agents/implementer.md` is empty and `node scripts/specfold.mjs agents sync --check` exits 0
-- [ ] 7.2 Make `sf-apply` log assumptions before merging, hold refused branches, handle `PARKED`, keep dispatching independent groups and add the `## Assumptions` PR section
+- [x] 7.2 Make `sf-apply` log assumptions before merging, hold refused branches, handle `PARKED`, keep dispatching independent groups and add the `## Assumptions` PR section
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems and `diff -r template/.agents/skills/sf-apply .agents/skills/sf-apply` is empty
 - [ ] 7.3 Add the `sf-questions` skill in both copies and link it with `specfold agents sync` in the kit and the template
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems, `diff -r template/.agents/skills/sf-questions .agents/skills/sf-questions` is empty, and `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`
