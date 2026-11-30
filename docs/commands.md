@@ -12,6 +12,14 @@ Link .agents/skills into the skill folders of agent tools and generate omp roles
 specfold agents sync [--check] [--json]
 ```
 
+## assumptions
+
+Log a decision taken inside the change's autonomy frame, or list the logged ones.
+
+```sh
+specfold assumptions add <change> --category <id> --question <text> --choice <text> --reason <text> [--task <n>.<m>] [--json] | list <change> [--json | --markdown]
+```
+
 ## audit
 
 Report stale, unverified, deprecated-linked and orphaned concepts, specs without a card, overdue commitments and old backlog items.
@@ -162,6 +170,14 @@ Render the permissions in specfold.yaml into agent tool settings.
 
 ```sh
 specfold permissions sync [--check] [--json]
+```
+
+## questions
+
+Park a change with an open question, list the open questions of the active changes, or answer one.
+
+```sh
+specfold questions add <change> --category <id> --question <text> [--option <text>]... [--recommendation <text>] [--owner <actor>] [--task <n>.<m>] [--json] | list [<change>] [--json] | answer <change> <id> <answer> [--json]
 ```
 
 ## resume
