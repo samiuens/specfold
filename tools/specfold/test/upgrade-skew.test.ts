@@ -45,4 +45,43 @@ describe("version skew", () => {
     expect(writes("upgrade", [], { yes: true })).toBe(false);
     expect(writes("gate", [], {})).toBe(false);
   });
+
+  it("refuses the frame, assumption and question writes and keeps their reads working", async () => {
+    const root = repo("999.0.0");
+    write(root, "openspec/changes/my-change/.openspec.yaml", "schema: spec-driven\n");
+    const refused = [
+      [
+        "assumptions",
+        "add",
+        "my-change",
+        "--category",
+        "naming",
+        "--question",
+        "Q?",
+        "--choice",
+        "a",
+        "--reason",
+        "r",
+      ],
+      ["questions", "add", "my-change", "--category", "naming", "--question", "Q?"],
+      ["questions", "answer", "my-change", "Q1", "yes"],
+      ["autonomy", "set", "balanced"],
+      ["change", "check", "my-change", "--ready", "--mark"],
+    ];
+    for (const argv of refused) {
+      const r = await run(argv, root);
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.stderr, argv.join(" ")).toContain("run 'specfold upgrade'");
+    }
+    const allowed = [
+      ["assumptions", "list", "my-change"],
+      ["questions", "list"],
+      ["autonomy", "show"],
+      ["change", "check", "my-change", "--ready"],
+    ];
+    for (const argv of allowed)
+      expect((await run(argv, root)).stderr, argv.join(" ")).not.toContain("specfold upgrade");
+    expect((await run(["questions", "list"], root)).code).toBe(0);
+    expect((await run(["autonomy", "show"], root)).code).toBe(0);
+  });
 });
