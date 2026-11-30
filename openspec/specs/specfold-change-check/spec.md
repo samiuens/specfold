@@ -6,7 +6,7 @@ Defines `specfold change check`, the deterministic check of an active change's `
 ## Requirements
 
 ### Requirement: Change check command
-The CLI SHALL provide `specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]`, which checks `openspec/changes/<change>/` against the brief rules B0-B5, the knowledge rules K0-K6 and the tasks rules, with `--ready` also the ready rules R1-R5, and SHALL exit with 0 when no finding is an error, 1 when one is, and 2 on usage or environment errors such as a missing argument or an unknown change.
+The CLI SHALL provide `specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]`, which checks `openspec/changes/<change>/` against the brief rules B0-B5, the knowledge rules K0-K6 and the tasks rules, with `--ready` also the ready rules R1-R6, and SHALL exit with 0 when no finding is an error, 1 when one is, and 2 on usage or environment errors such as a missing argument or an unknown change.
 
 #### Scenario: Clean change
 - **WHEN** a change has a valid `brief.md`, `knowledge.md` and `tasks.md`
@@ -149,10 +149,10 @@ When `brief.md` has an `Agent latitude` section, the check SHALL report an error
 - **THEN** a `B5` error names `colours` and the line
 
 ### Requirement: Ready check
-With `--ready`, the check SHALL add the ready rules R1-R5 to its findings, each as an error. A change is ready when the check with `--ready` reports no error.
+With `--ready`, the check SHALL add the ready rules R1-R6 to its findings, each as an error. A change is ready when the check with `--ready` reports no error.
 
 #### Scenario: Ready change
-- **WHEN** a change passes the change check, `openspec validate --strict`, declares `x-depends-on: []`, records an `x-base` that is an ancestor of HEAD, and every `Done when:` holds a code span
+- **WHEN** a change passes the change check, `openspec validate --strict`, declares `x-depends-on: []`, records an `x-base` that is an ancestor of HEAD, has no open question, and every `Done when:` holds a code span
 - **THEN** `specfold change check <change> --ready` exits with 0
 
 #### Scenario: Each missing criterion reported
@@ -212,3 +212,14 @@ With `--ready --mark`, when no finding is an error, the command SHALL write `x-r
 #### Scenario: Marking a change that is not ready
 - **WHEN** a change fails `R2` and `--ready --mark` runs
 - **THEN** `.openspec.yaml` is unchanged and the command exits with 1
+
+### Requirement: R6 no open question
+With `--ready`, the check SHALL report an error with rule `R6` for every question without an answer in the change's `questions.md`, naming its id, and one error naming the file and line when `questions.md` is malformed.
+
+#### Scenario: Open question blocks ready
+- **WHEN** a change's `questions.md` holds the open question `Q2` and `specfold change check <change> --ready` runs
+- **THEN** an `R6` error names `Q2` and the command exits with 1
+
+#### Scenario: Answered questions pass
+- **WHEN** every question in the change's `questions.md` has an answer
+- **THEN** no `R6` error is reported
