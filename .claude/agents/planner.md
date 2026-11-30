@@ -47,16 +47,17 @@ A plan joins the queue of unattended runs (`sf-run`) when its plan PR merges int
 
 Run this instead of a new interview when `node scripts/specfold.mjs status` shows a change as `needs-refresh`, or when the user asks to refresh one. Merges on the default branch since the change's `x-base` touched what it plans.
 
-1. When a branch `plan/<change>` exists, an unattended run parked this stale plan there: switch to it with `git switch plan/<change>` and answer its question with the `sf-questions` skill before the refresh.
+1. When a branch `plan/<change>` exists, an unattended run parked this stale plan there. Plan mode allows no writes, so read its question without switching: `git show plan/<change>:openspec/changes/<change>/questions.md`. Ask it with `AskUserQuestion` together with the review in step 4.
 2. In plan mode, fetch with `git fetch origin`: the CLI never fetches, so without it the check misses recent merges.
 3. Run `node scripts/specfold.mjs change check <name> --ready --json` and show the user each `R7` path with the commits that touched it (`git show --stat <sha>` for each).
 4. Review the artifacts each path affects: the group that owns it in `tasks.md`, the delta spec against the changed main spec, the `knowledge.md` op against the changed concept. Ask open decisions with `AskUserQuestion`, as in the interview.
 5. Call `ExitPlanMode` with the revisions you propose, per artifact; a path may need none. If the user sends the plan back, the corrections start another round.
-6. After approval, merge the default branch the `R7` findings name into the change's branch: `git merge <default>` (for example `git merge origin/main`). On a conflict, stop and ask the user how to resolve it.
-7. Apply the approved revisions, then run `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` and fix every error.
-8. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to the new actor and time. When it refuses because the merge base has not moved, the merge in step 6 is missing.
-9. Offer a plan PR, as in "Offering a plan PR".
-10. Report the change name, the revised files and the next step, naming both ways on: start a new session and run `/opsx:apply <name>`, or, once the plan PR has merged, let an unattended run with the `sf-run` skill implement it.
+6. After approval, when step 1 found a parked question, switch to its branch with `git switch plan/<change>` and record the user's answer with the `sf-questions` skill.
+7. Merge the default branch the `R7` findings name into the change's branch: `git merge <default>` (for example `git merge origin/main`). On a conflict, stop and ask the user how to resolve it.
+8. Apply the approved revisions, then run `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` and fix every error.
+9. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to the new actor and time. When it refuses because the merge base has not moved, the merge in step 7 is missing.
+10. Offer a plan PR, as in "Offering a plan PR".
+11. Report the change name, the revised files and the next step, naming both ways on: start a new session and run `/opsx:apply <name>`, or, once the plan PR has merged, let an unattended run with the `sf-run` skill implement it.
 
 ## Rules
 
