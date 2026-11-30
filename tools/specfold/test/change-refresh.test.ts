@@ -70,6 +70,26 @@ describe("ready rule R7", () => {
     expect(result.code).toBe(1);
   });
 
+  // spec: specfold-change-check#merge-touches-an-owned-file
+  it("reports the old path of an owned file a merge moves out of the owned glob", () => {
+    const { root, base } = planned({ files: { "src/mail/send.ts": "export const send = 1;\n" } });
+    git(root, "checkout", "-q", "main");
+    mkdirSync(join(root, "src/post"), { recursive: true });
+    git(root, "mv", "src/mail/send.ts", "src/post/send.ts");
+    commit(root, {}, "move send");
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
+    git(root, "checkout", "-q", "work");
+    const sha = git(root, "rev-parse", "--short=7", "main").trim();
+    expect(refresh(root, base)).toEqual([
+      expect.objectContaining({
+        rule: "R7",
+        severity: "error",
+        file: "src/mail/send.ts",
+        message: `src/mail/send.ts changed on origin/main since x-base ${base.slice(0, 7)}: ${sha}; owned by group 2`,
+      }),
+    ]);
+  });
+
   // spec: specfold-change-check#unrelated-merge
   it("ignores a merge that touches nothing the change plans", () => {
     const { root, base } = planned();

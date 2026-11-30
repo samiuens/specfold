@@ -1,7 +1,7 @@
 // R7: a ready change whose plan merges on the default branch have overtaken since `x-base`.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gitSucceeds } from "../git.ts";
+import { git, gitSucceeds } from "../git.ts";
 import { matchesAny } from "../glob.ts";
 import { localBase } from "../hooks/base.ts";
 import type { Config } from "../repo.ts";
@@ -38,6 +38,20 @@ function expected(commit: Commit, change: string, deps: string[]): boolean {
   );
 }
 
+/**
+ * Commits in `range` with every path they changed. Rename detection is off, so a move
+ * reports the old path beside the new one; `readCommits` would list only the new path.
+ */
+function commitsTouching(root: string, range: string): Commit[] {
+  const files = new Map<string, string[]>();
+  const log = git(root, ["log", "--no-renames", "--format=\x1d%H", "--name-only", "--relative", range, "--"]);
+  for (const chunk of log.split("\x1d")) {
+    const [sha = "", ...rest] = chunk.split("\n");
+    if (sha.trim() !== "") files.set(sha.trim(), rest.map((l) => l.trim()).filter(Boolean));
+  }
+  return readCommits(root, range, false).map((c) => ({ ...c, files: files.get(c.sha) ?? [] }));
+}
+
 export interface RefreshOptions {
   /** The base the ready check resolved: the recorded `x-base`, else the one `--mark` will write. */
   base: string | undefined;
@@ -71,7 +85,7 @@ export function checkRefresh(config: Config, change: string, opts: RefreshOption
       },
     ];
   const deps = dependsOn(meta) ?? [];
-  const commits = readCommits(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
+  const commits = commitsTouching(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
 
   const specs = new Map(deltaCapabilities(dir).map((cap) => [`openspec/specs/${cap}/spec.md`, cap]));
   const concepts = new Set(
