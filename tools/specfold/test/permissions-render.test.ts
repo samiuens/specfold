@@ -1,6 +1,9 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTION_TABLE } from "../src/permissions/actions.ts";
 import { applyRules, desiredRules, planPermissions, resolveLevels } from "../src/permissions/render.ts";
+import { run, tempDir } from "./helpers.ts";
 
 const rules = (name: string) => ACTION_TABLE.find((a) => a.name === name)?.patterns ?? [];
 const all = ACTION_TABLE.flatMap((a) => a.patterns);
@@ -33,6 +36,33 @@ describe("permissions: levels", () => {
 
   it("rejects a permissions value that is not a mapping", () => {
     expect(resolveLevels(["push"]).problems[0]?.action).toBe("permissions");
+  });
+
+  it("names the source of every level", () => {
+    const { sources } = resolveLevels({ push: "allow", "open-pr": "maybe" });
+    expect(sources.push).toBe("specfold.yaml");
+    expect(sources["open-pr"]).toBe("default");
+    expect(sources["merge-pr"]).toBe("default");
+    expect(Object.values(resolveLevels(undefined).sources)).toEqual(Array(7).fill("default"));
+  });
+
+  // spec: specfold-permissions#unattended-key-is-no-action
+  it("does not count the unattended key as an action", async () => {
+    const setting = { push: "ask", unattended: { push: "deny" } };
+    const { levels, sources, problems } = resolveLevels(setting);
+    expect(problems).toEqual([]);
+    expect(levels.push).toBe("ask");
+    expect(Object.keys(sources)).not.toContain("unattended");
+    const root = tempDir();
+    writeFileSync(
+      join(root, "specfold.yaml"),
+      "types: []\npermissions:\n  push: ask\n  unattended:\n    push: deny\n",
+    );
+    const result = await run(["permissions", "sync"], root);
+    expect(result.code).toBe(0);
+    expect(result.stdout).not.toContain("unattended:");
+    const settings = JSON.parse(readFileSync(join(root, ".claude/settings.json"), "utf8"));
+    expect(settings.permissions.ask).toEqual(expect.arrayContaining(rules("push")));
   });
 
   // spec: specfold-permissions#looser-force-push
