@@ -105,7 +105,7 @@ agent: implementer
   - Done when: `node scripts/specfold.mjs stats` names none of `AGENTS.md`, `openspec/config.yaml context` and `sf-questions` as over budget
 - [x] 7.5 Add the `Assumptions:` line to both PR templates
   - Done when: `diff .github/pull_request_template.md template/.github/pull_request_template.md` is empty
-- [ ] 7.6 Rewrite rule 1 of the knowledge profile's `AGENTS.md` for that profile and add the `Assumptions:` and `Open questions:` lines to its PR template
+- [x] 7.6 Rewrite rule 1 of the knowledge profile's `AGENTS.md` for that profile and add the `Assumptions:` and `Open questions:` lines to its PR template
   - Done when: `npx vitest run test/template-profiles.test.ts` passes and `grep -n "autonomy show" template/.specfold/profiles/knowledge/AGENTS.md` prints a line
 
 ## 8. Bundle and docs
