@@ -24,7 +24,7 @@ D1 SHALL fail when the running Node.js version is lower than 20.19.
 - **THEN** D1 is `ok` and names the version
 
 ### Requirement: D2 configuration
-D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, when its `profile` is neither `full` nor `knowledge`, naming the value, or when its `autonomy`, `permissions.unattended` or `queue` setting has an error, naming the key and the value.
+D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, when its `profile` is neither `full` nor `knowledge`, naming the value, or when its `autonomy`, `permissions.unattended`, `queue` or `plan_critic` setting has an error, naming the key and the value.
 
 #### Scenario: Broken configuration
 - **WHEN** `specfold.yaml` contains invalid YAML
@@ -45,6 +45,10 @@ D2 SHALL fail when no `specfold.yaml` is found from the current directory upward
 #### Scenario: Queue setting error
 - **WHEN** `specfold.yaml` sets `queue.low: 5` and `queue.high: 3`
 - **THEN** D2 fails naming `queue.low` and `5`
+
+#### Scenario: Plan critic setting error
+- **WHEN** `specfold.yaml` sets `plan_critic: 1`
+- **THEN** D2 fails naming `plan_critic` and `1`
 
 ### Requirement: D3 OpenSpec
 D3 SHALL run `<repository root>/node_modules/.bin/openspec --version` when that file exists, else `openspec --version` from the PATH, and fail when neither is available or the version does not satisfy `requires.openspec` in `specfold.yaml` (space-separated comparators such as `>=1.15 <2`, defaulting to `>=1.15 <2`). Without a `specfold.yaml`, the current directory SHALL stand in for the repository root. The message SHALL say which binary was used.
