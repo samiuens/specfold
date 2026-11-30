@@ -91,6 +91,8 @@ export interface Config {
   autonomy: AutonomySetting;
   /** `refresh.ignore`: globs of paths a merge may change without making a ready change stale (R7). */
   refreshIgnore: string[];
+  /** `queue.low` and `queue.high`: water marks of ready changes for the planning hints; 2 and 8 when unset. */
+  queue: { low: number; high: number };
 }
 
 export const DEFAULT_UPGRADE_MESSAGE = "chore: upgrade Specfold to v{version}";
@@ -161,6 +163,26 @@ function releaseSource(v: unknown): Config["source"] {
   return undefined;
 }
 
+/** `queue:` as water marks: non-negative integers, `low` at most `high`, 2 and 8 for a missing block or key. */
+function queueSetting(v: unknown): Config["queue"] {
+  if (v === undefined || v === null) return { low: 2, high: 8 };
+  if (!isRecord(v)) throw new EnvError(`${CONFIG_FILE}: 'queue' must be a mapping with low and high`);
+  const mark = (key: string, fallback: number): number => {
+    const value = v[key];
+    if (value === undefined) return fallback;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 0)
+      throw new EnvError(
+        `${CONFIG_FILE}: 'queue.${key}' must be a non-negative integer, not ${JSON.stringify(value)}`,
+      );
+    return value;
+  };
+  const low = mark("low", 2);
+  const high = mark("high", 8);
+  if (low > high)
+    throw new EnvError(`${CONFIG_FILE}: 'queue.low' (${low}) must be at most 'queue.high' (${high})`);
+  return { low, high };
+}
+
 const stringList = (v: unknown, key: string): string[] => {
   if (v === undefined) return [];
   if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) {
@@ -218,6 +240,7 @@ export function loadConfig(root: string): Config {
   if (!autonomy.setting) throw new EnvError(`${CONFIG_FILE}: ${autonomy.errors.join("; ")}`);
   const unattended = resolveUnattended(data.permissions).errors;
   if (unattended.length > 0) throw new EnvError(`${CONFIG_FILE}: ${unattended.join("; ")}`);
+  const queue = queueSetting(data.queue);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -264,6 +287,7 @@ export function loadConfig(root: string): Config {
     upgradeReminder: upgrade.reminder !== false,
     autonomy: autonomy.setting,
     refreshIgnore: stringList(refresh.ignore, "refresh.ignore"),
+    queue,
   };
 }
 
