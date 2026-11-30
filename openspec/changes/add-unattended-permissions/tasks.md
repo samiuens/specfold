@@ -89,10 +89,20 @@ agent: implementer
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [x] 6.2 Run `node scripts/specfold.mjs permissions sync` in the kit and commit the new `.claude/settings.unattended.json`, leaving `.claude/settings.json` unchanged
   - Done when: `node scripts/specfold.mjs permissions sync --check` exits 0 and `node scripts/specfold.mjs permissions show --unattended --json` lists seven actions with level `deny` and source `missing-block`
-- [ ] 6.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
-  - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
 
-## 7. Knowledge
+## 7. Upgrade fixtures
+
+```yaml
+files: [tools/specfold/upgrade-fixtures.mjs]
+depends: [2]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 7.1 Add `.claude/settings.unattended.json` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`
+  - Done when: `node tools/specfold/upgrade-fixtures.mjs` exits 0
+
+## 8. Knowledge
 
 ```yaml
 files: [knowledge/**]
@@ -101,10 +111,22 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 7.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/unattended-permissions-profile.md` with the considered options from its notes, and check `claude --settings` against Claude Code's docs before updating `/references/claude-code.md`
+- [ ] 8.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/unattended-permissions-profile.md` with the considered options from its notes, and check `claude --settings` against Claude Code's docs before updating `/references/claude-code.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-unattended-permissions` reports no K-rule errors
-- [ ] 7.2 Regenerate the indexes and add one log entry
+- [ ] 8.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
+
+## 9. CI run
+
+```yaml
+files: [.github/workflows/cli.yml]
+depends: [6, 7, 8]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 9.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
+  - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## Workflow follow-up
 
