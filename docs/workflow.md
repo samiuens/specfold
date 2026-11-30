@@ -80,6 +80,36 @@ Archive and sync go into the same PR as the code.
 
 Blocking findings fail the check; warnings go into the job summary and one PR comment. `gate` settings in `specfold.yaml` turn some rules up or down.
 
+## Unattended runs
+
+A host can work through ready changes without you. The queue is the set of ready changes on the default branch: after a change is marked ready, `sf-plan` and the planner offer a plan PR from `plan/<change>` (push and PR follow `permissions`), and the plan joins the queue when that PR merges. Changes are implemented on `feat/<change>`, branched from the default branch.
+
+**`specfold next`** names the next change and one action; it only reads and always exits 0:
+
+- `resume`: the change this checkout claimed, so a crashed run picks up where it stopped;
+- `park`: a `needs-refresh` change, with its R7 paths, to be parked with a question of category `scope`;
+- `run`: the first ready change in `status --ready` order whose `x-depends-on` are all archived;
+- `none`: nothing can start, with the reason.
+
+`next` skips a ready change while a branch `feat/<change>` exists locally or as `origin/feat/<change>`, and a `needs-refresh` change while `plan/<change>` does, because that change's run result lives on that branch. Delete the branch to hand the change back to the queue. `--json` prints `{ ok, action, change, reason, queue }`.
+
+**The claim.** `specfold next --claim` records the change it picks for `run`, its branch and the start time in `.specfold/run.json`, which is git-ignored; `specfold next --release` deletes it once the change has its PR or is parked. One runner works per repository.
+
+**Water marks.** `queue.low` and `queue.high` in `specfold.yaml` (defaults 2 and 8) count the ready changes. `specfold status` and `specfold next` print a hint below `low` (plan more) and at or above `high` (stop planning), and `sf-plan` warns at `high`. They are hints only and never block; `queue.low: 0` turns the low hint off.
+
+**The `sf-run` skill** is the loop, in a main session: fetch, `next`, fast-forward the default branch, claim, branch, implement the change as `sf-apply` does, verify, archive, sync, and log the retro as skipped (unattended). Then it does what `permissions.unattended` allows: push, open the PR, and merge with the first method the repository allows (rebase, squash, merge) once the checks pass, when `merge-pr` is `allow`. Without merge, the PR stays open and dependent changes wait for you. It releases the claim and starts again, until the queue is empty or the limit you gave (`--max <n>`) is reached, and reports each change's outcome at the end.
+
+Nobody answers during a run, so wherever an attended run would ask you, `sf-run` parks the change with a question and moves on:
+
+- an assumption or parked group with effect `ask`, under its category; a split proposal that changes scope, with `scope`;
+- verify findings still open after two fix rounds, and a merge conflict outside generated files, with `scope`;
+- `ask` for `push` or `open-pr`, or a repository that allows no merge method while `merge-pr` is `allow`, with `permissions`, before archive;
+- a stale plan, with `scope`, committed on a new `plan/<change>` branch.
+
+A parked run keeps its questions on `feat/<change>` (pushed only when `push` is `allow`); answer them there with `sf-questions`. `sf-run` never force-pushes, pushes tags, closes a PR or commits to the default branch.
+
+Start it in a session meant for unattended work; in Claude Code with `claude --settings .claude/settings.unattended.json`, which `specfold permissions sync` renders from `permissions.unattended`. Choose a permission mode that does not prompt, or the session stalls.
+
 ## Working in parallel
 
 - **Groups of one change** run in parallel up to your personal limit (`specfold parallel show`, `specfold parallel set <n>`). The limit lives in `.claude/settings.local.json` and is never committed.
