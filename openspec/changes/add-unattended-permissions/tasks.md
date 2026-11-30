@@ -99,7 +99,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 7.1 Add `.claude/settings.unattended.json` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`
+- [x] 7.1 Add `.claude/settings.unattended.json` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`
   - Done when: `node tools/specfold/upgrade-fixtures.mjs` exits 0
 
 ## 8. Knowledge
