@@ -20,7 +20,15 @@ afterEach(() => {
 const install = (root: string, o: Partial<InstallOptions> = {}) =>
   installKit({ root, from: TEMPLATE, tools: ["agents", "claude"], ...o });
 const read = (root: string, p: string) => readFileSync(join(root, p), "utf8");
-const KNOWLEDGE_SKILLS = ["sf-audit", "sf-capture", "sf-interview", "sf-lookup", "sf-migrate", "sf-upgrade"];
+const KNOWLEDGE_SKILLS = [
+  "sf-audit",
+  "sf-capture",
+  "sf-interview",
+  "sf-lookup",
+  "sf-migrate",
+  "sf-questions",
+  "sf-upgrade",
+];
 
 describe("migrate install: profile file set", () => {
   // spec: specfold-profile#full-install-unchanged
