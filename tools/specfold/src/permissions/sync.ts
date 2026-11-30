@@ -5,6 +5,7 @@ import { OMP_CONFIG } from "../omp/config.ts";
 import { CONFIG_FILE, type Config } from "../repo.ts";
 import { type OmpPlan, planOmpPermissions } from "./omp.ts";
 import { type Plan, planPermissions, SETTINGS_FILE } from "./render.ts";
+import { planUnattended, UNATTENDED_FILE } from "./unattended.ts";
 
 /** The raw `permissions` value of specfold.yaml; loadConfig has already checked that the file parses. */
 export function readPermissionsSetting(root: string): unknown {
@@ -13,6 +14,8 @@ export function readPermissionsSetting(root: string): unknown {
 }
 
 export interface SyncPlan extends Plan {
+  /** The plan for `.claude/settings.unattended.json`; its target is null without Claude Code. */
+  unattended: Plan;
   /** The plan for `.omp/config.yml`; undefined when `tools` does not list omp. */
   omp?: OmpPlan;
 }
@@ -26,16 +29,21 @@ function write(file: string, text: string): void {
 
 /**
  * Reads the setting and the settings files, plans the sync and writes it unless `check`. Nothing is written
- * when either file can't be read; a broken `.omp/config.yml` throws an environment error.
+ * when either Claude Code file can't be read; a broken `.omp/config.yml` throws an environment error.
  */
 export function syncPermissions(config: Config, check: boolean): SyncPlan {
   const file = join(config.root, SETTINGS_FILE);
+  const unattendedFile = join(config.root, UNATTENDED_FILE);
   const setting = readPermissionsSetting(config.root);
-  const plan: SyncPlan = planPermissions(setting, config.agentTargets, readText(file));
+  const plan: SyncPlan = {
+    ...planPermissions(setting, config.agentTargets, readText(file)),
+    unattended: planUnattended(setting, config.agentTargets, readText(unattendedFile)),
+  };
   const ompFile = join(config.root, OMP_CONFIG);
   if (config.tools.includes("omp")) plan.omp = planOmpPermissions(setting, readText(ompFile));
-  if (check || plan.conflict) return plan;
+  if (check || plan.conflict || plan.unattended.conflict) return plan;
   if (plan.text !== undefined) write(file, plan.text);
+  if (plan.unattended.text !== undefined) write(unattendedFile, plan.unattended.text);
   if (plan.omp?.text !== undefined) write(ompFile, plan.omp.text);
   return plan;
 }

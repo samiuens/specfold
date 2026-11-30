@@ -16,6 +16,8 @@ function repo(yaml = "types: [Decision]\n", settings?: string): string {
 
 const read = (root: string) => JSON.parse(readFileSync(join(root, ".claude/settings.json"), "utf8"));
 const ompText = (root: string) => readFileSync(join(root, ".omp/config.yml"), "utf8");
+const UNATTENDED = ".claude/settings.unattended.json";
+const readUnattended = (root: string) => JSON.parse(readFileSync(join(root, UNATTENDED), "utf8"));
 
 describe("permissions sync: command", () => {
   // spec: specfold-permissions#rules-written
@@ -192,5 +194,75 @@ describe("permissions sync: command", () => {
       target: ".omp/config.yml",
     });
     expect(out.changes.some((c: { to: string }) => c.to === "ask")).toBe(false);
+  });
+});
+
+describe("permissions sync: unattended rules file", () => {
+  // spec: specfold-permissions#no-unattended-block
+  it("denies every action without an unattended block", async () => {
+    const root = repo();
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    const { permissions } = readUnattended(root);
+    expect(permissions.deny).toHaveLength(15);
+    expect(permissions.deny).toContain("Bash(git push *)");
+    expect(permissions.deny).toContain("Bash(gh pr close *)");
+    expect(permissions.allow).toBeUndefined();
+    expect(permissions.ask).toBeUndefined();
+  });
+
+  // spec: specfold-permissions#action-not-set-in-the-block
+  it("denies an action the block leaves unset", async () => {
+    const root = repo(
+      "types: []\npermissions:\n  push: allow\n  open-pr: allow\n  unattended:\n    push: allow\n",
+    );
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    const { permissions } = readUnattended(root);
+    expect(permissions.allow).toEqual(["Bash(git push *)"]);
+    expect(permissions.deny).toContain("Bash(gh pr create *)");
+    expect(read(root).permissions.allow).toContain("Bash(gh pr create *)");
+  });
+
+  // spec: specfold-permissions#tighter-unattended-level
+  it("renders a tighter unattended level only into the unattended file", async () => {
+    const root = repo("types: []\npermissions:\n  push: allow\n  unattended:\n    push: ask\n");
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    expect(read(root).permissions.allow).toContain("Bash(git push *)");
+    expect(readUnattended(root).permissions.deny).toContain("Bash(git push *)");
+    expect(readUnattended(root).permissions.allow).toBeUndefined();
+  });
+
+  // spec: specfold-permissions#ask-rendered-as-deny
+  it("renders ask as a deny rule", async () => {
+    const root = repo("types: []\npermissions:\n  unattended:\n    open-pr: ask\n");
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    const { permissions } = readUnattended(root);
+    expect(permissions.deny).toContain("Bash(gh pr create *)");
+    expect(permissions.ask ?? []).not.toContain("Bash(gh pr create *)");
+  });
+
+  // spec: specfold-permissions#omp-only-without-unattended-rules
+  it("writes no unattended rules when omp is the only tool", async () => {
+    const root = repo(
+      "types: []\nagents:\n  targets: []\ntools: [agents, omp]\npermissions:\n  push: ask\n  unattended:\n    push: deny\n",
+    );
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    expect(existsSync(join(root, ".claude"))).toBe(false);
+    expect(parse(ompText(root)).bash.patterns).toContainEqual({ match: "git push *", approval: "prompt" });
+  });
+
+  // spec: specfold-permissions#team-rule-kept-in-the-unattended-file
+  it("keeps a team rule and every other key of the unattended file", async () => {
+    const root = repo();
+    mkdirSync(join(root, ".claude"));
+    writeFileSync(
+      join(root, UNATTENDED),
+      '{ "model": "opus", "permissions": { "deny": ["Bash(rm -rf:*)"], "defaultMode": "plan" } }\n',
+    );
+    expect((await run(["permissions", "sync"], root)).code).toBe(0);
+    const settings = readUnattended(root);
+    expect(settings.model).toBe("opus");
+    expect(settings.permissions.defaultMode).toBe("plan");
+    expect(settings.permissions.deny[0]).toBe("Bash(rm -rf:*)");
+    expect(settings.permissions.deny).toHaveLength(16);
   });
 });
