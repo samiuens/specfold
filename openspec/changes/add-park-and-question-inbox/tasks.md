@@ -25,7 +25,7 @@ agent: implementer
 
 - [x] 2.1 Add `specfold assumptions add`, enforcing the change's effective frame and refusing multi-line texts
   - Done when: `npx vitest run test/assumptions-command.test.ts` covers specfold-questions#first-assumption-written, specfold-questions#decided-assumption-logged, specfold-questions#unknown-category-in-an-assumption, specfold-questions#parked-category-refused and specfold-questions#ask-category-refused
-- [ ] 2.2 Refuse assumptions past `max_assumptions` and add the review question with `covers`
+- [x] 2.2 Refuse assumptions past `max_assumptions` and add the review question with `covers`
   - Done when: `npx vitest run test/assumptions-command.test.ts` covers specfold-questions#limit-reached, specfold-questions#review-question-already-open and specfold-questions#count-restarts-after-the-review
 - [ ] 2.3 Add `specfold assumptions list` with `--json` and `--markdown`
   - Done when: `npx vitest run test/assumptions-command.test.ts` covers specfold-questions#assumptions-as-json, specfold-questions#pr-section-with-assumptions and specfold-questions#pr-section-without-assumptions

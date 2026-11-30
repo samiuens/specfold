@@ -167,3 +167,84 @@ describe("specfold assumptions add", () => {
     expect(read(dir, LOG)).toBeUndefined();
   });
 });
+
+describe("assumption limit", () => {
+  const QUESTIONS = `${CHANGE}/questions.md`;
+  const limited = () => repo("autonomy:\n  level: balanced\n  max_assumptions: 2\n");
+
+  it("refuses the assumption past the limit and parks the change with a review question", async () => {
+    // spec: specfold-questions#limit-reached
+    const dir = limited();
+    expect((await add(dir)).code).toBe(0);
+    expect((await add(dir)).code).toBe(0);
+    const before = read(dir, LOG);
+    const r = await add(dir, "naming", ["--json"]);
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.stdout)).toMatchObject({ ok: false, review: "Q1" });
+    expect(read(dir, LOG)).toBe(before);
+    expect(before).not.toContain("## A3");
+    const q = block(read(dir, QUESTIONS) ?? "", "Q1");
+    expect(q).toMatchObject({
+      category: "assumptions",
+      owner: "user",
+      task: "none",
+      covers: "A2",
+      options: ["continue", "revise"],
+      recommendation: null,
+      answer: null,
+      answered_at: null,
+    });
+    expect(q.question).toContain("A1");
+    expect(q.question).toContain("A2");
+  });
+
+  it("adds no second review question while one is open", async () => {
+    // spec: specfold-questions#review-question-already-open
+    const dir = limited();
+    await add(dir);
+    await add(dir);
+    await add(dir);
+    const before = read(dir, QUESTIONS);
+    const r = await add(dir);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toContain("Q1");
+    expect(read(dir, QUESTIONS)).toBe(before);
+  });
+
+  it("restarts the count once the review question is answered", async () => {
+    // spec: specfold-questions#count-restarts-after-the-review
+    const dir = limited();
+    await add(dir);
+    await add(dir);
+    await add(dir);
+    const path = join(dir, QUESTIONS);
+    writeFileSync(
+      path,
+      readFileSync(path, "utf8").replace(
+        "answer: null\nanswered_at: null",
+        "answer: continue\nanswered_at: 2026-11-30T10:00:00+01:00",
+      ),
+    );
+    const r = await add(dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("A3");
+    const text = read(dir, LOG) ?? "";
+    for (const id of ["A1", "A2", "A3"]) expect(text).toContain(`## ${id}\n`);
+    expect((await add(dir)).code).toBe(0);
+    const again = await add(dir);
+    expect(again.code).toBe(1);
+    const q2 = block(read(dir, QUESTIONS) ?? "", "Q2");
+    expect(q2).toMatchObject({ category: "assumptions", covers: "A4" });
+    expect(q2.question).toContain("A3, A4");
+    expect(q2.question).not.toContain("A1");
+  });
+
+  it("stops with an environment error when questions.md is malformed", async () => {
+    const dir = limited();
+    writeFileSync(join(dir, QUESTIONS), "# Questions\n\n## Q2\n");
+    const r = await add(dir);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain(`${QUESTIONS}:3`);
+    expect(read(dir, LOG)).toBeUndefined();
+  });
+});
