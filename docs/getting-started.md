@@ -75,6 +75,8 @@ Commit it all. The gate blocks merges only once `specfold-gate` is a required ch
 
 After a change, run `node scripts/specfold.mjs permissions sync` and commit `.claude/settings.json`. The sync owns only the rules it generates and keeps your own rules, hooks and keys; `--check` reports drift, and so does `specfold doctor` (D8). `AGENTS.md` carries the same rule for every other tool. The rules match the usual `git push` and `gh pr` commands, not every way to write them (`git -C . push` slips through), so treat them as a guard rail, not a security boundary.
 
+`permissions.unattended` is a second profile for runs without a user, such as a queue runner working through ready changes. It takes the same actions and levels, and each level must be at least as strict as the one in `permissions`; a looser one is a settings error. There `ask` parks the change, because nobody can answer, and without the block, or for an action it leaves out, the level is `deny`, so branches stay local until you opt in. `node scripts/specfold.mjs permissions show --unattended` prints each action's effective level and where it comes from (`--json` for scripts). `permissions sync` also writes `.claude/settings.unattended.json`, with `ask` and `deny` both rendered as deny rules; commit it and start unattended runs with `claude --settings .claude/settings.unattended.json`. Other tools get no extra file.
+
 ## The first change
 
 In Claude Code:
