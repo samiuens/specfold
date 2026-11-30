@@ -9,7 +9,7 @@ scenarios: [specfold-permissions#no-permissions-key, specfold-permissions#unknow
 agent: implementer
 ```
 
-- [ ] 1.1 Make `resolveLevels` in `render.ts` skip the key `unattended` and return `sources` per action (`specfold.yaml` or `default`), exporting the `Source` type with `missing-block`
+- [x] 1.1 Make `resolveLevels` in `render.ts` skip the key `unattended` and return `sources` per action (`specfold.yaml` or `default`), exporting the `Source` type with `missing-block`
   - Done when: `npx vitest run test/permissions-render.test.ts` covers specfold-permissions#no-permissions-key, specfold-permissions#unknown-action, specfold-permissions#unknown-level and specfold-permissions#unattended-key-is-no-action
 - [ ] 1.2 Add `permissions/unattended.ts` with `UNATTENDED_FILE` and `resolveUnattended`: `deny` with source `missing-block` without a block or for `null`, `deny` with source `default` for an action not set in the block, and the five errors of design.md in their order and wording
   - Done when: `npx vitest run test/permissions-unattended.test.ts` covers each default, each error message and an invalid attended entry counting as `ask`

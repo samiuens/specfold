@@ -25,18 +25,34 @@ export type Desired = Record<Level, string[]>;
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const strictness: Record<Level, number> = { allow: 0, ask: 1, deny: 2 };
+/** The rank of a level; a higher one is stricter. */
+export const strictness: Record<Level, number> = { allow: 0, ask: 1, deny: 2 };
 
-/** The level of every action from the raw `permissions` value, or the problems that make it invalid. */
-export function resolveLevels(setting: unknown): { levels: Record<ActionName, Level>; problems: Problem[] } {
+/**
+ * Where a level comes from: set in `specfold.yaml`, the default of an action left unset, or, for the
+ * unattended profile only, the default of a missing `permissions.unattended` block.
+ */
+export type Source = "specfold.yaml" | "default" | "missing-block";
+
+/**
+ * The level and source of every action from the raw `permissions` value, or the problems that make it
+ * invalid. The key `unattended` is the unattended profile, not an action; `resolveUnattended` reads it.
+ */
+export function resolveLevels(setting: unknown): {
+  levels: Record<ActionName, Level>;
+  sources: Record<ActionName, Source>;
+  problems: Problem[];
+} {
   const levels = Object.fromEntries(ACTIONS.map((a) => [a, "ask"])) as Record<ActionName, Level>;
+  const sources = Object.fromEntries(ACTIONS.map((a) => [a, "default"])) as Record<ActionName, Source>;
   const problems: Problem[] = [];
-  if (setting === undefined || setting === null) return { levels, problems };
+  if (setting === undefined || setting === null) return { levels, sources, problems };
   if (!isRecord(setting)) {
     problems.push({ action: "permissions", message: "'permissions' must map action names to a level" });
-    return { levels, problems };
+    return { levels, sources, problems };
   }
   for (const [name, level] of Object.entries(setting)) {
+    if (name === "unattended") continue;
     if (!(ACTIONS as readonly string[]).includes(name)) {
       problems.push({
         action: name,
@@ -49,6 +65,7 @@ export function resolveLevels(setting: unknown): { levels: Record<ActionName, Le
       });
     } else {
       levels[name as ActionName] = level as Level;
+      sources[name as ActionName] = "specfold.yaml";
     }
   }
   for (const action of ACTION_TABLE) {
@@ -61,7 +78,7 @@ export function resolveLevels(setting: unknown): { levels: Record<ActionName, Le
         message: `'${action.name}: ${own}' is looser than '${action.parent}: ${parent}'; the ${action.parent} rule matches it too, so set it to ${parent} or stricter`,
       });
   }
-  return { levels, problems };
+  return { levels, sources, problems };
 }
 
 /** The owned patterns per list, in the order of the action table. */
