@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type DoctorEnv, runChecks, satisfies } from "../src/doctor/checks.ts";
-import { syncPermissions } from "../src/permissions/sync.ts";
+import { planPermissions } from "../src/permissions/render.ts";
+import { readPermissionsSetting } from "../src/permissions/sync.ts";
+import { planUnattended } from "../src/permissions/unattended.ts";
 import { loadConfig } from "../src/repo.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -21,6 +23,16 @@ const healthy = {
   "git config --get core.hooksPath": ".specfold/hooks\n",
 };
 
+/** Writes the rules of `.claude/settings.json` and, unless `attendedOnly`, `.claude/settings.unattended.json` as `permissions sync` would. */
+function renderPermissions(root: string, attendedOnly = false): void {
+  const { agentTargets } = loadConfig(root);
+  const setting = readPermissionsSetting(root);
+  const plans = [planPermissions(setting, agentTargets, undefined)];
+  if (!attendedOnly) plans.push(planUnattended(setting, agentTargets, undefined));
+  mkdirSync(join(root, ".claude"), { recursive: true });
+  for (const plan of plans) if (plan.target && plan.text) writeFileSync(join(root, plan.target), plan.text);
+}
+
 const check = (checks: ReturnType<typeof runChecks>, id: string) => checks.find((c) => c.id === id);
 
 describe("doctor: checks", () => {
@@ -34,7 +46,7 @@ describe("doctor: checks", () => {
 
   it("is all ok in a healthy repository", () => {
     const repo = tempDir("valid");
-    syncPermissions(loadConfig(repo), false);
+    renderPermissions(repo);
     expect(runChecks(env(repo, healthy)).map((c) => c.status)).toEqual([
       "ok",
       "ok",
@@ -87,6 +99,19 @@ describe("doctor: checks", () => {
     const d2 = check(runChecks(env(repo, healthy)), "D2");
     expect(d2?.status).toBe("fail");
     expect(d2?.message).toContain("secrets");
+  });
+
+  // spec: specfold-doctor#unattended-setting-error
+  it("D2 fails on a looser unattended level, naming the key and the level", () => {
+    const repo = tempDir("valid");
+    writeFileSync(
+      join(repo, "specfold.yaml"),
+      `${readFileSync(join(repo, "specfold.yaml"), "utf8")}permissions:\n  push: ask\n  unattended:\n    push: allow\n`,
+    );
+    const d2 = check(runChecks(env(repo, healthy)), "D2");
+    expect(d2?.status).toBe("fail");
+    expect(d2?.message).toContain("permissions.unattended.push");
+    expect(d2?.message).toContain("allow");
   });
 
   // spec: specfold-doctor#knowledge-repository-without-openspec
@@ -259,10 +284,14 @@ describe("doctor: checks", () => {
     // spec: specfold-doctor#rules-out-of-date
     it("warns when the rendered rules are out of date", () => {
       const root = repo("");
-      syncPermissions(loadConfig(root), false);
+      renderPermissions(root);
       writeFileSync(join(root, "specfold.yaml"), "types: [Decision]\npermissions:\n  open-pr: allow\n");
       const d8 = check(runChecks(env(root, healthy)), "D8");
-      expect(d8).toMatchObject({ status: "warn", fix: "node scripts/specfold.mjs permissions sync" });
+      expect(d8).toMatchObject({
+        status: "warn",
+        message: "1 agent permission rule in .claude/settings.json out of date",
+        fix: "node scripts/specfold.mjs permissions sync",
+      });
     });
 
     // spec: specfold-doctor#invalid-setting
@@ -281,11 +310,60 @@ describe("doctor: checks", () => {
       expect(d8).toMatchObject({ status: "ok", message: "agent permissions: no tool needs rendered rules" });
     });
 
+    // spec: specfold-doctor#unattended-rules-missing
+    it("warns when the unattended rules are missing", () => {
+      const root = repo("");
+      renderPermissions(root, true);
+      const d8 = check(runChecks(env(root, healthy)), "D8");
+      expect(d8).toMatchObject({
+        status: "warn",
+        message: expect.stringMatching(
+          /^\d+ agent permission rules in \.claude\/settings\.unattended\.json out of date$/,
+        ),
+        fix: "node scripts/specfold.mjs permissions sync",
+      });
+    });
+
+    it("counts the out-of-date rules of both files", () => {
+      const root = repo("");
+      mkdirSync(join(root, ".claude"));
+      writeFileSync(join(root, ".claude/settings.json"), "{}\n");
+      writeFileSync(join(root, ".claude/settings.unattended.json"), "{}\n");
+      const d8 = check(runChecks(env(root, healthy)), "D8");
+      expect(d8?.message).toMatch(
+        /^\d+ agent permission rules in \.claude\/settings\.json and \.claude\/settings\.unattended\.json out of date$/,
+      );
+    });
+
+    it("is ok when both files follow the setting", () => {
+      const root = repo("permissions:\n  push: allow\n  unattended:\n    push: ask\n");
+      renderPermissions(root);
+      expect(check(runChecks(env(root, healthy)), "D8")).toMatchObject({
+        status: "ok",
+        message:
+          "agent permissions in .claude/settings.json and .claude/settings.unattended.json follow specfold.yaml",
+      });
+    });
+
     it("warns when the settings file is broken", () => {
       const root = repo("");
       mkdirSync(join(root, ".claude"));
       writeFileSync(join(root, ".claude/settings.json"), "{");
-      expect(check(runChecks(env(root, healthy)), "D8")?.status).toBe("warn");
+      expect(check(runChecks(env(root, healthy)), "D8")).toMatchObject({
+        status: "warn",
+        message: "agent permissions not checked: .claude/settings.json is not valid JSON",
+      });
+    });
+
+    it("warns naming the unattended file when it is broken", () => {
+      const root = repo("");
+      renderPermissions(root, true);
+      writeFileSync(join(root, ".claude/settings.unattended.json"), "[]");
+      expect(check(runChecks(env(root, healthy)), "D8")).toMatchObject({
+        status: "warn",
+        message: "agent permissions not checked: .claude/settings.unattended.json is not a JSON object",
+        fix: "fix .claude/settings.unattended.json so it parses, then run node scripts/specfold.mjs permissions sync",
+      });
     });
   });
 });
