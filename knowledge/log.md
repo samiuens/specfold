@@ -3,6 +3,7 @@
 ## 2026-12-01
 
 * **Change**: add-plan-critic: created 2, updated 5, deprecated 0 (the plan critic, drafted before archive)
+* **Change**: 2026-12-01-add-plan-critic: created 2, updated 5, deprecated 0
 
 ## 2026-11-30
 

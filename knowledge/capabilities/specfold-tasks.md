@@ -3,7 +3,7 @@ type: Capability
 title: specfold tasks
 description: Why tasks.md is a checked breakdown of task groups, and where the contract for tasks check, status and resume lives.
 status: draft
-change: 2026-11-30-add-queue-runner
+change: 2026-12-01-add-plan-critic
 resource: ../../openspec/specs/specfold-tasks/spec.md
 spec: openspec/specs/specfold-tasks/spec.md
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T17:50:02+01:00 }
@@ -34,6 +34,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/proposal.md
   - id: design-2026-11-30-add-queue-runner
     resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/design.md
+  - id: proposal-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/proposal.md
+  - id: design-2026-12-01-add-plan-critic
+    resource: ../../openspec/changes/archive/2026-12-01-add-plan-critic/design.md
 ---
 
 # Why
