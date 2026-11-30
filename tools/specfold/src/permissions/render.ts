@@ -133,7 +133,7 @@ export function applyRules(settings: Record<string, unknown>, desired: Desired):
 }
 
 export interface Plan {
-  /** `.claude/settings.json`, or null when no tool needs rendered rules. */
+  /** The settings file to write, or null when no tool needs rendered rules. */
   target: string | null;
   problems: Problem[];
   changes: Change[];
@@ -152,18 +152,31 @@ export function planPermissions(
   const { levels, problems } = resolveLevels(setting);
   const target = agentTargets.includes(CLAUDE_TARGET) ? SETTINGS_FILE : null;
   if (problems.length > 0 || target === null) return { target, problems, changes: [] };
+  return planFile(target, desiredRules(levels), settingsText);
+}
+
+/**
+ * Plans one Claude Code settings file from its current text (undefined when it is missing): the owned
+ * patterns move into their lists of `desired`, every other key and rule stays.
+ */
+export function planFile(target: string, desired: Desired, text: string | undefined): Plan {
   let settings: unknown = {};
-  if (settingsText !== undefined) {
+  if (text !== undefined) {
     try {
-      settings = JSON.parse(settingsText);
+      settings = JSON.parse(text);
     } catch {
-      return { target, problems, changes: [], conflict: "is not valid JSON" };
+      return { target, problems: [], changes: [], conflict: "is not valid JSON" };
     }
   }
-  if (!isRecord(settings)) return { target, problems, changes: [], conflict: "is not a JSON object" };
-  const result = applyRules(settings, desiredRules(levels));
-  if ("conflict" in result) return { target, problems, changes: [], conflict: result.conflict };
+  if (!isRecord(settings)) return { target, problems: [], changes: [], conflict: "is not a JSON object" };
+  const result = applyRules(settings, desired);
+  if ("conflict" in result) return { target, problems: [], changes: [], conflict: result.conflict };
   if (result.changes.length === 0 || isDeepStrictEqual(result.settings, settings))
-    return { target, problems, changes: result.changes };
-  return { target, problems, changes: result.changes, text: `${JSON.stringify(result.settings, null, 2)}\n` };
+    return { target, problems: [], changes: result.changes };
+  return {
+    target,
+    problems: [],
+    changes: result.changes,
+    text: `${JSON.stringify(result.settings, null, 2)}\n`,
+  };
 }

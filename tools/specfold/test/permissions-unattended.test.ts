@@ -1,8 +1,8 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACTIONS } from "../src/permissions/actions.ts";
-import { resolveUnattended } from "../src/permissions/unattended.ts";
+import { ACTION_TABLE, ACTIONS } from "../src/permissions/actions.ts";
+import { planUnattended, resolveUnattended, UNATTENDED_FILE } from "../src/permissions/unattended.ts";
 import { run, tempDir } from "./helpers.ts";
 
 const every = <T>(value: T) => Object.fromEntries(ACTIONS.map((a) => [a, value]));
@@ -139,5 +139,65 @@ describe("permissions: unattended settings errors", () => {
     expect(result.code).toBe(2);
     expect(result.stderr).toContain("an unknown action; known actions: ");
     expect(result.stderr).toContain("; 'permissions.unattended.push' has level 'sometimes'");
+  });
+});
+
+describe("permissions: unattended file", () => {
+  const claude = [".claude/skills"];
+  const rules = (name: string) => ACTION_TABLE.find((a) => a.name === name)?.patterns ?? [];
+  const all = ACTION_TABLE.flatMap((a) => a.patterns);
+
+  it("renders ask and deny both as deny rules and allow as allow rules", () => {
+    const setting = { push: "allow", "open-pr": "allow", unattended: { push: "allow", "open-pr": "ask" } };
+    const plan = planUnattended(setting, claude, undefined);
+    expect(plan.target).toBe(UNATTENDED_FILE);
+    const permissions = JSON.parse(plan.text ?? "").permissions;
+    expect(permissions.allow).toEqual(rules("push"));
+    expect(permissions.ask).toBeUndefined();
+    expect(permissions.deny).toEqual(all.filter((p) => !rules("push").includes(p)));
+  });
+
+  it("denies every action without a block", () => {
+    const plan = planUnattended({ push: "allow" }, claude, undefined);
+    expect(JSON.parse(plan.text ?? "").permissions).toEqual({ deny: all });
+  });
+
+  it("moves an owned pattern from ask to deny and keeps a foreign rule in place", () => {
+    const text = `${JSON.stringify({ permissions: { ask: ["Bash(rm *)", "Bash(git push *)"] } })}\n`;
+    const plan = planUnattended({}, claude, text);
+    expect(plan.changes).toContainEqual({ pattern: "Bash(git push *)", from: "ask", to: "deny" });
+    const permissions = JSON.parse(plan.text ?? "").permissions;
+    expect(permissions.ask).toEqual(["Bash(rm *)"]);
+    expect(permissions.deny).toEqual(all);
+  });
+
+  it("reports a file that is not JSON as a conflict and plans no text", () => {
+    const plan = planUnattended({}, claude, "{ nope");
+    expect(plan.conflict).toBe("is not valid JSON");
+    expect(plan.text).toBeUndefined();
+  });
+
+  it("plans no target without Claude Code", () => {
+    expect(planUnattended({}, [".opencode/skills"], undefined)).toEqual({
+      target: null,
+      problems: [],
+      changes: [],
+    });
+  });
+
+  it("plans nothing for an invalid permissions value or block", () => {
+    const attended = planUnattended({ push: "sometimes" }, claude, undefined);
+    expect(attended.problems).toEqual([
+      { action: "push", message: expect.stringContaining("allow, ask, deny") },
+    ]);
+    expect(attended.text).toBeUndefined();
+    const block = planUnattended({ unattended: "deny" }, claude, undefined);
+    expect(block.problems).toEqual([
+      {
+        action: "permissions.unattended",
+        message: "'permissions.unattended' must map action names to a level",
+      },
+    ]);
+    expect(block.text).toBeUndefined();
   });
 });
