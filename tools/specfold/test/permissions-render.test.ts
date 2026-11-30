@@ -2,7 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTION_TABLE } from "../src/permissions/actions.ts";
-import { applyRules, desiredRules, planPermissions, resolveLevels } from "../src/permissions/render.ts";
+import {
+  applyRules,
+  desiredRules,
+  planFile,
+  planPermissions,
+  resolveLevels,
+} from "../src/permissions/render.ts";
 import { run, tempDir } from "./helpers.ts";
 
 const rules = (name: string) => ACTION_TABLE.find((a) => a.name === name)?.patterns ?? [];
@@ -152,6 +158,38 @@ describe("permissions: apply", () => {
   it("plans nothing to write when no tool needs rendered rules", () => {
     expect(planPermissions({}, [".opencode/skills"], undefined)).toEqual({
       target: null,
+      problems: [],
+      changes: [],
+    });
+  });
+});
+
+describe("permissions: plan one file", () => {
+  const desired = { allow: [], ask: [], deny: ["Bash(git push *)"] };
+
+  it("moves an owned pattern and keeps a foreign rule in place", () => {
+    const text = '{ "permissions": { "ask": ["Bash(git push *)", "Bash(rm *)"], "deny": ["Read(x)"] } }\n';
+    const plan = planFile(".claude/x.json", desired, text);
+    expect(plan.changes).toEqual([{ pattern: "Bash(git push *)", from: "ask", to: "deny" }]);
+    expect(JSON.parse(plan.text ?? "")).toEqual({
+      permissions: { ask: ["Bash(rm *)"], deny: ["Read(x)", "Bash(git push *)"] },
+    });
+  });
+
+  it("reports a file that is not JSON or not an object as a conflict", () => {
+    expect(planFile(".claude/x.json", desired, "{ nope")).toEqual({
+      target: ".claude/x.json",
+      problems: [],
+      changes: [],
+      conflict: "is not valid JSON",
+    });
+    expect(planFile(".claude/x.json", desired, "[]").conflict).toBe("is not a JSON object");
+  });
+
+  it("plans no text when nothing changes", () => {
+    const text = '{\n  "permissions": {\n    "deny": [\n      "Bash(git push *)"\n    ]\n  }\n}\n';
+    expect(planFile(".claude/x.json", desired, text)).toEqual({
+      target: ".claude/x.json",
       problems: [],
       changes: [],
     });

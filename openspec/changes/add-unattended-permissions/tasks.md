@@ -15,7 +15,7 @@ agent: implementer
   - Done when: `npx vitest run test/permissions-unattended.test.ts` covers each default, each error message and an invalid attended entry counting as `ask`
 - [x] 1.3 Reject a broken block in `loadConfig` with one `EnvError` joining the errors, after the `autonomy` check, without a new `Config` field
   - Done when: `npx vitest run test/permissions-unattended.test.ts` covers specfold-permissions#looser-unattended-level, specfold-permissions#looser-sub-action-in-the-block, specfold-permissions#unknown-unattended-action and specfold-permissions#unattended-block-that-is-not-a-mapping through the CLI
-- [ ] 1.4 Extract `planFile` from `planPermissions`, and add `unattendedRules` and `planUnattended` as design.md "Rendering" describes (no target without `.claude/skills`, the attended problems, `ask` and `deny` both in `deny`)
+- [x] 1.4 Extract `planFile` from `planPermissions`, and add `unattendedRules` and `planUnattended` as design.md "Rendering" describes (no target without `.claude/skills`, the attended problems, `ask` and `deny` both in `deny`)
   - Done when: `npx vitest run test/permissions-render.test.ts test/permissions-unattended.test.ts` passes with tests for an owned pattern moving from `ask` to `deny`, a foreign rule kept in place and a file that is not JSON, and `npm run check` in `tools/specfold` passes
 
 ## 2. Sync and show command

@@ -1,5 +1,15 @@
 import { ACTION_TABLE, ACTIONS, type ActionName } from "./actions.ts";
-import { LEVELS, type Level, resolveLevels, type Source, strictness } from "./render.ts";
+import {
+  CLAUDE_TARGET,
+  type Desired,
+  LEVELS,
+  type Level,
+  type Plan,
+  planFile,
+  resolveLevels,
+  type Source,
+  strictness,
+} from "./render.ts";
 
 // see knowledge: /decisions/agent-permissions.md
 // Imports render.ts and actions.ts only, so repo.ts can import it without a cycle.
@@ -65,4 +75,34 @@ export function resolveUnattended(setting: unknown): {
       );
   }
   return { levels, sources, errors: [...unknownActions, ...unknownLevels, ...looser, ...subLooser] };
+}
+
+/**
+ * The owned patterns per list of the unattended file, in the order of the action table: `allow` actions
+ * in `allow`, `ask` and `deny` actions both in `deny`, because nobody answers a prompt in an unattended run.
+ */
+export function unattendedRules(levels: Record<ActionName, Level>): Desired {
+  const desired: Desired = { allow: [], ask: [], deny: [] };
+  for (const action of ACTION_TABLE)
+    desired[levels[action.name] === "allow" ? "allow" : "deny"].push(...action.patterns);
+  return desired;
+}
+
+/**
+ * Plans `.claude/settings.unattended.json` without I/O: `text` is the current file, undefined when it is
+ * missing. Nothing is planned without Claude Code, or when `permissions` or its block is invalid.
+ */
+export function planUnattended(setting: unknown, agentTargets: string[], text: string | undefined): Plan {
+  const target = agentTargets.includes(CLAUDE_TARGET) ? UNATTENDED_FILE : null;
+  if (target === null) return { target, problems: [], changes: [] };
+  const { problems } = resolveLevels(setting);
+  if (problems.length > 0) return { target, problems, changes: [] };
+  const { levels, errors } = resolveUnattended(setting);
+  if (errors.length > 0)
+    return {
+      target,
+      problems: errors.map((message) => ({ action: "permissions.unattended", message })),
+      changes: [],
+    };
+  return planFile(target, unattendedRules(levels), text);
 }
