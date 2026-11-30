@@ -230,10 +230,14 @@ export const g5: GateRule = (ctx) =>
     fs.filter((f) => f.rule.startsWith("K")).map((f) => fromChange("G5", f)),
   );
 
-/** G13: brief rule errors of every touched active change. */
+/** G13: brief rule errors of every touched active change; agent latitude errors (B5) only warn. */
 export const g13: GateRule = (ctx) =>
   touchedChanges(ctx).flatMap((fs) =>
-    fs.filter((f) => f.rule.startsWith("B")).map((f) => fromChange("G13", f)),
+    fs
+      .filter((f) => f.rule.startsWith("B"))
+      .map((f) =>
+        f.rule === "B5" ? { ...fromChange("G13", f), effect: "warn" as const } : fromChange("G13", f),
+      ),
   );
 
 /** G18: `specfold tasks check <change> --base <ref>` for every touched active change with a tasks.md. */
