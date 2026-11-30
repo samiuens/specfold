@@ -15,6 +15,7 @@ A host should work through a queue of ready changes without the user. Before tha
 | Q7 | Where are setting errors reported? | Like the other settings: the loader rejects them and `doctor` D2 reports them. | user |
 | Q8 | Does this change deviate from the repository frame? | No; the repository level is `off`, so every category is asked live. | user |
 | Q9 | What happens to several runners on several machines working one queue? | It becomes a backlog item. | user |
+| Q10 | Are the choices made while writing the specs accepted? | Yes: an action missing from the block is `deny` and a bare `unattended:` counts as no block; `allow` is also rendered as an allow rule in the unattended file; only a broken unattended block is a loader error, and D8 checks the new file; `init` and `migrate install` report the file, which is committed but neither shipped nor tracked in the manifest; the template and the kit only gain a commented example; `permissions show --json` returns `{ok, unattended, actions, problems}` with sources `specfold.yaml`, `default` and `missing-block`; `AGENTS.md` stays unchanged. | user |
 
 ## Out of scope
 
