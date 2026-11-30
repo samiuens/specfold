@@ -39,7 +39,7 @@ agent: implementer
 ## 3. Refresh in change check
 
 ```yaml
-files: [tools/specfold/src/change/command.ts, tools/specfold/test/change-check.test.ts]
+files: [tools/specfold/src/change/command.ts, tools/specfold/test/change-check.test.ts, tools/specfold/src/change/ready.ts]
 depends: [2]
 scenarios: [specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#refresh-without-mark, specfold-change-check#json-output, specfold-change-check#clone-without-origin, specfold-change-check#refresh-after-merging-the-default-branch, specfold-change-check#refresh-without-a-new-merge-base]
 agent: implementer
@@ -47,7 +47,7 @@ agent: implementer
 
 - [x] 3.1 Name R1-R7 in `checkChangeReady`, pass `marking` with `--mark`, and print ready-rule warning lines without `--json`
   - Done when: `npx vitest run test/change-check.test.ts` covers specfold-change-check#clean-change, specfold-change-check#unknown-change, specfold-change-check#mark-without-ready, specfold-change-check#json-output and specfold-change-check#clone-without-origin
-- [ ] 3.2 Add `--refresh` to the usage line: a usage error without `--mark`, the refusal when the merge base has not moved, else the check against the new merge base and the rewritten `x-base` and `x-ready`
+- [ ] 3.2 Add `--refresh` to the usage line: a usage error without `--mark`, the refusal when the merge base has not moved, else the check against the new merge base and the rewritten `x-base` and `x-ready`. In `change/ready.ts`, change only two things: add the `ReadyOptions` field `refreshing?: boolean` (when true, `opts.base` replaces a recorded `x-base` for R4 and R7) and the `base` line of `checkReady` that applies it
   - Done when: `npx vitest run test/change-check.test.ts` covers specfold-change-check#refresh-without-mark, specfold-change-check#refresh-after-merging-the-default-branch and specfold-change-check#refresh-without-a-new-merge-base
 
 ## 4. Needs-refresh state in status
