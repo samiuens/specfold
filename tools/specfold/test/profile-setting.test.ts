@@ -50,6 +50,7 @@ describe("profile file set", () => {
     expect(profileFiles(paths, "full")).toEqual(paths);
   });
 
+  // spec: specfold-profile#runner-skill-left-out
   it("drops the OpenSpec paths for knowledge", () => {
     expect(profileFiles(paths, "knowledge")).toEqual([
       "scripts/specfold.mjs",
