@@ -3,8 +3,8 @@ type: Reference
 title: Claude Code features Specfold relies on
 description: Skills, hooks, question tool, subagents, plan mode, worktrees, permission rules and claude --settings, as documented on 2026-10-26, 2026-11-04 and 2026-11-30.
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T08:34:50+01:00 }
-stale_after: 2026-11-25T00:00:00+01:00
+generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:00:00+01:00 }
+stale_after: 2026-12-30T00:00:00+01:00
 sources:
   - id: skills
     resource: https://code.claude.com/docs/en/skills.md
@@ -38,7 +38,7 @@ sources:
 
 # Hooks
 
-- Events include `SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, `WorktreeCreate` and others (33 in total).[^hooks]
+- Events include `SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, `WorktreeCreate` and others (34 in total as of 2026-11-30).[^hooks]
 - `SessionStart`: plain stdout is added to context.
 - `PostToolUse`: exit 2 shows stderr to Claude; the tool has already run.
 - `Stop`: exit 2, or JSON `decision: "block"` with a `reason`, keeps Claude working. After 8 consecutive blocks the next one is overridden (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`).
@@ -46,8 +46,8 @@ sources:
 
 # Questions
 
-- `AskUserQuestion`: 1-4 questions per call, 2-4 options each, header up to 12 characters, optional `multiSelect`, an automatic "Other" for free text.[^tools]
-- `askUserQuestionTimeout` (`60s`, `5m`, `10m`; off by default) closes a question and tells Claude the user may be away, so it continues on its own judgment. It does not apply to plan approval.
+- `AskUserQuestion` asks multiple-choice questions; the user picks an option or types free text through an automatic "Other" row or a notes field.[^tools] The question and option limits are no longer stated on the tools page (checked 2026-11-30).
+- `askUserQuestionTimeout` (`60s`, `5m`, `10m`; off by default) closes a question and tells Claude the user may be away, so it continues on its own judgment. It does not apply to plan approval or other permission prompts, and its timer never starts in background sessions, screen reader mode or Remote Control sessions.
 
 # Subagents and plan mode
 
