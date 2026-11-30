@@ -221,7 +221,7 @@ Rules T10 and T11 SHALL read the files of task commits relative to the directory
 - **THEN** task 2.1 is marked `[done]`, task 2.2 is not, and the packet says to start at the first open task
 
 ### Requirement: Change states
-Each active change SHALL have one state: `parked` while it is parked, else `done` when every task of its `tasks.md` is ticked, `in-progress` when some are, `ready` when none is and it carries `x-ready` and passes `specfold change check <change> --ready`, and `planning` otherwise. A change that carries `x-ready` but fails the ready check SHALL show `planning` with the note `ready marker fails:` and the failing rule ids.
+Each active change SHALL have one state: `parked` while it is parked, else `done` when every task of its `tasks.md` is ticked, `in-progress` when some are; when none is and it carries `x-ready`, `needs-refresh` when `specfold change check <change> --ready` reports an `R7` error, `ready` when it reports no error, else `planning`; and `planning` otherwise. A marked change that fails the ready check SHALL show the note `ready marker fails:` and the failing rule ids.
 
 #### Scenario: States per change
 - **WHEN** change `a` has 2 of 4 tasks ticked, change `b` has no `tasks.md`, and change `c` carries `x-ready`, passes the ready check and has no task ticked
@@ -234,6 +234,14 @@ Each active change SHALL have one state: `parked` while it is parked, else `done
 #### Scenario: Parked before in progress
 - **WHEN** change `a` has 2 of 4 tasks ticked and its `questions.md` holds one open question
 - **THEN** `specfold status --json` gives `a` state `parked`
+
+#### Scenario: Stale plan needs refresh
+- **WHEN** change `c` carries `x-ready`, has no task ticked, and a commit on `origin/main` after its `x-base` changes a file its group 1 owns
+- **THEN** `specfold status` shows `c` as `needs-refresh` with `ready marker fails: R7`, and `specfold status --ready` does not list `c`
+
+#### Scenario: Parked before needs refresh
+- **WHEN** change `c` would need a refresh and its `questions.md` holds one open question
+- **THEN** `specfold status --json` gives `c` state `parked`
 
 ### Requirement: Ready list
 `specfold status --ready [--json]` SHALL list only the changes in state `ready`, each with the entries of its `x-depends-on` that are not archived yet, ordered so that a change comes after every listed change it depends on, ties by name. Without ready changes it SHALL print `no ready changes` and exit with 0.
