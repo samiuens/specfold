@@ -4,7 +4,7 @@ This repository keeps its knowledge in an OKF bundle and its behavior contracts 
 
 ## 1. Rather ask than assume
 
-When the request, the knowledge or the specs leave a decision open, or something conflicts with what exists, ask the user before deciding. Use the tool's native question UI (in Claude Code: `AskUserQuestion`), one decision per question, recommended option first. Never treat a missing or timed-out answer as consent.
+When the request, the knowledge or the specs leave a decision open, or something conflicts with what exists, check `node scripts/specfold.mjs autonomy show <change>`. At level `off`, ask the user before deciding: use the tool's native question UI (in Claude Code: `AskUserQuestion`), one decision per question, recommended option first, and never treat a missing or timed-out answer as consent. Otherwise decide a category with effect `decide` and log it with `specfold assumptions add`; for effect `park`, park the change with `specfold questions add` and move on to work that does not depend on it; for effect `ask`, ask live.
 
 ## 2. Map
 
