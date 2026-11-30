@@ -6,7 +6,7 @@ status: draft
 change: 2026-11-30-add-agent-latitude-and-ready
 resource: ../../openspec/specs/specfold-tasks/spec.md
 spec: openspec/specs/specfold-tasks/spec.md
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-28T10:45:04+01:00 }
+generated: { by: omp/claude-opus-5-5, at: 2026-11-30T11:51:03+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-tasks
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-tasks/proposal.md
@@ -37,7 +37,7 @@ Subagents do their best work on small, bounded units: a group of tasks that owns
 - **Rules T10 and T11 need `--base`,** because they read git history from the merge base. Without it, the check runs on the file alone, which suits editors and hooks. They read commit files relative to the folder holding `specfold.yaml`, so `files:` globs match in a Specfold root below the repository root, and files outside it count toward neither scope nor size (found in the pattern-2 run).
 - **This change archives only what it builds.** `change check` including the tasks findings belongs to `add-specfold-change-check`, and gate rule G18 to the M4 gate change.
 - **Status knows change states.** Without a change, `specfold status` shows each active change as `planning`, `ready`, `in-progress` or `done`. Only changes carrying `x-ready` run the ready check, because it calls OpenSpec; a marked change that no longer passes shows `planning` with the failing rule ids. `status --ready` lists the ready changes in dependency order, ties by name, as the queue an unattended run would take ([ready is an explicit marker](/decisions/explicit-ready-marker.md)).
-- **Parked comes first.** A change with an open question in `questions.md`, or a malformed one, shows `parked` with the number of open questions, ahead of `planning`, `ready`, `in-progress` and `done`. Status checks the questions before ticks and the ready check, so a parked change never pays for `openspec validate`; every JSON row carries `openQuestions` (0 when not parked, null when malformed) ([specfold questions](/capabilities/specfold-questions.md)).
+- **Parked comes first.** A change with an open question in `questions.md`, or a malformed one, shows `parked` with the number of open questions, ahead of `planning`, `ready`, `in-progress` and `done`. Status checks the questions before ticks and the ready check, so a parked change never pays for `openspec validate`. Only parked JSON rows carry `openQuestions`: the count of open questions, or null when `questions.md` is malformed ([specfold questions](/capabilities/specfold-questions.md)).
 
 # Related
 
