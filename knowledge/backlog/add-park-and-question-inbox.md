@@ -3,7 +3,8 @@ type: Backlog Item
 title: Add park and question inbox
 description: Agents log decided assumptions for the PR, park a change outside the frame, and collect open questions in specfold questions.
 status: draft
-state: open
+state: promoted
+change: add-park-and-question-inbox
 priority: high
 origin: human
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T09:09:41+01:00 }
