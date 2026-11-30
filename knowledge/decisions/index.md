@@ -35,6 +35,7 @@
 * [One product version, small integer versions for formats](versioning.md) - Specfold has one semver product version; the profile, schema and manifest carry their own integer versions.
 * [One template payload per profile](template-payload-per-profile.md) - Rejected: shipping one template payload per profile; it doubles release assets and upgrade fixtures for a small file split.
 * [Only humans verify knowledge](humans-verify-only.md) - Agents write concepts as draft; only a human adds verified entries, and the gate checks that the named human really approved.
+* [Parked questions in the change folder](parked-questions-in-the-change-folder.md) - Assumptions and open questions are files in the change folder, written only by the orchestrator through the CLI; open questions alone make a change parked.
 * [Permission rules tracked in the manifest](permission-rules-tracked-in-manifest.md) - Rejected: tracking the rendered permission rules in the install manifest; the sync owns its fixed patterns instead.
 * [Plan-aware link relief](plan-aware-link-relief.md) - Rejected: validate reading the migration plan to excuse only links to planned targets; hooks relieve by conversion state instead.
 * [Rather ask than assume](rather-ask-than-assume.md) - When a decision is open or something conflicts, agents ask the user through the native question UI instead of guessing.
