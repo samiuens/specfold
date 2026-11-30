@@ -93,7 +93,7 @@ export interface ReadyOptions {
   marking?: boolean | undefined;
 }
 
-/** Rules R1-R6 for one active change. */
+/** Rules R1-R7 for one active change. */
 export function checkReady(config: Config, change: string, opts: ReadyOptions = {}): TaskFinding[] {
   const dir = join(changesDir(config), change);
   const rel = `openspec/changes/${change}`;

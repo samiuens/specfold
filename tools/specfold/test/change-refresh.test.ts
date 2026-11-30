@@ -100,6 +100,18 @@ describe("ready rule R7", () => {
     expect(refresh(root, "0".repeat(40))).toEqual([]);
   });
 
+  it("warns once when there is no default branch to compare against", () => {
+    const { root, base } = planned();
+    expect(refresh(root, base)).toEqual([
+      expect.objectContaining({
+        rule: "R7",
+        severity: "warning",
+        file: META,
+        message: "cannot check for merges since x-base: no origin/HEAD or origin/main",
+      }),
+    ]);
+  });
+
   // spec: specfold-change-check#main-spec-of-a-modified-capability
   it("reports the main spec of a capability with a delta spec", () => {
     const { root, base } = planned();
