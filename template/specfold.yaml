@@ -81,6 +81,8 @@ agents:
 # What an agent may do on its own: allow, ask (the agent asks first) or deny, per action. A missing
 # action counts as ask. `specfold permissions sync` renders this into .claude/settings.json; AGENTS.md
 # tells every other tool. force-push, delete-remote-branch and push-tags must be at least as strict as push.
+# unattended: levels for runs without a user, at least as strict as above; ask parks the change and a missing
+# block or action is deny. `permissions sync` renders it into .claude/settings.unattended.json for claude --settings.
 permissions:
   push: ask
   force-push: ask
@@ -89,6 +91,9 @@ permissions:
   open-pr: ask
   merge-pr: ask
   close-pr: ask
+  # unattended:
+  #   push: ask
+  #   open-pr: ask
 
 # How much agents may decide alone in unattended runs (specfold autonomy show/set): off (ask live),
 # strict, balanced or broad. scope, foreign-files, security, secrets and permissions are never delegated.

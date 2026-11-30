@@ -71,7 +71,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 5.1 Document the profile in `template/specfold.yaml` and the kit's `specfold.yaml` as design.md "Settings comments" describes: two comment lines above `permissions:` and a commented `unattended:` example after `close-pr`, leaving every active key as it is
+- [x] 5.1 Document the profile in `template/specfold.yaml` and the kit's `specfold.yaml` as design.md "Settings comments" describes: two comment lines above `permissions:` and a commented `unattended:` example after `close-pr`, leaving every active key as it is
   - Done when: `grep -n "settings.unattended.json" template/specfold.yaml specfold.yaml` prints a line for each file, and `npx vitest run test/permissions-template.test.ts test/repo.test.ts` passes in `tools/specfold`
 - [ ] 5.2 Add the unattended profile, `permissions show --unattended` and `claude --settings .claude/settings.unattended.json` to the "Agent permissions" section of `docs/getting-started.md`
   - Done when: `grep -n "settings.unattended.json" docs/getting-started.md` prints a line
