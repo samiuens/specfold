@@ -1,0 +1,5 @@
+schema: specfold
+created: 2026-11-30
+x-depends-on: []
+x-base: da9bda75872c96769a19a1b2524dd235ea83d407
+x-ready: { by: omp/claude-opus-5-5, at: 2026-11-30T23:58:31+01:00 }
