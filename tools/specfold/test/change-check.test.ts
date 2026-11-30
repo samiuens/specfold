@@ -192,5 +192,17 @@ describe("change check: command", () => {
     );
     expect(result.code).toBe(1);
     expect(readFileSync(join(root, META), "utf8")).toBe(before);
+    const json = await run(["change", "check", "demo", "--ready", "--mark", "--refresh", "--json"], root);
+    expect(json.code).toBe(1);
+    expect(JSON.parse(json.stdout)).toEqual({
+      ok: false,
+      change: "demo",
+      errors: 0,
+      warnings: 0,
+      findings: [],
+      marked: false,
+      message: `not refreshed: x-base ${base.slice(0, 7)} is still the merge base with origin/main; merge origin/main into this branch first`,
+    });
+    expect(readFileSync(join(root, META), "utf8")).toBe(before);
   });
 });
