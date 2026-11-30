@@ -125,7 +125,7 @@ agent: implementer
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
 - [x] 8.2 Add G21 to the gate table in `docs/plan.md` and describe parking and the question inbox in `docs/workflow.md`
   - Done when: `grep -n G21 docs/plan.md` and `grep -n "questions list" docs/workflow.md` each print a line
-- [ ] 8.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
+- [x] 8.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
   - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## 9. Knowledge
