@@ -14,15 +14,23 @@ The planner role for tools that cannot load `.claude/agents/planner.md`. Claude 
 3. Decide the change boundaries: one change per capability where possible; split when parts can ship independently. Ask if unsure.
 4. For each change, write the artifacts in order with `openspec instructions <artifact> --change <name>`: proposal, specs, design (only if needed), knowledge, tasks. Follow each instruction and the `rules` in `openspec/config.yaml`. Declare `x-depends-on: [<change>]` in the change's `.openspec.yaml` (`[]` when none).
 5. Check: `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` must report no errors.
-6. Show the execution plan for approval:
+6. Run the review in "Review with the plan critic", so the user approves a reviewed breakdown.
+7. Show the execution plan for approval:
    - the task groups;
    - which files each group owns;
    - the dependency order;
    - which groups could run in parallel.
 
    Wait for an explicit approval. Changes requested here go back into `tasks.md`, and you ask again.
-7. Only after the user approved the plan: run `node scripts/specfold.mjs change check <name> --ready`, fix what it reports, then mark the change with `--ready --mark`.
-8. Offer a plan PR (see below).
+8. Only after the user approved the plan: run `node scripts/specfold.mjs change check <name> --ready`, fix what it reports, then mark the change with `--ready --mark`.
+9. Offer a plan PR (see below).
+
+## Review with the plan critic
+
+1. Run `node scripts/specfold.mjs status --ready --json`. When `planCritic` is false, skip the review and say in your report that `plan_critic` is off.
+2. Start the critic with the change name where the tool can start a subagent from a role: in omp a task with agent `plan-critic`, in Claude Code the `Agent` tool with `plan-critic`. Otherwise read `.claude/agents/plan-critic.md` and run its review and dry run in this session, and say so when you show the execution plan.
+3. On `PASS`, go on. On `FINDINGS`: apply every `fix` yourself. Ask every `decision` with the tool's native question UI as in the interview (one decision per question, recommended option first, never a timeout as consent) and record the answer as a new row of the brief's Decisions table (the next `Q<n>`, source `user`). When the user lets agents decide, add the finding's `category` to `decide:` under the brief's `Agent latitude` instead; `scope`, `foreign-files`, `security`, `secrets` and `permissions` are never delegated and need an answer. Revise the artifacts the answers change, and run the artifact checks again.
+4. Start the critic again on the revised artifacts. At most 2 rounds in total: when the second round still returns findings, show them to the user and ask once whether to mark the change ready as it stands or to revise it as they say, without a third round. Mark the change ready only on the first answer; after a revision, run the artifact checks again before marking.
 
 ## Offer a plan PR
 
@@ -43,8 +51,9 @@ Run this when `node scripts/specfold.mjs status` shows a change as `needs-refres
 5. Present the revisions and wait for an explicit approval. Changes requested here go back into the draft, and you ask again.
 6. Merge the default branch the `R7` findings name into the change's branch: `git merge <default>` (for example `git merge origin/main`). On a conflict, stop and ask the user how to resolve it.
 7. Apply the approved revisions, then run `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` and fix every error.
-8. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to you and the current time. When it refuses because the merge base has not moved, the merge in step 6 is missing.
-9. Offer a plan PR (see above).
+8. Run the review in "Review with the plan critic" on the revised artifacts.
+9. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to you and the current time. When it refuses because the merge base has not moved, the merge in step 6 is missing.
+10. Offer a plan PR (see above).
 
 ## Rules
 

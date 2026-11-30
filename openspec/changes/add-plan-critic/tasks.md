@@ -63,11 +63,11 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 5.1 Change `template/.claude/agents/planner.md` as design.md "Review step in the planner" describes: `Agent(plan-critic)` in `tools`, the new step after the artifact checks, the section "Reviewing with the plan critic", the new refresh step before the re-mark, and the rewritten subagent rule
+- [x] 5.1 Change `template/.claude/agents/planner.md` as design.md "Review step in the planner" describes: `Agent(plan-critic)` in `tools`, the new step after the artifact checks, the section "Reviewing with the plan critic", the new refresh step before the re-mark, and the rewritten subagent rule
   - Done when: `grep -n "Agent(plan-critic)" template/.claude/agents/planner.md` prints a line, `grep -c "Reviewing with the plan critic" template/.claude/agents/planner.md` prints at least 3, and `grep -c "no subagents yet" template/.claude/agents/planner.md` prints 0
-- [ ] 5.2 Change `template/.agents/skills/sf-plan/SKILL.md` as design.md "Review step in `sf-plan`" describes: the new step before the execution plan is shown, the section "Review with the plan critic" with the subagent and in-session ways, and the new refresh step before the re-mark
+- [x] 5.2 Change `template/.agents/skills/sf-plan/SKILL.md` as design.md "Review step in `sf-plan`" describes: the new step before the execution plan is shown, the section "Review with the plan critic" with the subagent and in-session ways, and the new refresh step before the re-mark
   - Done when: `grep -c "Review with the plan critic" template/.agents/skills/sf-plan/SKILL.md` prints at least 3, `grep -n ".claude/agents/plan-critic.md" template/.agents/skills/sf-plan/SKILL.md` prints a line, and `node scripts/check-skills.mjs template/.agents/skills` exits 0
-- [ ] 5.3 Copy both files to the kit's `.claude/agents/planner.md` and `.agents/skills/sf-plan/SKILL.md`
+- [x] 5.3 Copy both files to the kit's `.claude/agents/planner.md` and `.agents/skills/sf-plan/SKILL.md`
   - Done when: `diff template/.claude/agents/planner.md .claude/agents/planner.md` and `diff -r template/.agents/skills/sf-plan .agents/skills/sf-plan` print nothing, and `node scripts/check-skills.mjs .agents/skills` exits 0
 
 ## 6. Bundle, generated files and omp role
