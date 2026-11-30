@@ -85,7 +85,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 6.1 Write `template/.agents/skills/sf-run/SKILL.md` with the frontmatter and the sections Start, Unattended rules, Loop, Park a stale plan, Run, Park, Resume, Report and Rules of design.md "`sf-run` skill", every command spelled out as there
+- [x] 6.1 Write `template/.agents/skills/sf-run/SKILL.md` with the frontmatter and the sections Start, Unattended rules, Loop, Park a stale plan, Run, Park, Resume, Report and Rules of design.md "`sf-run` skill", every command spelled out as there
   - Done when: `node scripts/check-skills.mjs template/.agents/skills` exits 0, and `grep -c "next --release" template/.agents/skills/sf-run/SKILL.md` and `grep -c "rebaseMergeAllowed" template/.agents/skills/sf-run/SKILL.md` each print at least 1
 - [ ] 6.2 Copy the skill to `.agents/skills/sf-run/`
   - Done when: `diff -r template/.agents/skills/sf-run .agents/skills/sf-run` prints nothing and `node scripts/check-skills.mjs .agents/skills` exits 0
