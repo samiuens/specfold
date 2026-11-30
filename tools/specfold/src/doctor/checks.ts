@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { openspecBinary } from "../openspec.ts";
 import { planPermissions, SETTINGS_FILE } from "../permissions/render.ts";
 import { readPermissionsSetting } from "../permissions/sync.ts";
+import { planUnattended, UNATTENDED_FILE } from "../permissions/unattended.ts";
 import { type Config, findRepoRoot, loadConfig } from "../repo.ts";
 
 export type Status = "ok" | "warn" | "fail";
@@ -238,12 +239,18 @@ function requiredGate(env: DoctorEnv): Check {
       };
 }
 
-/** D8: whether the rules in .claude/settings.json follow `permissions` in specfold.yaml, as `permissions sync --check`. */
+/**
+ * D8: whether the rules in .claude/settings.json and .claude/settings.unattended.json follow `permissions`
+ * in specfold.yaml, as `permissions sync --check`.
+ */
 function agentPermissions(config: Config | undefined): Check {
   if (!config) return ok("D8", "agent permissions not checked: no readable specfold.yaml");
-  const file = join(config.root, SETTINGS_FILE);
-  const current = existsSync(file) ? readFileSync(file, "utf8") : undefined;
-  const plan = planPermissions(readPermissionsSetting(config.root), config.agentTargets, current);
+  const read = (target: string) => {
+    const file = join(config.root, target);
+    return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  };
+  const setting = readPermissionsSetting(config.root);
+  const plan = planPermissions(setting, config.agentTargets, read(SETTINGS_FILE));
   const sync = "node scripts/specfold.mjs permissions sync";
   if (plan.problems.length > 0)
     return {
@@ -253,19 +260,23 @@ function agentPermissions(config: Config | undefined): Check {
       fix: "fix 'permissions' in specfold.yaml, then run permissions sync",
     };
   if (plan.target === null) return ok("D8", "agent permissions: no tool needs rendered rules");
-  if (plan.conflict)
+  const plans = [plan, planUnattended(setting, config.agentTargets, read(UNATTENDED_FILE))];
+  for (const p of plans)
+    if (p.conflict)
+      return {
+        id: "D8",
+        status: "warn",
+        message: `agent permissions not checked: ${p.target} ${p.conflict}`,
+        fix: `fix ${p.target} so it parses, then run ${sync}`,
+      };
+  const changed = plans.filter((p) => p.changes.length > 0);
+  const count = changed.reduce((n, p) => n + p.changes.length, 0);
+  if (count > 0)
     return {
       id: "D8",
       status: "warn",
-      message: `agent permissions not checked: ${SETTINGS_FILE} ${plan.conflict}`,
-      fix: `fix ${SETTINGS_FILE} so it parses, then run ${sync}`,
-    };
-  if (plan.changes.length > 0)
-    return {
-      id: "D8",
-      status: "warn",
-      message: `${plan.changes.length} agent permission rule${plan.changes.length === 1 ? "" : "s"} in ${SETTINGS_FILE} out of date`,
+      message: `${count} agent permission rule${count === 1 ? "" : "s"} in ${changed.map((p) => p.target).join(" and ")} out of date`,
       fix: sync,
     };
-  return ok("D8", `agent permissions in ${SETTINGS_FILE} follow specfold.yaml`);
+  return ok("D8", `agent permissions in ${SETTINGS_FILE} and ${UNATTENDED_FILE} follow specfold.yaml`);
 }
