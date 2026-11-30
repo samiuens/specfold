@@ -2,6 +2,7 @@
 
 * [A knowledge-only profile](knowledge-profile.md) - Specfold supports a knowledge-only profile, chosen by a named profile key, so repositories without behavior to spec can adopt it.
 * [A migration rewrites an existing OKF bundle](existing-bundle-migration.md) - A migration rewrites an existing OKF bundle into Specfold types and folders, removes the originals and rewrites references to them.
+* [A ready plan goes stale by overlap](stale-plan-by-overlap.md) - A ready plan is stale when commits since x-base touch its owned files, modified main specs or delta concepts; dependencies and generated files never count.
 * [A required CI check blocks merges](blocking-merge-gate.md) - The specfold-gate CI check is required and blocks merges; local hooks only give early feedback.
   * Referenced from code: tools/specfold/src/gate/require.ts:2
 * [Agent latitude by level and category, with a hard floor](agent-latitude-levels.md) - Users set beforehand what agents may decide alone, by level and category; five categories form a hard floor that is never delegated.
