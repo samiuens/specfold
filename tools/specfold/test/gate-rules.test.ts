@@ -210,6 +210,17 @@ describe("gate: rules", () => {
     expect(findings[0]?.message).toMatch(/^B2 /);
   });
 
+  // spec: specfold-gate#latitude-error-warns
+  it("G13: warns for an agent latitude error of a touched change", () => {
+    const root = gateRepo();
+    const files = demoChange();
+    files["openspec/changes/demo/brief.md"] += "\n## Agent latitude\n\ndecide: [security]\n";
+    commit(root, files);
+    const findings = g13(ctx(root));
+    expect(findings).toEqual([expect.objectContaining({ rule: "G13", effect: "warn" })]);
+    expect(findings[0]?.message).toMatch(/^B5 .*security/);
+  });
+
   // spec: specfold-gate#new-scenario-without-test
   it("G15: blocks a new scenario of a change with tasks.md that no test names", () => {
     const root = gateRepo();
