@@ -28,6 +28,10 @@ A change is a folder `openspec/changes/<change>/` with the artifacts of the `spe
 
 **Task groups** are units of parallel work. Each group owns its files, and no two groups share one. `depends` orders the groups, and `scenarios` names the spec scenarios its tests must cite. `specfold tasks check <change>` checks the breakdown, and warns when a task touches more than `tasks.max_files_per_task` files.
 
+**Agent latitude** sets what agents may decide alone in unattended runs. `autonomy.level` in `specfold.yaml` is `off` (ask live, the default), `strict`, `balanced` or `broad`; `decide` and `park` list category ids that override the level, and `.specfold/local.yaml` may only tighten the frame. `scope`, `foreign-files`, `security`, `secrets` and `permissions` are never delegated. A change deviates from the repository frame through the brief's optional `Agent latitude` section (`decide: [...]`, `park: [...]`), which `specfold change check` checks as B5. The planning interview asks about it once; `specfold autonomy show <change>` prints the effective frame, and `specfold autonomy set <level>` changes the level.
+
+**Ready** means fully planned. `specfold change check <change> --ready` adds the ready criteria: strict validation, a checkable `Done when:` per task, declared `x-depends-on` in `.openspec.yaml`, a recorded `x-base` and a frame without errors. With `--mark`, after the user approved the plan, it records `x-ready` in `.openspec.yaml`. `specfold status --ready` lists ready changes, dependencies first.
+
 ## 2. Apply
 
 The `sf-apply` skill makes the main session an orchestrator:
