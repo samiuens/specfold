@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-30
+
+* **Change**: add-agent-latitude-and-ready: created 6, updated 8, deprecated 0 (autonomy frame and ready state, drafted before archive)
+
 ## 2026-11-15
 
 * **Change**: 2026-11-15-add-omp-support: created 6, updated 10, deprecated 0

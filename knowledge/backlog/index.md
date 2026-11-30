@@ -1,5 +1,8 @@
 # Backlog Item
 
+* [Add park and question inbox](add-park-and-question-inbox.md) - Agents log decided assumptions for the PR, park a change outside the frame, and collect open questions in specfold questions.
+* [Add queue runner](add-queue-runner.md) - specfold next across ready changes, queue low and high water marks, and an unattended permissions profile.
+* [Add refresh check](add-refresh-check.md) - Mark a ready change needs-refresh when merges since its x-base touch what it plans.
 * [Agent permissions in specfold.yaml](agent-permissions-in-specfold-yaml.md) - Declare what agents may do on their own (push, open PRs, close PRs, delete branches) in Specfold and render it into each tool's permission settings.
 * [Check the Specfold name before publishing](name-and-trademark-check.md) - Check GitHub and trademark registers for Specfold before the kit repo or npm package goes public.
 * [Cost per change in stats](cost-per-change-in-stats.md) - specfold stats reports the tokens a change cost, so each person can tune their subagent limit; needs the agent tool's local transcripts.

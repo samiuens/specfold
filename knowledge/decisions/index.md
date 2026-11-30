@@ -4,6 +4,8 @@
 * [A migration rewrites an existing OKF bundle](existing-bundle-migration.md) - A migration rewrites an existing OKF bundle into Specfold types and folders, removes the originals and rewrites references to them.
 * [A required CI check blocks merges](blocking-merge-gate.md) - The specfold-gate CI check is required and blocks merges; local hooks only give early feedback.
   * Referenced from code: tools/specfold/src/gate/require.ts:2
+* [Agent latitude by level and category, with a hard floor](agent-latitude-levels.md) - Users set beforehand what agents may decide alone, by level and category; five categories form a hard floor that is never delegated.
+  * Referenced from code: tools/specfold/src/autonomy/frame.ts:1
 * [Agent permissions declared in specfold.yaml](agent-permissions.md) - Outward-facing agent actions are declared once in specfold.yaml and rendered into Claude Code rules; prefix rules are best effort, AGENTS.md is the contract.
   * Referenced from code: tools/specfold/src/permissions/render.ts:4
 * [Built-in git hooks with adapters instead of lefthook](built-in-git-hooks.md) - Specfold installs its own git hooks via core.hooksPath and adds one entry to an existing hook manager instead of requiring lefthook.
@@ -36,6 +38,8 @@
 * [Permission rules tracked in the manifest](permission-rules-tracked-in-manifest.md) - Rejected: tracking the rendered permission rules in the install manifest; the sync owns its fixed patterns instead.
 * [Plan-aware link relief](plan-aware-link-relief.md) - Rejected: validate reading the migration plan to excuse only links to planned targets; hooks relieve by conversion state instead.
 * [Rather ask than assume](rather-ask-than-assume.md) - When a decision is open or something conflicts, agents ask the user through the native question UI instead of guessing.
+* [Ready is an explicit marker](explicit-ready-marker.md) - Ready is an explicit marker in .openspec.yaml, set only when the ready check passes, rather than a state derived on the fly.
+  * Referenced from code: tools/specfold/src/change/ready.ts:1
 * [Specfold is built with Specfold](self-hosting.md) - Every feature, fix and release of the kit runs through the kit's own workflow, switched on piece by piece as it is built.
 * [Specfold's omp bash rules appended](omp-rules-appended.md) - Rejected: appending Specfold's omp bash rules; omp applies the first match, so the owned block goes first, strictest level first.
 * [Specs are the contract, knowledge is context](specs-vs-knowledge.md) - Specs hold normative behavior, knowledge holds descriptive context, and nothing is written twice.

@@ -2,6 +2,7 @@
 
 * [specfold agents sync](specfold-agents-sync.md) - Why skills live once in .agents/skills and are linked into tool folders, and where the contract for agents sync lives.
 * [specfold audit](specfold-audit.md) - Why audit reports slow decay in the bundle, and where the contract for specfold audit lives.
+* [specfold autonomy](specfold-autonomy.md) - Why the autonomy frame is a repository setting with a hard floor, a stricter-only personal override and a per-change brief section.
 * [specfold backlog](specfold-backlog.md) - Why backlog items have their own commands, and how promoting one hands the idea to the planning interview.
 * [specfold change check](specfold-change-check.md) - Why change check is the enforcement of brief.md and knowledge.md, and where its contract lives.
 * [specfold commitments](specfold-commitments.md) - Why anyone may fulfill a deferred commitment but only a human may withdraw one, and where the contract lives.
