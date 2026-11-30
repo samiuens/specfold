@@ -18,3 +18,6 @@ graphify-out/
 
 # the session start's daily check for a newer release (specfold upgrade)
 .specfold/local-state.json
+
+# the change an unattended run is working on (specfold next --claim)
+.specfold/run.json

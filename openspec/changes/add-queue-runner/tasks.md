@@ -69,7 +69,7 @@ scenarios: [specfold-queue#template-ignores-the-claim]
 agent: implementer
 ```
 
-- [ ] 5.1 Add the `.specfold/run.json` entry with its comment to `template/.gitignore` and the kit's `.gitignore`, after the `.specfold/local-state.json` entry, as design.md "Ignore and settings files" shows
+- [x] 5.1 Add the `.specfold/run.json` entry with its comment to `template/.gitignore` and the kit's `.gitignore`, after the `.specfold/local-state.json` entry, as design.md "Ignore and settings files" shows
   - Done when: `npx vitest run test/queue-template.test.ts` covers specfold-queue#template-ignores-the-claim, and `git check-ignore .specfold/run.json` prints the path in the kit
 - [ ] 5.2 Add the commented `queue:` block after the `refresh` block of `template/specfold.yaml` and the kit's `specfold.yaml`, setting nothing
   - Done when: `grep -n "# queue:" template/specfold.yaml specfold.yaml` prints a line for each file, and `npx vitest run test/repo.test.ts test/permissions-template.test.ts` passes in `tools/specfold`
