@@ -5,6 +5,7 @@ import { agentBy } from "../actor.ts";
 import { register } from "../cli.ts";
 import { UsageError } from "../errors.ts";
 import { plural } from "../findings.ts";
+import { localBase } from "../hooks/base.ts";
 import { isoWithOffset } from "../new/command.ts";
 import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
 import { changeDir, checkChangeTasks, taskFindingLine } from "../tasks/command.ts";
@@ -64,11 +65,12 @@ export function checkChangeReady(
 register({
   name: "change",
   summary: "check a change's brief.md, knowledge.md and tasks.md; --ready checks and --mark marks it ready",
-  usage: "specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]",
+  usage: "specfold change check <change> [--ready [--mark [--refresh]] [--by <actor>]] [--json]",
   options: {
     json: { type: "boolean" },
     ready: { type: "boolean" },
     mark: { type: "boolean" },
+    refresh: { type: "boolean" },
     by: { type: "string" },
   },
   run: ({ io, values, positionals }) => {
@@ -79,17 +81,31 @@ register({
       );
     if (extra.length > 0) throw new UsageError(`unexpected argument '${extra[0]}'`);
     if (values.mark && !values.ready) throw new UsageError("--mark needs --ready");
+    if (values.refresh && !values.mark) throw new UsageError("--refresh needs --mark");
     if (values.by !== undefined && !values.mark) throw new UsageError("--by needs --mark");
     const config = requireConfig(io.cwd);
     changeDir(config, change);
     const name = change as string;
     const bundleRoot = resolveBundleRoot(io.cwd, undefined, config);
     const recorded = readChangeMeta(config, name).base;
-    // --mark writes the merge base when none is recorded, so the check judges that base
-    const base =
-      values.mark && (typeof recorded !== "string" || recorded === "") ? plannedBase(config) : undefined;
+    const hasBase = typeof recorded === "string" && recorded !== "";
+    // --mark writes the merge base when none is recorded, and --refresh replaces the recorded one,
+    // so the check judges that base
+    const base = values.mark && (values.refresh || !hasBase) ? plannedBase(config) : undefined;
+    if (values.refresh && hasBase && recorded === base) {
+      const ref = localBase(config.root);
+      const message = `not refreshed: x-base ${recorded.slice(0, 7)} is still the merge base with ${ref}; merge ${ref} into this branch first`;
+      io.stdout(
+        values.json ? `${JSON.stringify({ ok: false, change, message }, null, 2)}\n` : `${message}\n`,
+      );
+      return 1;
+    }
     const findings = values.ready
-      ? checkChangeReady(config, bundleRoot, name, { base, marking: values.mark === true })
+      ? checkChangeReady(config, bundleRoot, name, {
+          base,
+          marking: values.mark === true,
+          refreshing: values.refresh === true,
+        })
       : checkChange(config, bundleRoot, name);
     const errors = findings.filter((f) => f.severity === "error").length;
     const warnings = findings.length - errors;
