@@ -33,7 +33,7 @@ agent: implementer
 ## 3. Questions command
 
 ```yaml
-files: [tools/specfold/src/questions/questions-command.ts, tools/specfold/src/questions/brief-row.ts, tools/specfold/src/commands.ts, tools/specfold/test/questions-command.test.ts]
+files: [tools/specfold/src/questions/questions-command.ts, tools/specfold/src/questions/brief-row.ts, tools/specfold/src/commands.ts, tools/specfold/src/upgrade/skew.ts, tools/specfold/test/questions-command.test.ts, tools/specfold/test/upgrade-skew.test.ts]
 depends: [2]
 scenarios: [specfold-questions#open-question-written, specfold-questions#gap-in-question-ids, specfold-questions#question-parks-the-change, specfold-questions#reserved-category-refused, specfold-questions#recommendation-outside-the-options, specfold-questions#parking-writes-no-marker, specfold-questions#inbox-across-changes, specfold-questions#answered-questions-left-out, specfold-questions#malformed-file-in-the-inbox, specfold-questions#pipe-in-an-answer, specfold-questions#answer-un-parks-the-change, specfold-questions#question-answered-twice, specfold-questions#unknown-question-id]
 agent: implementer
@@ -45,6 +45,8 @@ agent: implementer
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#inbox-across-changes, specfold-questions#answered-questions-left-out and specfold-questions#malformed-file-in-the-inbox
 - [ ] 3.3 Add `questions/brief-row.ts` and `specfold questions answer`, adding the brief's Decisions row
   - Done when: `npx vitest run test/questions-command.test.ts` covers specfold-questions#pipe-in-an-answer, specfold-questions#answer-un-parks-the-change, specfold-questions#question-answered-twice and specfold-questions#unknown-question-id, with the answered brief passing B4
+- [ ] 3.4 Add `assumptions add`, `questions add`, `questions answer`, `autonomy set` and `change check` with `--mark` to the write commands in `upgrade/skew.ts`, so the version-skew guard refuses them while `assumptions list`, `questions list`, `autonomy show` and `change check` without `--mark` keep working
+  - Done when: `npx vitest run test/upgrade-skew.test.ts` covers the five writes refused (`change check <change> --ready --mark` among them) and `assumptions list`, `questions list`, `autonomy show` and `change check <change> --ready` allowed under a newer manifest
 
 ## 4. Ready rule R6
 
