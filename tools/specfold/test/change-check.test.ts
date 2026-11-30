@@ -76,6 +76,13 @@ describe("change check: command", () => {
     }
   });
 
+  // spec: specfold-change-check#refresh-without-mark
+  it("refuses --refresh without --mark", async () => {
+    const result = await run(["change", "check", "demo", "--ready", "--refresh"], tempDir("change"));
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--refresh needs --mark");
+  });
+
   // spec: specfold-change-check#json-output
   it("prints findings as JSON with the file relative to the repository", async () => {
     const repo = tempDir("change");
@@ -153,5 +160,37 @@ describe("change check: command", () => {
     expect(result.stdout).toContain(" R7 src/mail/send.ts changed on");
     expect(result.stdout).toContain(`not marked: demo is not ready`);
     expect(result.code).toBe(1);
+  });
+
+  // spec: specfold-change-check#refresh-after-merging-the-default-branch
+  it("refreshes x-base and x-ready after the default branch was merged", async () => {
+    const { root, base } = plannedRepo(true);
+    mergeOnMain(root, { "src/mail/send.ts": "export const send = 1;\n" });
+    const stale = await run(["change", "check", "demo", "--ready"], root);
+    expect(stale.stdout).toContain(" R7 src/mail/send.ts changed on");
+    expect(stale.code).toBe(1);
+    git(root, "merge", "-q", "--no-edit", "main");
+    const head = git(root, "rev-parse", "main").trim();
+    expect(head).not.toBe(base);
+    const argv = ["change", "check", "demo", "--ready", "--mark", "--refresh", "--by", "human:alice"];
+    const result = await run(argv, root);
+    expect(result.stdout).toContain("marked demo ready (by human:alice)");
+    expect(result.code).toBe(0);
+    const meta = readFileSync(join(root, META), "utf8");
+    expect(meta).toContain(`x-base: ${head}\n`);
+    expect(meta).toMatch(/x-ready: \{ by: human:alice, at: \S+ \}/);
+    expect(meta).not.toContain(MARKER);
+  });
+
+  // spec: specfold-change-check#refresh-without-a-new-merge-base
+  it("refuses --refresh while x-base is still the merge base", async () => {
+    const { root, base } = plannedRepo(true);
+    const before = readFileSync(join(root, META), "utf8");
+    const result = await run(["change", "check", "demo", "--ready", "--mark", "--refresh"], root);
+    expect(result.stdout).toBe(
+      `not refreshed: x-base ${base.slice(0, 7)} is still the merge base with origin/main; merge origin/main into this branch first\n`,
+    );
+    expect(result.code).toBe(1);
+    expect(readFileSync(join(root, META), "utf8")).toBe(before);
   });
 });
