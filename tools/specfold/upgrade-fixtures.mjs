@@ -22,7 +22,7 @@ const BLOCK_FILES = [
   ".gitattributes",
   ".worktreeinclude",
 ];
-const OTHER_FILES = [".claude/settings.json", "openspec/config.yaml", "specfold.yaml"];
+const OTHER_FILES = [".claude/settings.json", ".claude/settings.unattended.json", "openspec/config.yaml", "specfold.yaml"];
 const OTHER_PREFIXES = [".specfold/", ".claude/skills/", ".claude/commands/", ".agents/skills/openspec-"];
 
 const root = process.cwd();
