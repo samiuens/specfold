@@ -3,7 +3,8 @@ type: Backlog Item
 title: Add queue runner
 description: specfold next across ready changes and queue low and high water marks, on top of the unattended permissions profile of add-unattended-permissions.
 status: draft
-state: open
+state: promoted
+change: add-queue-runner
 priority: medium
 origin: human
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T17:12:00+01:00 }
