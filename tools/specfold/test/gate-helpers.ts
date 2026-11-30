@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { syncIndexes } from "../src/indexes/command.ts";
 import { generateIndexes } from "../src/indexes/generate.ts";
 import { locationsByConcept, scanReferences } from "../src/indexes/refs.ts";
@@ -74,3 +75,23 @@ export const demoChange = (): Record<string, string> => ({
     ]),
   ),
 });
+
+/** `demoChange` made ready: every `Done when:` names a command, and no dependencies are declared. */
+export const readyChange = (): Record<string, string> => {
+  const files = demoChange();
+  const tasks = "openspec/changes/demo/tasks.md";
+  files[tasks] = (files[tasks] as string)
+    .replace("npm test -- mail passes", "`npm test -- mail` passes")
+    .replace("specfold validate exits 0", "`specfold validate` exits 0");
+  files["openspec/changes/demo/.openspec.yaml"] += "x-depends-on: []\n";
+  return files;
+};
+
+/** Makes the kit's OpenSpec the repository's own, as `npm install` would. */
+export function linkOpenspec(root: string): void {
+  mkdirSync(join(root, "node_modules", ".bin"), { recursive: true });
+  symlinkSync(
+    fileURLToPath(new URL("../../../node_modules/.bin/openspec", import.meta.url)),
+    join(root, "node_modules", ".bin", "openspec"),
+  );
+}
