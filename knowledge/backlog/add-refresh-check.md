@@ -3,7 +3,8 @@ type: Backlog Item
 title: Add refresh check
 description: Mark a ready change needs-refresh when merges since its x-base touch what it plans.
 status: draft
-state: open
+state: promoted
+change: add-refresh-check
 priority: medium
 origin: human
 generated: { by: omp/claude-opus-5-5, at: 2026-11-30T09:09:42+01:00 }
