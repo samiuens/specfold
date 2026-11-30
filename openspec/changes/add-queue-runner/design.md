@@ -140,13 +140,13 @@ New `template/.agents/skills/sf-run/SKILL.md`, copied to `.agents/skills/sf-run/
 - **Report** at the end: each change with its outcome (merged, PR open with its URL, branch kept local, parked with its question ids), each stale plan parked on `plan/<change>`, the last `queue` hint from `next`, and `node scripts/specfold.mjs questions list` when it lists anything.
 - **Rules:** only the main session runs this skill and spawns subagents; subagents return summaries; packets are passed verbatim, as in `sf-apply`.
 
-### `sf-plan` and `planner` (brief Q3, Q9, Q12)
+### `sf-plan` and `planner` (brief Q3, Q9, Q12, Q14)
 
 Both copies of each file change the same way (`template/` and the kit).
 
 - **High-water warning.** `sf-plan` gains a step before the interview, the planner a sentence in its step 1: run `node scripts/specfold.mjs status --ready --json`; when `queue.hint` is `high`, tell the user that `<ready>` changes are ready, at or above `queue.high` (`<high>`), so the queue may not need more plans, and continue. It never stops the planning.
 - **Plan PR offer.** After the change is marked ready (`sf-plan` step 6, planner step 7), offer a plan PR: ask the user once, naming both actions (push `plan/<change>` and open a PR). On yes: `git switch -c plan/<change>` unless HEAD is already `plan/<change>`, commit `openspec/changes/<change>/` following the repository's commit convention, then `git push -u origin plan/<change>` and `gh pr create --base <default> --head plan/<change>`, each only when its `permissions` level is not `deny`; the yes to the offer is the answer for an `ask` level. With `deny`, report that the branch stays local. The plan joins the queue when this PR merges (Q2).
-- **Refresh of a parked stale plan.** Both refresh sections gain a first step: when a branch `plan/<change>` exists, an unattended run parked the stale plan there; switch to it and answer its question (`sf-questions`) before the refresh. Their last step offers the plan PR as above.
+- **Refresh of a parked stale plan.** When a branch `plan/<change>` exists, an unattended run parked the stale plan there. `sf-plan`'s refresh section gains a first step: switch to `plan/<change>` and answer its question with the `sf-questions` skill, then refresh. The planner keeps plan mode read-only (Q14): in plan mode it reads the parked question with `git show plan/<change>:openspec/changes/<change>/questions.md` and asks it with `AskUserQuestion` together with the review of the R7 paths; after `ExitPlanMode`, it switches to `plan/<change>` and records the answer with the `sf-questions` skill, before merging the default branch. Both refresh sections end with the plan-PR offer as above.
 - **Next step.** The planner's report names both ways on: `/opsx:apply <name>` in a new session, or, once the plan PR has merged, an unattended run with `sf-run`.
 
 ### Docs and generated files
