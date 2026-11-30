@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parse } from "yaml";
+import { type AutonomySetting, parseAutonomy } from "./autonomy/frame.ts";
 import { EnvError } from "./errors.ts";
 
 export const CONFIG_FILE = "specfold.yaml";
@@ -85,6 +86,8 @@ export interface Config {
   upgradeCommitMessage: string;
   /** `upgrade.reminder`: whether the session-start hook checks for a newer release once a day. */
   upgradeReminder: boolean;
+  /** `autonomy`: the repository's frame for what agents may decide alone; level `off` when unset. */
+  autonomy: AutonomySetting;
 }
 
 export const DEFAULT_UPGRADE_MESSAGE = "chore: upgrade Specfold to v{version}";
@@ -207,6 +210,8 @@ export function loadConfig(root: string): Config {
     agents.targets === undefined
       ? [".claude/skills"]
       : stringList(agents.targets, "agents.targets").map((t) => repoFolder(t, "agents.targets"));
+  const autonomy = parseAutonomy(data.autonomy);
+  if (!autonomy.setting) throw new EnvError(`${CONFIG_FILE}: ${autonomy.errors.join("; ")}`);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -251,6 +256,7 @@ export function loadConfig(root: string): Config {
         ? upgrade.commit_message
         : DEFAULT_UPGRADE_MESSAGE,
     upgradeReminder: upgrade.reminder !== false,
+    autonomy: autonomy.setting,
   };
 }
 

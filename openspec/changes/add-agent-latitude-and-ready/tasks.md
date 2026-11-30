@@ -3,17 +3,17 @@
 ## 1. Autonomy frame and settings
 
 ```yaml
-files: [tools/specfold/src/autonomy/frame.ts, tools/specfold/src/autonomy/local.ts, tools/specfold/src/autonomy/brief.ts, tools/specfold/src/repo.ts, tools/specfold/test/autonomy-frame.test.ts, tools/specfold/test/doctor-checks.test.ts]
+files: [tools/specfold/src/autonomy/frame.ts, tools/specfold/src/autonomy/local.ts, tools/specfold/src/autonomy/brief.ts, tools/specfold/src/autonomy/effective.ts, tools/specfold/src/repo.ts, tools/specfold/test/autonomy-frame.test.ts, tools/specfold/test/doctor-checks.test.ts, tools/specfold/test/repo.test.ts, tools/specfold/test/change-knowledge.test.ts]
 depends: []
 scenarios: [specfold-autonomy#balanced-defaults, specfold-autonomy#broad-defaults, specfold-autonomy#floor-category-in-decide, specfold-autonomy#unknown-category-id, specfold-autonomy#category-in-both-lists, specfold-autonomy#unknown-level, specfold-autonomy#settings-list-overrides-the-level, specfold-autonomy#brief-overrides-the-settings, specfold-autonomy#stricter-personal-level, specfold-autonomy#brief-without-the-section, specfold-doctor#autonomy-setting-error]
 agent: implementer
 ```
 
-- [ ] 1.1 Add `autonomy/frame.ts` with the categories, levels, hard floor, `parseAutonomy` and `resolveFrame`, and parse `autonomy` in `loadConfig`
+- [x] 1.1 Add `autonomy/frame.ts` with the categories, levels, hard floor, `parseAutonomy` and `resolveFrame`, and parse `autonomy` in `loadConfig`
   - Done when: `npx vitest run test/autonomy-frame.test.ts` covers specfold-autonomy#balanced-defaults, specfold-autonomy#broad-defaults, specfold-autonomy#floor-category-in-decide, specfold-autonomy#unknown-category-id, specfold-autonomy#category-in-both-lists, specfold-autonomy#unknown-level and specfold-autonomy#settings-list-overrides-the-level
-- [ ] 1.2 Add `autonomy/local.ts` for the stricter-only personal override and `autonomy/brief.ts` for the brief's `Agent latitude` section
+- [x] 1.2 Add `autonomy/local.ts` for the stricter-only personal override, `autonomy/brief.ts` for the brief's section and `autonomy/effective.ts` combining them with `specfold.yaml`
   - Done when: `npx vitest run test/autonomy-frame.test.ts` covers specfold-autonomy#brief-overrides-the-settings, specfold-autonomy#stricter-personal-level and specfold-autonomy#brief-without-the-section
-- [ ] 1.3 Cover the autonomy error in doctor D2
+- [x] 1.3 Cover the autonomy error in doctor D2
   - Done when: `npx vitest run test/doctor-checks.test.ts` covers specfold-doctor#autonomy-setting-error
 
 ## 2. Autonomy command

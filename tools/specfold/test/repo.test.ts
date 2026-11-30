@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTING } from "../src/autonomy/frame.ts";
 import { EnvError } from "../src/errors.ts";
 import { DEFAULT_TEST_GLOBS, findRepoRoot, requireConfig } from "../src/repo.ts";
 import { run, tempDir } from "./helpers.ts";
@@ -47,6 +48,7 @@ describe("repo", () => {
       source: undefined,
       upgradeCommitMessage: "chore: upgrade Specfold to v{version}",
       upgradeReminder: true,
+      autonomy: DEFAULT_SETTING,
     });
   });
 
