@@ -23,6 +23,9 @@ Make agents act on the autonomy frame. A decision inside the frame is taken and 
 | Q15 | How do assumptions reach the PR? | `sf-apply` adds an `## Assumptions` section from `assumptions list --markdown`, and the PR template gets an `Assumptions:` line (a count or `none`). | user |
 | Q16 | Does this change deviate from the repository frame? | No; the repository level is `off`, so every category is asked live. | user |
 | Q17 | What happens to notifying the user of new parked questions? | It becomes a backlog item. | user |
+| Q18 | Which further texts change with rule 1? | Also the "Rather ask than assume" line in `openspec/config.yaml` of the kit and the template, and the knowledge profile's `AGENTS.md` and PR template, worded for that profile: ask live at level `off`, otherwise decide inside the frame and park outside it with the means that profile ships. | user |
+| Q19 | Are the format and behavior choices made while writing the specs accepted? | Yes: one `## A<n>` or `## Q<n>` section with a `yaml` block per entry, with the keys `at`, `asked_at`, `answered_at` and `covers` (review question); review options `continue` and `revise` without recommendation; the answer row takes the brief's next free `Q<n>`; texts with a pipe character or a line break are refused; a recommendation must be one of the options; owner defaults to `user`; `questions add` checks the category id, not its effect; a malformed `questions.md` counts as parked and makes `questions list` exit 1; `sf-apply` holds a branch with a refused assumption, stops dispatching on a review question and asks live for `PARKED` with effect `ask`; `sf-questions` ships in both profiles; G21 and G20 may both warn. | user |
+| Q20 | Where do parked questions go in the knowledge profile? | Under a new `Open questions:` line in that profile's PR template, and repeated in the final message; decisions taken inside the frame go under its `Assumptions:` line. | user |
 
 ## Out of scope
 

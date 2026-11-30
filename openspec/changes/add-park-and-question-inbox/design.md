@@ -1,0 +1,44 @@
+# Design
+
+## Context
+
+`autonomy/effective.ts` resolves the effective frame of a change (`effectiveFrame(config, change)`, effect per category plus frame errors). The brief is split into sections by `splitSections` in `change/brief.ts`, whose B4 check splits Decisions rows on `|` without escapes. The ready rules R1-R5 live in `change/ready.ts` (`checkReady`), `specfold status` computes change states in `tasks/progress-command.ts` (`changeRows`), and the gate maps change findings in `gate/rules.ts` (G13, G20), with every OpenSpec rule listed in `OPENSPEC_RULES` so the knowledge profile skips it. Timestamps come from `isoWithOffset` in `new/command.ts`. Skills live in `.agents/skills/` and `template/.agents/skills/`; `specfold agents sync` links them into `.claude/skills/` and generates `.omp/agents/` from `.claude/agents/`. See proposal.md for the motivation.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One module, `src/questions/`, owns both file formats; the commands, R6, status and G21 all read the files through it, so "parked" has one definition.
+- Every write leaves the rest of the file byte-identical: new entries are appended as text, an answer rewrites only its own `yaml` block, the brief gains one line.
+
+**Non-Goals:**
+- Asking live stays an agent behavior: the CLI never prompts. At level `off` it only refuses assumptions.
+- Locking against concurrent writers: only the orchestrator writes the files (brief Q9).
+
+## Decisions
+
+- **Format: a level-2 section per entry, each followed by a fenced `yaml` block** (`## A1`, `## Q1`), as task groups in `tasks.md` carry their metadata. YAML quotes texts and holds the option list; the headings keep the files readable in a PR diff. Alternatives: `key: value` lines (needs its own quoting and list syntax) and one `questions.yaml` per change (the brief names Markdown files that reviewers read). The CLI writes `task` as a quoted string so `2.10` survives.
+- **Module layout.** `questions/files.ts`: the `Assumption` and `Question` types, `readAssumptions` and `readQuestions` (entries plus problems with line numbers; a missing file is empty), `renderEntry`, `appendEntry` and `openQuestions(config, change)` (`{ open, problems }`, where problems mean malformed). `questions/brief-row.ts`: `appendDecision(dir, question, answer)`. `questions/assumptions-command.ts` and `questions/questions-command.ts` register the two commands; `commands.ts` imports both.
+- **Ids are per change and gap-free:** the next id is the entry count plus one, and the parser treats any other heading as malformed. questions.md ids (`Q<n>`) and the brief's decision numbers are separate sequences: an answer gets the next `Q<n>` of the brief's table, with the question text in its `Question` cell, because reusing the questions.md id would collide with the interview's numbering.
+- **Review window by `covers`.** The generated review question stores the last assumption id it reviews. The window is every assumption after the `covers` of the latest answered review question; at `max_assumptions` entries in the window, `assumptions add` refuses and adds a review question unless one is open. Alternatives: comparing timestamps (same-second ties) and counting total modulo the limit (wrong once `max_assumptions` changes). The review question has options `continue` and `revise`, no recommendation.
+- **Frame enforcement** reads `effectiveFrame(config, change)`: frame errors exit 1 as in `autonomy show`; effect `park` names `specfold questions add`, effect `ask` says to ask the user live. `questions add` checks the category id only, not its effect: parking is always allowed.
+- **Answering** validates first (questions.md parses, the id exists and is open, the brief has a Decisions table with a header row), then inserts the row after the table's last line and rewrites the question's block with `answer` and `answered_at`. Texts with `|` or a line break are refused before anything is read, since B4 splits rows on `|` (backlog item [escaped pipes in brief tables](/backlog/escaped-pipes-in-brief-tables.md)).
+- **Status** checks `openQuestions` before ticks and the ready check, so a parked change never pays for `openspec validate`. Every JSON row carries `openQuestions` (0 when not parked, null when malformed).
+- **R6** is added to `checkReady` with the heading line of each open question; `checkChangeReady` and the `change` command's summary name R1-R6.
+- **G21** runs over `ctx.diff.activeChanges`, warns for an open-question count and for each problem of either file, and joins `OPENSPEC_RULES`. A parked change that carries `x-ready` also gets a `G20` warning for `R6`; both only warn, so the overlap is accepted rather than special-cased.
+- **Orchestrator-only writes (brief Q9).** The implementer runs `specfold autonomy show <change>` before its first task. On an open decision: effect `decide`, it decides and adds the decision to its result; effect `park` or `ask`, it stops before changing files for that task, discards that task's uncommitted changes and returns `PARKED` (task, category, question, options, recommendation, branch and commits so far). `DONE` gains an `assumptions:` block (category, question, choice, reason, task; or `none`).
+- **sf-apply** logs a `DONE`'s assumptions with `assumptions add` before merging its branch. A refused assumption holds the branch unmerged: at the limit, until the review question is answered; for effect `park`, the orchestrator records it with `questions add` instead. On `PARKED` with effect `park` it merges the finished-task commits, records the question with `--task`, and keeps dispatching groups that do not depend on the parked group; with effect `ask` (level `off`) it asks the user live and re-dispatches the group with the answer. A review question stops new dispatches for the change. When nothing can be dispatched it reports `questions list <change>` and points to `sf-questions`; re-running sf-apply after the answers resumes the parked group from its packet, whose decision table now holds the answer. Verify, archive and the PR wait until the change is not parked; the PR body gets `## Assumptions` from `assumptions list <change> --markdown`.
+- **sf-questions** (new skill, identical kit and template copies) runs `questions list --json`, asks each question with the native question UI (recommended option first, free text allowed), shows `assumptions list <change>` before a review question, and calls `questions answer`; it never answers for the user, and a skipped question stays open. It ships in both profiles; in the knowledge profile it finds no changes and says so.
+- **Rule texts (brief Q12, Q18).** Rule 1 of `AGENTS.md` and `template/AGENTS.md` becomes: when a decision is open or something conflicts, check `node scripts/specfold.mjs autonomy show <change>`; at level `off` ask the user live as today; otherwise decide a `decide` category and log it with `specfold assumptions add`, and park a `park` category with `specfold questions add` and move on. The "Rather ask than assume" line of the `context` in `openspec/config.yaml` and `template/openspec/config.yaml` says the same in one sentence. The PR template (kit and template copy) gains `Assumptions:` with a count or `none`.
+- **Knowledge profile texts (brief Q18).** That profile ships no `openspec/`, no change folder and no `sf-apply`, so it has no `assumptions.md` or `questions.md` to write. Rule 1 of `template/.specfold/profiles/knowledge/AGENTS.md` becomes: check `node scripts/specfold.mjs autonomy show`; at level `off` ask live as today; otherwise decide a `decide` category and list the decision under `Assumptions:` in the pull request, and for a `park` category leave that part of the work undone, go on with what does not depend on it, and list the question under `Open questions:` in the pull request and in the final message to the user. Its PR template gains both lines, each with the items or `none`.
+- **Payload.** Group 8 rebuilds both bundles, refreshes `template/.specfold/manifest.json`, regenerates `docs/commands.md`, and adds G21 to the gate table in `docs/plan.md` and parking and the inbox to `docs/workflow.md`.
+
+## Risks / Trade-offs
+
+- [An implementer files a decision under the wrong category] → `assumptions add` refuses it, and the orchestrator holds the branch and parks the change instead of merging an unlogged decision.
+- [A branch held while parked goes stale] → the normal merge step handles conflicts after the answer, asking the user as today.
+- [Rule 1 grows `AGENTS.md` or the OpenSpec context past its budget] → G11 warns; group 7 checks `specfold stats` and keeps both texts about as long as today.
+- [A hand-edited `questions.md` breaks] → the change reads as parked, G21 and R6 name the line, and every writing command refuses until it is fixed.
+
+## Commitments
+
+none
