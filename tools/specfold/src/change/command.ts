@@ -95,9 +95,8 @@ register({
     if (values.refresh && hasBase && recorded === base) {
       const ref = localBase(config.root);
       const message = `not refreshed: x-base ${recorded.slice(0, 7)} is still the merge base with ${ref}; merge ${ref} into this branch first`;
-      io.stdout(
-        values.json ? `${JSON.stringify({ ok: false, change, message }, null, 2)}\n` : `${message}\n`,
-      );
+      const json = { ok: false, change, errors: 0, warnings: 0, findings: [], marked: false, message };
+      io.stdout(values.json ? `${JSON.stringify(json, null, 2)}\n` : `${message}\n`);
       return 1;
     }
     const findings = values.ready
