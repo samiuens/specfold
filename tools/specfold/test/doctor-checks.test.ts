@@ -126,6 +126,18 @@ describe("doctor: checks", () => {
     expect(d2?.message).toContain("'queue.low' (5)");
   });
 
+  // spec: specfold-doctor#plan-critic-setting-error
+  it("D2 fails on a plan critic setting error, naming the key and the value", () => {
+    const repo = tempDir("valid");
+    writeFileSync(
+      join(repo, "specfold.yaml"),
+      `${readFileSync(join(repo, "specfold.yaml"), "utf8")}plan_critic: 1\n`,
+    );
+    const d2 = check(runChecks(env(repo, healthy)), "D2");
+    expect(d2?.status).toBe("fail");
+    expect(d2?.message).toContain("'plan_critic' must be true or false, not 1");
+  });
+
   // spec: specfold-doctor#knowledge-repository-without-openspec
   it("D3 is ok without running OpenSpec in the knowledge profile", () => {
     const repo = tempDir("valid");
