@@ -85,9 +85,9 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 6.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
+- [x] 6.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
-- [ ] 6.2 Run `node scripts/specfold.mjs permissions sync` in the kit and commit the new `.claude/settings.unattended.json`, leaving `.claude/settings.json` unchanged
+- [x] 6.2 Run `node scripts/specfold.mjs permissions sync` in the kit and commit the new `.claude/settings.unattended.json`, leaving `.claude/settings.json` unchanged
   - Done when: `node scripts/specfold.mjs permissions sync --check` exits 0 and `node scripts/specfold.mjs permissions show --unattended --json` lists seven actions with level `deny` and source `missing-block`
 - [ ] 6.3 Run every step of `.github/workflows/cli.yml` locally, each in its working directory
   - Done when: every step exits 0, including `node scripts/specfold.mjs gate --base origin/main --local`
