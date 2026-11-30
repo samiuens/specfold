@@ -109,6 +109,12 @@ refresh:
     - template/.specfold/manifest.json
     - docs/commands.md
 
+# Water marks for the queue of ready changes (specfold status, specfold next, sf-run): below low,
+# plan more; at or above high, stop planning. Hints only; defaults low 2, high 8.
+# queue:
+#   low: 2
+#   high: 8
+
 # Token budgets of the always-loaded set (AGENTS.md, CLAUDE.md, config context, skill descriptions,
 # SessionStart output); `specfold stats` reports them and gate rule G11 warns when a PR exceeds one.
 stats:
