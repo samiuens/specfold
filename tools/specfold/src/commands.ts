@@ -19,6 +19,7 @@ import "./lookup/command.ts";
 import "./new/command.ts";
 import "./parallel/command.ts";
 import "./permissions/command.ts";
+import "./questions/questions-command.ts";
 import "./stats/command.ts";
 import "./sync/command.ts";
 import "./tasks/command.ts";

@@ -11,7 +11,10 @@ type Values = Record<string, string | boolean | undefined>;
 /** The commands that write files, by name; every other command and subcommand only reads. */
 const WRITES: Record<string, (positionals: string[], values: Values) => boolean> = {
   agents: (p, v) => p[0] === "sync" && v.check !== true,
+  assumptions: (p) => p[0] === "add",
+  autonomy: (p) => p[0] === "set",
   backlog: (p) => p[0] !== undefined && p[0] !== "list",
+  change: (_p, v) => v.mark === true,
   commitments: (p) => p[0] !== undefined && p[0] !== "list",
   graphify: (p) => p[0] === "setup",
   hooks: (p) => p[0] === "install",
@@ -22,6 +25,7 @@ const WRITES: Record<string, (positionals: string[], values: Values) => boolean>
   new: () => true,
   parallel: (p) => p[0] === "set",
   permissions: (p, v) => p[0] === "sync" && v.check !== true,
+  questions: (p) => p[0] === "add" || p[0] === "answer",
   sync: (_p, v) => v["dry-run"] !== true,
   verify: () => true,
   wt: (p) => p[0] !== undefined && p[0] !== "plan",
