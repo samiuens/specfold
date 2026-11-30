@@ -158,6 +158,48 @@ describe("status: change states", () => {
     const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
     expect(out.changes.map((c) => c.state)).toEqual(["planning"]);
   });
+
+  // spec: specfold-tasks#parked-change-with-two-questions
+  it("shows the number of open questions of a parked change", async () => {
+    const root = repo((base) => ({
+      ...changeAs("a", `x-base: ${base}\n${MARK}`),
+      "openspec/changes/a/questions.md": questionsFile([
+        question("Q1"),
+        question("Q2", "foo"),
+        question("Q3"),
+      ]),
+    }));
+    const text = await run(["status"], root);
+    expect(text).toMatchObject({
+      code: 0,
+      stdout: "a  parked  0/3  next: 1.1 Add guest payment  2 open questions\n",
+    });
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "a", state: "parked", openQuestions: 2 }),
+    ]);
+  });
+
+  // spec: specfold-tasks#malformed-questions-file
+  it("notes a malformed questions.md of a parked change", async () => {
+    const root = repo(() => ({
+      ...changeAs("a"),
+      "openspec/changes/a/questions.md": questionsFile(["## Q1\n\nno block here\n"]),
+    }));
+    const text = await run(["status"], root);
+    expect(text.stdout).toBe("a  parked  0/3  next: 1.1 Add guest payment  questions.md malformed\n");
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "a", state: "parked", openQuestions: null }),
+    ]);
+  });
+
+  it("gives no openQuestions to a change that is not parked", async () => {
+    const root = repo(() => changeAs("p"));
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes[0]).not.toHaveProperty("openQuestions");
+    expect((await run(["status"], root)).stdout).not.toContain("open question");
+  });
 });
 
 describe("status --ready", () => {

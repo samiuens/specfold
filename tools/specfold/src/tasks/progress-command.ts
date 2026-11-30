@@ -99,6 +99,12 @@ function nextLine(p: Progress): string {
   return p.done === p.total ? "next: none, all tasks done" : "next: none, every open group is blocked";
 }
 
+/** A parked change's note: its number of open questions, or that its `questions.md` is malformed. */
+function questionsNote(q: OpenQuestions): string {
+  if (q.problems.length > 0) return "questions.md malformed";
+  return `${q.open.length} open question${q.open.length === 1 ? "" : "s"}`;
+}
+
 register({
   name: "status",
   summary: "show task progress per group and the next open task",
@@ -128,21 +134,25 @@ register({
     if (change === undefined) {
       const rows = changeRows(config, io.cwd);
       if (values.json) {
-        const changes = rows.map(({ change: name, progress: p, state, readyFails }) =>
-          p
+        const changes = rows.map(({ change: name, progress: p, state, readyFails, questions }) => ({
+          ...(p
             ? { change: name, state, done: p.done, total: p.total, next: nextJson(p), readyFails }
-            : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails },
-        );
+            : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails }),
+          ...(questions
+            ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length }
+            : {}),
+        }));
         io.stdout(`${JSON.stringify({ changes }, null, 2)}\n`);
       } else {
         const width = Math.max(0, ...rows.map((r) => r.change.length));
         const stateWidth = Math.max(0, ...rows.map((r) => r.state.length));
-        const lines = rows.map(({ change: name, progress: p, state, readyFails }) =>
+        const lines = rows.map(({ change: name, progress: p, state, readyFails, questions }) =>
           [
             name.padEnd(width),
             state.padEnd(stateWidth),
             ...(p ? [`${p.done}/${p.total}`, nextLine(p)] : ["no tasks.md"]),
             ...(readyFails.length > 0 ? [`ready marker fails: ${readyFails.join(", ")}`] : []),
+            ...(questions ? [questionsNote(questions)] : []),
           ].join("  "),
         );
         io.stdout(lines.length > 0 ? `${lines.join("\n")}\n` : "no active changes\n");
