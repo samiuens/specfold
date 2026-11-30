@@ -16,7 +16,7 @@ function readTasks(config: Config, change: string): TasksFile | undefined {
   return existsSync(path) ? parseTasks(readFileSync(path, "utf8")) : undefined;
 }
 
-type ChangeState = "parked" | "done" | "in-progress" | "ready" | "planning";
+type ChangeState = "parked" | "done" | "in-progress" | "needs-refresh" | "ready" | "planning";
 
 interface ChangeRow {
   change: string;
@@ -31,6 +31,7 @@ interface ChangeRow {
 /**
  * The state of each active change; a parked change (an open question or a malformed `questions.md`) is
  * `parked` ahead of every other state, and only unparked changes marked `x-ready` run the ready check.
+ * A marked, unstarted change with an `R7` error needs a refresh, whatever else fails.
  */
 function changeRows(config: Config, cwd: string): ChangeRow[] {
   let bundleRoot: string | undefined;
@@ -54,7 +55,8 @@ function changeRows(config: Config, cwd: string): ChangeRow[] {
           .map((f) => f.rule),
       ),
     ].sort();
-    return { change: name, progress, state: fails.length > 0 ? "planning" : "ready", readyFails: fails };
+    const state = fails.includes("R7") ? "needs-refresh" : fails.length > 0 ? "planning" : "ready";
+    return { change: name, progress, state, readyFails: fails };
   });
 }
 
