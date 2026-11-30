@@ -24,7 +24,7 @@ D1 SHALL fail when the running Node.js version is lower than 20.19.
 - **THEN** D1 is `ok` and names the version
 
 ### Requirement: D2 configuration
-D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, when its `profile` is neither `full` nor `knowledge`, naming the value, or when its `autonomy` setting has an error, naming the key and the value.
+D2 SHALL fail when no `specfold.yaml` is found from the current directory upward, when it cannot be parsed, naming the parse error, when its `profile` is neither `full` nor `knowledge`, naming the value, or when its `autonomy` or `permissions.unattended` setting has an error, naming the key and the value.
 
 #### Scenario: Broken configuration
 - **WHEN** `specfold.yaml` contains invalid YAML
@@ -37,6 +37,10 @@ D2 SHALL fail when no `specfold.yaml` is found from the current directory upward
 #### Scenario: Autonomy setting error
 - **WHEN** `specfold.yaml` sets `autonomy.decide: [secrets]`
 - **THEN** D2 fails naming `secrets`
+
+#### Scenario: Unattended setting error
+- **WHEN** `permissions` sets `push: ask` and `permissions.unattended` sets `push: allow`
+- **THEN** D2 fails naming `permissions.unattended.push` and `allow`
 
 ### Requirement: D3 OpenSpec
 D3 SHALL run `<repository root>/node_modules/.bin/openspec --version` when that file exists, else `openspec --version` from the PATH, and fail when neither is available or the version does not satisfy `requires.openspec` in `specfold.yaml` (space-separated comparators such as `>=1.15 <2`, defaulting to `>=1.15 <2`). Without a `specfold.yaml`, the current directory SHALL stand in for the repository root. The message SHALL say which binary was used.
@@ -101,7 +105,7 @@ D7 SHALL read the repository's rules for the default branch through `gh` and be 
 - **THEN** D7 is `ok` with a note that the check was skipped
 
 ### Requirement: D8 agent permissions
-D8 SHALL compare the `permissions` setting with the rules in `.claude/settings.json` as `specfold permissions sync --check` does. It SHALL be `fail` when the setting is invalid, naming the problem; `warn` when a rule would change, with `node scripts/specfold.mjs permissions sync` as the fix; `ok` otherwise, and `ok` with a note when no tool needs rendered rules.
+D8 SHALL compare the `permissions` setting with the rules in `.claude/settings.json`, and its unattended profile with `.claude/settings.unattended.json`, as `specfold permissions sync --check` does. It SHALL be `fail` when the setting is invalid, naming the problem; `warn` when a rule in either file would change, with `node scripts/specfold.mjs permissions sync` as the fix; `ok` otherwise, and `ok` with a note when no tool needs rendered rules.
 
 #### Scenario: Rules out of date
 - **WHEN** `specfold.yaml` sets `open-pr: allow` and the `open-pr` rules are in `permissions.ask`
@@ -114,6 +118,10 @@ D8 SHALL compare the `permissions` setting with the rules in `.claude/settings.j
 #### Scenario: Not a Claude Code repository
 - **WHEN** `agents.targets` does not include `.claude/skills`
 - **THEN** D8 is `ok` with a note that no tool needs rendered rules
+
+#### Scenario: Unattended rules missing
+- **WHEN** `.claude/settings.json` follows the `permissions` setting and `.claude/settings.unattended.json` does not exist
+- **THEN** D8 is `warn`, its message names `.claude/settings.unattended.json`, and its fix names `permissions sync`
 
 ### Requirement: D3 in the knowledge profile
 When `specfold.yaml` sets `profile: knowledge`, D3 SHALL be `ok` without running any `openspec` binary, and its message SHALL say that the knowledge profile does not use OpenSpec.
