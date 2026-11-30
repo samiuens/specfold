@@ -39,6 +39,19 @@ describe("change check: command", () => {
       expect((await run(argv, repo)).code, argv.join(" ")).toBe(2);
   });
 
+  // spec: specfold-change-check#mark-without-ready
+  it("refuses --mark without --ready, and --by without --mark", async () => {
+    const repo = tempDir("change");
+    for (const argv of [
+      ["change", "check", "demo", "--mark"],
+      ["change", "check", "demo", "--ready", "--by", "human:alice"],
+    ]) {
+      const result = await run(argv, repo);
+      expect(result.code, argv.join(" ")).toBe(2);
+      expect(result.stderr).toContain("--");
+    }
+  });
+
   // spec: specfold-change-check#json-output
   it("prints findings as JSON with the file relative to the repository", async () => {
     const repo = tempDir("change");
