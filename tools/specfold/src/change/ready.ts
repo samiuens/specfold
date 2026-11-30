@@ -91,6 +91,8 @@ export interface ReadyOptions {
   base?: string | undefined;
   /** The change is being marked (`--mark`), so R7 checks it although it carries no `x-ready` yet. */
   marking?: boolean | undefined;
+  /** `--refresh`: `base` replaces a recorded `x-base` for R4 and R7. */
+  refreshing?: boolean | undefined;
 }
 
 /** Rules R1-R7 for one active change. */
@@ -154,7 +156,7 @@ export function checkReady(config: Config, change: string, opts: ReadyOptions = 
       add("R3", metaFile, `'x-depends-on' leads back to '${change}'`, "break the dependency cycle");
   }
 
-  const base = typeof meta.base === "string" && meta.base !== "" ? meta.base : opts.base;
+  const base = !opts.refreshing && typeof meta.base === "string" && meta.base !== "" ? meta.base : opts.base;
   if (base === undefined)
     add(
       "R4",
