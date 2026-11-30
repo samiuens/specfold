@@ -101,7 +101,7 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 7.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/stale-plan-by-overlap.md` with the considered options from its notes
+- [x] 7.1 Write the concepts listed in knowledge.md, including the new decision `/decisions/stale-plan-by-overlap.md` with the considered options from its notes
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-refresh-check` reports no K-rule errors
 - [ ] 7.2 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0

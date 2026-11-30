@@ -21,9 +21,9 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/cli.ts` | argument parsing with `node:util` `parseArgs`, command registry, the version-skew check before write commands, exit codes 0/1/2 |
 | `src/commands.ts` | imports every command module; the entry point and the tests load the same list |
 | `src/errors.ts` | `UsageError` and `EnvError`, both mapped to exit code 2 |
-| `src/repo.ts` | finds the repository root (nearest `specfold.yaml`) and loads the config |
+| `src/repo.ts` | finds the repository root (nearest `specfold.yaml`) and loads the config, including the `refresh.ignore` globs |
 | `src/findings.ts` | the `Finding` shape, ordering, human and JSON rendering |
-| `src/change/` | the `change check` command: brief rules B0 to B5, knowledge rules K0 to K6 (reused by `sync` on archived changes), combined with the tasks findings; `ready.ts` holds the ready rules R1 to R6 and the `x-ready` marker |
+| `src/change/` | the `change check` command: brief rules B0 to B5, knowledge rules K0 to K6 (reused by `sync` on archived changes), combined with the tasks findings; `ready.ts` holds the ready rules R1 to R6 and the `x-ready` marker, `refresh.ts` the stale-plan rule R7 |
 | `src/autonomy/` | the `autonomy` command and the frame: categories, levels, hard floor and resolution (`frame.ts`), the personal override, the brief's `Agent latitude` section; `repo.ts` parses the setting with it |
 | `src/agents/` | the `agents sync` command: relative symlinks from `.agents/skills/` into each `agents.targets` folder, keeping real folders and foreign links |
 | `src/audit/` | the `audit` command: rules A1 to A8 over the parsed bundle, the main specs, code references and the root agent instruction files |
@@ -52,7 +52,7 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/stats/` | the `stats` command: the always-loaded set (files with their `@` imports, config context, skill descriptions, SessionStart output), the budget check G11 reuses, knowledge per folder and named files |
 | `src/parallel/` | the `parallel` command: the personal subagent limit, read from the environment, `.claude/settings.local.json` and `.specfold/local.yaml`, written to both files |
 | `src/sync/` | the `sync` command: resolves archived changes, plans (`planSync`, also used by the gate) and applies delta ops, edits frontmatter line by line, then indexes and log |
-| `src/tasks/` | the `tasks check`, `status` and `resume` commands: the `tasks.md` parser, rules T0 to T11, file overlap between parallel groups, task commits from git trailers, group progress, change states including `parked` |
+| `src/tasks/` | the `tasks check`, `status` and `resume` commands: the `tasks.md` parser, rules T0 to T11, file overlap between parallel groups, task commits from git trailers, group progress, change states including `parked` and `needs-refresh` |
 | `src/upgrade/` | the `upgrade` command: versions and channels, the `github`, `url` and `path` sources with checksums, the hand-off to the target release's CLI, the plan with three-way merges, migrations, the report, and the table of write commands for the skew check |
 | `src/wt/` | the `wt` command: batches active changes by capability and owned files, creates worktrees with their included files, installs dependencies and the worktree index, removes merged clean worktrees |
 
