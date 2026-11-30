@@ -35,6 +35,8 @@ Never force-push, never push tags, never close a PR, never commit to the default
 3. Require a clean tree (`git status --porcelain` prints nothing), then `git switch <default>` and `git merge --ff-only origin/<default>`. If any of the three fails, stop the run and report it.
 4. `node scripts/specfold.mjs next --claim --json`: `none` stops the run; `park` goes to [Park a stale plan](#park-a-stale-plan); `run` goes to [Run](#run).
 
+Any `specfold next` call of the run, with or without `--claim`, and `next --release`, that exits with 2 (a malformed claim, a broken setting, a CLI older than the repository's kit) stops the run: leave `.specfold/run.json` as it is, never release or delete it, and report the command's stderr. The user fixes the cause, by hand with `specfold next --release` when the claim is the problem.
+
 ## Park a stale plan
 
 For action `park`, a change whose plan needs a refresh:
@@ -72,7 +74,7 @@ For any park during a run: commit `questions.md` and `assumptions.md` on `feat/<
 
 For action `resume`, with the change and branch from the claim:
 
-- When the branch exists, `git switch <branch>` (stop the run when that fails); else `git switch <default>`, `git merge --ff-only origin/<default>` and `git switch -c <branch>`, then [Run](#run) from its step 2.
+- The branch exists when `feat/<change>` exists locally or as `origin/feat/<change>`. Then `git switch feat/<change>`, which creates a local branch tracking the remote one when only that exists; stop the run when the switch fails. Never start a fresh branch from the default branch while either exists. Only when neither exists: `git switch <default>`, `git merge --ff-only origin/<default>` and `git switch -c feat/<change>`, then [Run](#run) from its step 2.
 - The change is active and parked (`node scripts/specfold.mjs status` shows `parked`): [Park](#park).
 - The change is active otherwise: [Run](#run) from step 2; `sf-apply` starts at the first open group (`node scripts/specfold.mjs status <change>`), and verify follows when every task is done.
 - The change is archived on the branch (`openspec/changes/archive/<date>-<change>/` exists): [Run](#run) from step 5 at the first step not done yet: sync and retro when `knowledge/log.md` has no `<change>: retro skipped (unattended)` entry, then Finish, skipping a push when `origin/<branch>` is up to date and a PR when `gh pr view <branch>` finds one.

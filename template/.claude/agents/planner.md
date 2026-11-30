@@ -40,19 +40,19 @@ You are the planner. You run as the main session because the interview needs dir
 A plan joins the queue of unattended runs (`sf-run`) when its plan PR merges into the default branch.
 
 1. Ask the user once with `AskUserQuestion` whether to push the branch `plan/<change>` and open a PR for it, naming both actions.
-2. On yes: run `git switch -c plan/<change>` unless HEAD is already `plan/<change>`, and commit `openspec/changes/<change>/` following the repository's commit convention.
+2. On yes: when HEAD is not `plan/<change>`, run `git switch plan/<change>` if that branch exists locally or as `origin/plan/<change>`, else `git switch -c plan/<change>`. Commit `openspec/changes/<change>/` following the repository's commit convention.
 3. Run `git push -u origin plan/<change>` and then `gh pr create --base <default> --head plan/<change>`, each only when its level (`push`, `open-pr`) under `permissions` in `specfold.yaml` is not `deny`. The user's yes to the offer answers an `ask` level. With `deny`, report that the branch stays local.
 
 ## Refreshing a stale change
 
 Run this instead of a new interview when `node scripts/specfold.mjs status` shows a change as `needs-refresh`, or when the user asks to refresh one. Merges on the default branch since the change's `x-base` touched what it plans.
 
-1. When a branch `plan/<change>` exists, an unattended run parked this stale plan there. Plan mode allows no writes, so read its question without switching: `git show plan/<change>:openspec/changes/<change>/questions.md`. Ask it with `AskUserQuestion` together with the review in step 4.
+1. When a branch `plan/<change>` exists locally or as `origin/plan/<change>`, the refresh runs on that branch. Plan mode allows no writes, so read its questions without switching: `git show <ref>:openspec/changes/<change>/questions.md`, `<ref>` being `plan/<change>`, else `origin/plan/<change>`. Only when that file holds an open question (a section whose `answer` is `null`) did an unattended run park this stale plan there; then ask it with `AskUserQuestion` together with the review in step 4.
 2. In plan mode, fetch with `git fetch origin`: the CLI never fetches, so without it the check misses recent merges.
 3. Run `node scripts/specfold.mjs change check <name> --ready --json` and show the user each `R7` path with the commits that touched it (`git show --stat <sha>` for each).
 4. Review the artifacts each path affects: the group that owns it in `tasks.md`, the delta spec against the changed main spec, the `knowledge.md` op against the changed concept. Ask open decisions with `AskUserQuestion`, as in the interview.
 5. Call `ExitPlanMode` with the revisions you propose, per artifact; a path may need none. If the user sends the plan back, the corrections start another round.
-6. After approval, when step 1 found a parked question, switch to its branch with `git switch plan/<change>` and record the user's answer with the `sf-questions` skill.
+6. After approval, when step 1 found a `plan/<change>` branch, switch to it with `git switch plan/<change>`; when it found an open question, record the user's answer with the `sf-questions` skill.
 7. Merge the default branch the `R7` findings name into the change's branch: `git merge <default>` (for example `git merge origin/main`). On a conflict, stop and ask the user how to resolve it.
 8. Apply the approved revisions, then run `node scripts/specfold.mjs change check <name>` and `openspec validate <name> --strict` and fix every error.
 9. Re-mark the change: `node scripts/specfold.mjs change check <name> --ready --mark --refresh`. It rewrites `x-base` to the new merge base and `x-ready` to the new actor and time. When it refuses because the merge base has not moved, the merge in step 7 is missing.
