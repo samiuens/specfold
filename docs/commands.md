@@ -49,7 +49,7 @@ specfold backlog add <title> [--priority <p>] [--origin <text>] [--description <
 Check a change's brief.md, knowledge.md and tasks.md; --ready checks and --mark marks it ready.
 
 ```sh
-specfold change check <change> [--ready [--mark] [--by <actor>]] [--json]
+specfold change check <change> [--ready [--mark [--refresh]] [--by <actor>]] [--json]
 ```
 
 ## commitments
