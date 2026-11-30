@@ -8763,6 +8763,12 @@ function queueSetting(v) {
     throw new EnvError(`${CONFIG_FILE}: 'queue.low' (${low}) must be at most 'queue.high' (${high})`);
   return { low, high };
 }
+function planCriticSetting(v) {
+  if (v === void 0 || v === null) return true;
+  if (typeof v !== "boolean")
+    throw new EnvError(`${CONFIG_FILE}: 'plan_critic' must be true or false, not ${JSON.stringify(v)}`);
+  return v;
+}
 var stringList = (v, key) => {
   if (v === void 0) return [];
   if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) {
@@ -8817,6 +8823,7 @@ function loadConfig(root) {
   const unattended = resolveUnattended(data.permissions).errors;
   if (unattended.length > 0) throw new EnvError(`${CONFIG_FILE}: ${unattended.join("; ")}`);
   const queue = queueSetting(data.queue);
+  const planCritic = planCriticSetting(data.plan_critic);
   return {
     root,
     profile: parseProfile(data.profile),
@@ -8858,7 +8865,8 @@ function loadConfig(root) {
     upgradeReminder: upgrade.reminder !== false,
     autonomy: autonomy.setting,
     refreshIgnore: stringList(refresh.ignore, "refresh.ignore"),
-    queue
+    queue,
+    planCritic
   };
 }
 function requireConfig(cwd) {
@@ -17356,9 +17364,11 @@ register({
       const print = (lines4) => io.stdout(`${[...lines4, ...hint === void 0 ? [] : [hint]].join("\n")}
 `);
       if (values.ready) {
-        if (values.json) io.stdout(`${JSON.stringify({ changes: order, queue }, null, 2)}
+        if (values.json) {
+          const out = { changes: order, queue, planCritic: config.planCritic };
+          io.stdout(`${JSON.stringify(out, null, 2)}
 `);
-        else if (order.length === 0) print(["no ready changes"]);
+        } else if (order.length === 0) print(["no ready changes"]);
         else {
           const width2 = Math.max(0, ...order.map((c) => c.change.length));
           print(
@@ -17374,7 +17384,7 @@ register({
           ...p15 ? { change: name, state, done: p15.done, total: p15.total, next: nextJson(p15), readyFails } : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails },
           ...questions ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length } : {}
         }));
-        io.stdout(`${JSON.stringify({ changes, queue }, null, 2)}
+        io.stdout(`${JSON.stringify({ changes, queue, planCritic: config.planCritic }, null, 2)}
 `);
       } else {
         const width2 = Math.max(0, ...rows.map((r) => r.change.length));
