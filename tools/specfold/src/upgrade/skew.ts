@@ -23,6 +23,7 @@ const WRITES: Record<string, (positionals: string[], values: Values) => boolean>
   log: (p) => p[0] === "add",
   migrate: (p) => p[0] !== undefined && p[0] !== "status",
   new: () => true,
+  next: (_p, v) => v.claim === true || v.release === true,
   parallel: (p) => p[0] === "set",
   permissions: (p, v) => p[0] === "sync" && v.check !== true,
   questions: (p) => p[0] === "add" || p[0] === "answer",

@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { RUN_FILE } from "../src/queue/claim.ts";
 import { refuseSkew, writes } from "../src/upgrade/skew.ts";
 import { write } from "./gate-helpers.ts";
 import { run, tempDir } from "./helpers.ts";
@@ -44,6 +47,10 @@ describe("version skew", () => {
     expect(writes("sync", ["c"], { "dry-run": true })).toBe(false);
     expect(writes("upgrade", [], { yes: true })).toBe(false);
     expect(writes("gate", [], {})).toBe(false);
+    expect(writes("next", [], {})).toBe(false);
+    expect(writes("next", [], { json: true })).toBe(false);
+    expect(writes("next", [], { claim: true })).toBe(true);
+    expect(writes("next", [], { release: true })).toBe(true);
   });
 
   it("refuses the frame, assumption and question writes and keeps their reads working", async () => {
@@ -83,5 +90,17 @@ describe("version skew", () => {
       expect((await run(argv, root)).stderr, argv.join(" ")).not.toContain("specfold upgrade");
     expect((await run(["questions", "list"], root)).code).toBe(0);
     expect((await run(["autonomy", "show"], root)).code).toBe(0);
+  });
+
+  // spec: specfold-queue#old-cli-refuses-to-claim
+  it("refuses next --claim and --release and keeps next working", async () => {
+    const root = repo("999.0.0");
+    for (const flag of ["--claim", "--release"]) {
+      const r = await run(["next", flag], root);
+      expect(r.code, flag).toBe(2);
+      expect(r.stderr, flag).toContain("specfold upgrade");
+    }
+    expect(existsSync(join(root, RUN_FILE))).toBe(false);
+    expect((await run(["next"], root)).code).toBe(0);
   });
 });
