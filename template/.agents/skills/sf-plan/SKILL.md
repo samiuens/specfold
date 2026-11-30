@@ -29,14 +29,14 @@ The planner role for tools that cannot load `.claude/agents/planner.md`. Claude 
 A plan joins the queue of unattended runs (`sf-run`) when its plan PR merges into the default branch.
 
 1. Ask the user once whether to push the branch `plan/<change>` and open a PR for it, naming both actions.
-2. On yes: run `git switch -c plan/<change>` unless HEAD is already `plan/<change>`, and commit `openspec/changes/<change>/` following the repository's commit convention.
+2. On yes: when HEAD is not `plan/<change>`, run `git switch plan/<change>` if that branch exists locally or as `origin/plan/<change>`, else `git switch -c plan/<change>`. Commit `openspec/changes/<change>/` following the repository's commit convention.
 3. Run `git push -u origin plan/<change>` and then `gh pr create --base <default> --head plan/<change>`, each only when its level (`push`, `open-pr`) under `permissions` in `specfold.yaml` is not `deny`. The user's yes to the offer answers an `ask` level. With `deny`, report that the branch stays local.
 
 ## Refresh a stale change
 
 Run this when `node scripts/specfold.mjs status` shows a change as `needs-refresh`, or when the user asks to refresh one. Merges on the default branch since the change's `x-base` touched what it plans.
 
-1. When a branch `plan/<change>` exists, an unattended run parked this stale plan there: switch to it with `git switch plan/<change>` and answer its question with the `sf-questions` skill before the refresh.
+1. When a branch `plan/<change>` exists locally or as `origin/plan/<change>`, switch to it with `git switch plan/<change>`; the refresh runs on that branch. It is an unattended run's park only when its `questions.md` holds an open question: when `node scripts/specfold.mjs questions list <change>` then lists one, answer it with the `sf-questions` skill before the refresh.
 2. Fetch: `git fetch origin`. The CLI never fetches, so without it the check misses recent merges.
 3. Run `node scripts/specfold.mjs change check <name> --ready --json` and show the user each `R7` path with the commits that touched it (`git show --stat <sha>` for each).
 4. Review the artifacts each path affects: the group that owns it in `tasks.md`, the delta spec against the changed main spec, the `knowledge.md` op against the changed concept. Draft the revisions; a path may need none.
