@@ -30,7 +30,7 @@ A change is a folder `openspec/changes/<change>/` with the artifacts of the `spe
 
 **Agent latitude** sets what agents may decide alone in unattended runs. `autonomy.level` in `specfold.yaml` is `off` (ask live, the default), `strict`, `balanced` or `broad`; `decide` and `park` list category ids that override the level, and `.specfold/local.yaml` may only tighten the frame. `scope`, `foreign-files`, `security`, `secrets` and `permissions` are never delegated. A change deviates from the repository frame through the brief's optional `Agent latitude` section (`decide: [...]`, `park: [...]`), which `specfold change check` checks as B5. The planning interview asks about it once; `specfold autonomy show <change>` prints the effective frame, and `specfold autonomy set <level>` changes the level.
 
-**Ready** means fully planned. `specfold change check <change> --ready` adds the ready criteria: strict validation, a checkable `Done when:` per task, declared `x-depends-on` in `.openspec.yaml`, a recorded `x-base` and a frame without errors. With `--mark`, after the user approved the plan, it records `x-ready` in `.openspec.yaml`. `specfold status --ready` lists ready changes, dependencies first.
+**Ready** means fully planned. `specfold change check <change> --ready` adds the ready criteria: strict validation, a checkable `Done when:` per task, declared `x-depends-on` in `.openspec.yaml`, a recorded `x-base`, a frame without errors and no open question. With `--mark`, after the user approved the plan, it records `x-ready` in `.openspec.yaml`. `specfold status --ready` lists ready changes, dependencies first.
 
 ## 2. Apply
 
@@ -40,6 +40,13 @@ The `sf-apply` skill makes the main session an orchestrator:
 2. An implementer subagent works the packet in its own worktree, with one commit per task and the trailer `Task: <change>#<n>.<m>`.
 3. When a task needs a file outside its group, the implementer stops with a split proposal instead of widening its scope. The spec-writer reshapes `tasks.md`, and you decide when the change's scope moves.
 4. The orchestrator merges each finished group and regenerates the knowledge indexes.
+
+**Assumptions and parked questions.** At level `off` agents ask you live. At any other level, an implementer checks `specfold autonomy show <change>` before its first task. A decision whose category has effect `decide` it takes itself and reports as an assumption; for effect `park` it stops the task and returns `PARKED` with the question. Only the orchestrator writes the logs, through the CLI:
+
+- `specfold assumptions add <change>` appends to `openspec/changes/<change>/assumptions.md` and refuses a category outside the frame. The assumption past `autonomy.max_assumptions` is refused too, and the change is parked with a review question; after its answer the count restarts. `specfold assumptions list <change> --markdown` prints the PR's `## Assumptions` section.
+- `specfold questions add <change>` records an open question in `openspec/changes/<change>/questions.md` and parks the change. The orchestrator keeps dispatching groups that do not depend on the parked one.
+
+A change is parked while any question is unanswered: `specfold status` shows it as `parked` with its number of open questions, the ready check fails on it (R6) and the gate warns (G21). Go through the inbox with the `sf-questions` skill: `specfold questions list [<change>]` lists the open questions of all active changes, oldest first, and `specfold questions answer <change> <id> "<answer>"` stores your answer and adds it to the brief's Decisions table. With no open question left, the change is no longer parked and `sf-apply` resumes it.
 
 `specfold status <change>` shows progress per group, and `specfold resume <change>` prints the next open task with its context, for picking up after a break.
 
