@@ -101,7 +101,7 @@ agent: implementer
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems and `diff -r template/.agents/skills/sf-apply .agents/skills/sf-apply` is empty
 - [x] 7.3 Add the `sf-questions` skill in both copies and link it with `specfold agents sync` in the kit and the template
   - Done when: `node scripts/check-skills.mjs .agents/skills template/.agents/skills` reports 0 problems, `diff -r template/.agents/skills/sf-questions .agents/skills/sf-questions` is empty, and `node scripts/specfold.mjs agents sync --check` exits 0 in the kit and in `template/`
-- [ ] 7.4 Rewrite rule 1 of `AGENTS.md` and `template/AGENTS.md`, and the "Rather ask than assume" context line of `openspec/config.yaml` and `template/openspec/config.yaml`, for the frame
+- [x] 7.4 Rewrite rule 1 of `AGENTS.md` and `template/AGENTS.md`, and the "Rather ask than assume" context line of `openspec/config.yaml` and `template/openspec/config.yaml`, for the frame
   - Done when: `node scripts/specfold.mjs stats` names none of `AGENTS.md`, `openspec/config.yaml context` and `sf-questions` as over budget
 - [ ] 7.5 Add the `Assumptions:` line to both PR templates
   - Done when: `diff .github/pull_request_template.md template/.github/pull_request_template.md` is empty
