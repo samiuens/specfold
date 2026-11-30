@@ -125,6 +125,10 @@ tasks:
 #   low: 2
 #   high: 8
 
+# Before a change is marked ready, the planner and sf-plan have a read-only plan-critic subagent on another
+# model review its plan and dry-run its task packets. On by default; false saves its cost.
+# plan_critic: true
+
 # Token budgets of the always-loaded set (AGENTS.md, CLAUDE.md, config context, skill descriptions,
 # SessionStart output); `specfold stats` reports them and gate rule G11 warns when a PR exceeds one.
 stats:
