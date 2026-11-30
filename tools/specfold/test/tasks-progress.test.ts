@@ -58,7 +58,9 @@ describe("status: command", () => {
 
   it("prints one line per active change", async () => {
     const result = await run(["status"], tempDir("tasks"));
-    expect(result.stdout).toBe("demo      1/4  next: 2.1 Mail the receipt\nno-tasks  no tasks.md\n");
+    expect(result.stdout).toBe(
+      "demo      in-progress  1/4  next: 2.1 Mail the receipt\nno-tasks  planning     no tasks.md\n",
+    );
   });
 
   it("prints JSON with per-task commits", async () => {
@@ -77,7 +79,10 @@ describe("status: command", () => {
       commit: null,
     });
     const all = JSON.parse((await run(["status", "--json"], tempDir("tasks"))).stdout);
-    expect(all.changes.map((c: { change: string }) => c.change)).toEqual(["demo", "no-tasks"]);
+    expect(all.changes.map((c: { change: string; state: string }) => [c.change, c.state])).toEqual([
+      ["demo", "in-progress"],
+      ["no-tasks", "planning"],
+    ]);
   });
 });
 
