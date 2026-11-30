@@ -39,7 +39,7 @@ scenarios: [specfold-queue#no-queue-block, specfold-queue#empty-queue, specfold-
 agent: implementer
 ```
 
-- [ ] 3.1 Add `queue/claim.ts` with `RUN_FILE`, `readClaim`, `writeClaim` and `releaseClaim`: the file format, the malformed-claim message and the release outcomes of design.md "Claim file"
+- [x] 3.1 Add `queue/claim.ts` with `RUN_FILE`, `readClaim`, `writeClaim` and `releaseClaim`: the file format, the malformed-claim message and the release outcomes of design.md "Claim file"
   - Done when: `npx vitest run test/queue-claim.test.ts` covers a valid claim, a missing file, invalid JSON, `{"change": 3}`, writing into a repository without `.specfold/`, and releasing a valid, a malformed and a missing claim
 - [ ] 3.2 Add `queue/next.ts` with `pickNext` and `takenBranch`: the order, branch skips and reasons of design.md "The pick"
   - Done when: `npx vitest run test/queue-next.test.ts` covers specfold-queue#claim-resumes-first, specfold-queue#stale-plan-parked-before-a-run, specfold-queue#unarchived-dependency-waits, specfold-queue#archived-dependency, specfold-queue#run-branch-exists, specfold-queue#remote-run-branch-exists, specfold-queue#refresh-branch-exists, specfold-queue#park-names-the-r7-paths, specfold-queue#resume-names-the-claim and specfold-queue#ready-change-waiting-for-a-dependency
