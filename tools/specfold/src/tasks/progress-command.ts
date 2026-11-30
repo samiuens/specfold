@@ -1,85 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { checkChangeReady } from "../change/command.ts";
-import { activeChangeNames, dependsOn, readChangeMeta } from "../change/ready.ts";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
-import { type OpenQuestions, openQuestions } from "../questions/files.ts";
-import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
-import { changeDir } from "./command.ts";
+import type { OpenQuestions } from "../questions/files.ts";
+import { type Config, requireConfig } from "../repo.ts";
 import { readCommits, taskIdsFor } from "./git.ts";
-import { parseTasks, type TasksFile } from "./parse.ts";
 import { type Progress, progressOf } from "./progress.ts";
-
-function readTasks(config: Config, change: string): TasksFile | undefined {
-  const path = join(changeDir(config, change), "tasks.md");
-  return existsSync(path) ? parseTasks(readFileSync(path, "utf8")) : undefined;
-}
-
-type ChangeState = "parked" | "done" | "in-progress" | "needs-refresh" | "ready" | "planning";
-
-interface ChangeRow {
-  change: string;
-  progress: Progress | undefined;
-  state: ChangeState;
-  /** Failing ready rule ids of a change marked `x-ready`, unique and sorted; empty otherwise. */
-  readyFails: string[];
-  /** The open questions of a parked change; unset otherwise. */
-  questions?: OpenQuestions;
-}
-
-/**
- * The state of each active change; a parked change (an open question or a malformed `questions.md`) is
- * `parked` ahead of every other state, and only unparked changes marked `x-ready` run the ready check.
- * A marked, unstarted change with an `R7` error needs a refresh, whatever else fails.
- */
-function changeRows(config: Config, cwd: string): ChangeRow[] {
-  let bundleRoot: string | undefined;
-  return activeChangeNames(config).map((name) => {
-    const tasks = readTasks(config, name);
-    const progress = tasks && progressOf(tasks);
-    const questions = openQuestions(config, name);
-    if (questions.open.length > 0 || questions.problems.length > 0)
-      return { change: name, progress, state: "parked", readyFails: [], questions };
-    if (progress && progress.total > 0 && progress.done === progress.total)
-      return { change: name, progress, state: "done", readyFails: [] };
-    if (progress && progress.done > 0)
-      return { change: name, progress, state: "in-progress", readyFails: [] };
-    if (readChangeMeta(config, name).ready === undefined)
-      return { change: name, progress, state: "planning", readyFails: [] };
-    bundleRoot ??= resolveBundleRoot(cwd, undefined, config);
-    const fails = [
-      ...new Set(
-        checkChangeReady(config, bundleRoot, name)
-          .filter((f) => f.severity === "error")
-          .map((f) => f.rule),
-      ),
-    ].sort();
-    const state = fails.includes("R7") ? "needs-refresh" : fails.length > 0 ? "planning" : "ready";
-    return { change: name, progress, state, readyFails: fails };
-  });
-}
-
-/** Ready changes, each after every listed change it depends on, ties by name (Kahn's algorithm). */
-function readyOrder(config: Config, rows: ChangeRow[]): { change: string; dependsOn: string[] }[] {
-  const active = new Set(rows.map((r) => r.change));
-  const ready = rows.filter((r) => r.state === "ready").map((r) => r.change);
-  const listed = new Set(ready);
-  const deps = new Map(
-    ready.map((name) => [name, (dependsOn(readChangeMeta(config, name)) ?? []).filter((d) => active.has(d))]),
-  );
-  const placed = new Set<string>();
-  const out: { change: string; dependsOn: string[] }[] = [];
-  while (out.length < ready.length) {
-    const open = ready.filter((n) => !placed.has(n));
-    const free = open.filter((n) => (deps.get(n) ?? []).every((d) => !listed.has(d) || placed.has(d)));
-    // a cycle fails R3, so it is never ready; should one appear, the rest follow by name
-    const next = (free.length > 0 ? free : open).sort()[0] as string;
-    placed.add(next);
-    out.push({ change: next, dependsOn: deps.get(next) ?? [] });
-  }
-  return out;
-}
+import { changeRows, readTasks, readyOrder } from "./states.ts";
 
 /** Short sha of the commit carrying each task's trailer on HEAD; empty outside a git repository. */
 function commitsByTask(config: Config, change: string): Map<string, string> {
