@@ -51,6 +51,7 @@ describe("repo", () => {
       autonomy: DEFAULT_SETTING,
       refreshIgnore: [],
       queue: { low: 2, high: 8 },
+      planCritic: true,
     });
   });
 
@@ -281,6 +282,43 @@ describe("repo", () => {
       expect(result.code).toBe(2);
       expect(result.stderr).toContain("'queue' must be a mapping with low and high");
     });
+  });
+
+  it("reads the plan critic setting, true for a missing key or a bare plan_critic line", () => {
+    const root = tempDir();
+    for (const [yaml, planCritic] of [
+      ["types: []\n", true],
+      ["types: []\nplan_critic:\n", true],
+      ["types: []\nplan_critic: true\n", true],
+      ["types: []\nplan_critic: false\n", false],
+    ] as const) {
+      writeFileSync(join(root, "specfold.yaml"), yaml);
+      expect(requireConfig(root).planCritic, yaml).toBe(planCritic);
+    }
+  });
+
+  it("rejects a plan critic value that is not a boolean, naming the value", () => {
+    const root = tempDir();
+    for (const [yaml, value] of [
+      ['plan_critic: "false"\n', '"false"'],
+      ["plan_critic: 1\n", "1"],
+      ["plan_critic: yes\n", '"yes"'],
+    ] as const) {
+      writeFileSync(join(root, "specfold.yaml"), `types: []\n${yaml}`);
+      expect(() => requireConfig(root), yaml).toThrow(
+        new EnvError(`specfold.yaml: 'plan_critic' must be true or false, not ${value}`),
+      );
+    }
+  });
+
+  // spec: specfold-plan-critic#plan-critic-value-that-is-not-a-boolean
+  it("plan critic value that is not a boolean: specfold status exits with 2 naming the key and value", async () => {
+    const root = tempDir();
+    mkdirSync(join(root, "knowledge"));
+    writeFileSync(join(root, "specfold.yaml"), 'types: []\nplan_critic: "false"\n');
+    const result = await run(["status"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain(`'plan_critic' must be true or false, not "false"`);
   });
 
   // spec: specfold-tools#omp-listed
