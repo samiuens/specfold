@@ -115,7 +115,7 @@ agent: implementer
 ## 8. Bundle and docs
 
 ```yaml
-files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, docs/commands.md, docs/plan.md, docs/workflow.md]
+files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, docs/commands.md, docs/plan.md, docs/workflow.md, tools/specfold/test/migrate-profile.test.ts, knowledge/decisions/index.md]
 depends: [1, 2, 3, 4, 5, 6, 7]
 scenarios: []
 agent: implementer
