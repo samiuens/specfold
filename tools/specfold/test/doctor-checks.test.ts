@@ -77,6 +77,18 @@ describe("doctor: checks", () => {
     for (const word of ["lite", "full", "knowledge"]) expect(d2?.message).toContain(word);
   });
 
+  // spec: specfold-doctor#autonomy-setting-error
+  it("D2 fails on an autonomy setting error, naming the category", () => {
+    const repo = tempDir("valid");
+    writeFileSync(
+      join(repo, "specfold.yaml"),
+      `${readFileSync(join(repo, "specfold.yaml"), "utf8")}autonomy:\n  decide: [secrets]\n`,
+    );
+    const d2 = check(runChecks(env(repo, healthy)), "D2");
+    expect(d2?.status).toBe("fail");
+    expect(d2?.message).toContain("secrets");
+  });
+
   // spec: specfold-doctor#knowledge-repository-without-openspec
   it("D3 is ok without running OpenSpec in the knowledge profile", () => {
     const repo = tempDir("valid");
