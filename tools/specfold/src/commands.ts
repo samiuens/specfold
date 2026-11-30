@@ -1,6 +1,7 @@
 // Every command module registers itself on import; the entry point and the tests load this one list.
 import "./agents/command.ts";
 import "./audit/command.ts";
+import "./autonomy/command.ts";
 import "./backlog/command.ts";
 import "./change/command.ts";
 import "./commitments/command.ts";
