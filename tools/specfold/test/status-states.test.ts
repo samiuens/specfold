@@ -30,6 +30,28 @@ function repo(files: (base: string) => Record<string, string>): string {
 const tick = (text: string, ids: string[]) =>
   ids.reduce((t, id) => t.replace(`- [ ] ${id} `, `- [x] ${id} `), text);
 
+/** One `questions.md` section, answered with `answer` when given. */
+function question(id: string, answer?: string): string {
+  return [
+    `## ${id}`,
+    "",
+    "```yaml",
+    "category: naming",
+    "question: Which name?",
+    "options: [foo, bar]",
+    "recommendation: foo",
+    "owner: user",
+    'task: "1.1"',
+    "asked_at: 2026-11-30T09:00:00+01:00",
+    `answer: ${answer ?? "null"}`,
+    `answered_at: ${answer ? "2026-11-30T10:00:00+01:00" : "null"}`,
+    "```",
+    "",
+  ].join("\n");
+}
+
+const questionsFile = (sections: string[]) => `# Questions\n\n${sections.join("\n")}`;
+
 interface StatusJson {
   changes: { change: string; state: string; readyFails: string[] }[];
 }
@@ -97,6 +119,86 @@ describe("status: change states", () => {
     expect(out.changes).toEqual([
       expect.objectContaining({ change: "c", state: "planning", readyFails: ["R4"] }),
     ]);
+  });
+
+  // spec: specfold-tasks#parked-before-in-progress
+  it("gives a change with an open question the state parked ahead of in-progress", async () => {
+    const root = repo(() => {
+      const a = changeAs("a");
+      a["openspec/changes/a/tasks.md"] = tick(a["openspec/changes/a/tasks.md"] as string, ["1.1"]).replace(
+        "- [ ] 3.1 Write the capability card\n  - Done when: `specfold validate` exits 0\n",
+        "- [ ] 3.1 Write the capability card\n  - Done when: `specfold validate` exits 0\n- [x] 3.2 Link it\n  - Done when: `specfold validate` exits 0\n",
+      );
+      a["openspec/changes/a/questions.md"] = questionsFile([question("Q1")]);
+      return a;
+    });
+    const result = await run(["status", "--json"], root);
+    expect(result.code).toBe(0);
+    const out = JSON.parse(result.stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "a", state: "parked", done: 2, total: 4, readyFails: [] }),
+    ]);
+  });
+
+  it("does not run the ready check of a parked change", async () => {
+    const root = repo(() => ({
+      ...changeAs("c", `x-base: 0000000000000000000000000000000000000000\n${MARK}`),
+      "openspec/changes/c/questions.md": questionsFile([question("Q1")]),
+    }));
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([expect.objectContaining({ change: "c", state: "parked", readyFails: [] })]);
+    expect((await run(["status", "--ready"], root)).stdout).toBe("no ready changes\n");
+  });
+
+  it("does not park a change whose questions are all answered", async () => {
+    const root = repo(() => ({
+      ...changeAs("p"),
+      "openspec/changes/p/questions.md": questionsFile([question("Q1", "yes")]),
+    }));
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes.map((c) => c.state)).toEqual(["planning"]);
+  });
+
+  // spec: specfold-tasks#parked-change-with-two-questions
+  it("shows the number of open questions of a parked change", async () => {
+    const root = repo((base) => ({
+      ...changeAs("a", `x-base: ${base}\n${MARK}`),
+      "openspec/changes/a/questions.md": questionsFile([
+        question("Q1"),
+        question("Q2", "foo"),
+        question("Q3"),
+      ]),
+    }));
+    const text = await run(["status"], root);
+    expect(text).toMatchObject({
+      code: 0,
+      stdout: "a  parked  0/3  next: 1.1 Add guest payment  2 open questions\n",
+    });
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "a", state: "parked", openQuestions: 2 }),
+    ]);
+  });
+
+  // spec: specfold-tasks#malformed-questions-file
+  it("notes a malformed questions.md of a parked change", async () => {
+    const root = repo(() => ({
+      ...changeAs("a"),
+      "openspec/changes/a/questions.md": questionsFile(["## Q1\n\nno block here\n"]),
+    }));
+    const text = await run(["status"], root);
+    expect(text.stdout).toBe("a  parked  0/3  next: 1.1 Add guest payment  questions.md malformed\n");
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes).toEqual([
+      expect.objectContaining({ change: "a", state: "parked", openQuestions: null }),
+    ]);
+  });
+
+  it("gives no openQuestions to a change that is not parked", async () => {
+    const root = repo(() => changeAs("p"));
+    const out = JSON.parse((await run(["status", "--json"], root)).stdout) as StatusJson;
+    expect(out.changes[0]).not.toHaveProperty("openQuestions");
+    expect((await run(["status"], root)).stdout).not.toContain("open question");
   });
 });
 

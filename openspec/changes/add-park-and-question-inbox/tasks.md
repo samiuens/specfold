@@ -69,9 +69,9 @@ scenarios: [specfold-tasks#states-per-change, specfold-tasks#marked-change-that-
 agent: implementer
 ```
 
-- [ ] 5.1 Give parked changes the state `parked` ahead of every other state, without running their ready check
+- [x] 5.1 Give parked changes the state `parked` ahead of every other state, without running their ready check
   - Done when: `npx vitest run test/status-states.test.ts` covers specfold-tasks#states-per-change, specfold-tasks#marked-change-that-fails and specfold-tasks#parked-before-in-progress
-- [ ] 5.2 Show the open questions of a parked change, `openQuestions` in JSON and the note for a malformed file
+- [x] 5.2 Show the open questions of a parked change, `openQuestions` in JSON and the note for a malformed file
   - Done when: `npx vitest run test/status-states.test.ts` covers specfold-tasks#parked-change-with-two-questions and specfold-tasks#malformed-questions-file
 
 ## 6. Gate rule G21
