@@ -17,7 +17,7 @@ The `profile` key in `specfold.yaml` SHALL take the value `full` or `knowledge`;
 - **THEN** the command exits with 2 and names `profile`, `lite`, `full` and `knowledge`
 
 ### Requirement: Knowledge profile file set
-For the `knowledge` profile, the kit-owned files SHALL be those of `full` without `openspec/schemas/specfold/`, the skills `sf-plan`, `sf-apply` and `sf-sync` in `.agents/skills/`, and every `.claude/agents/` file except `scout.md`. No command SHALL create `openspec/` or run `openspec init` for the knowledge profile.
+For the `knowledge` profile, the kit-owned files SHALL be those of `full` without `openspec/schemas/specfold/`, the skills `sf-plan`, `sf-apply`, `sf-run` and `sf-sync` in `.agents/skills/`, and every `.claude/agents/` file except `scout.md`. No command SHALL create `openspec/` or run `openspec init` for the knowledge profile.
 
 #### Scenario: Knowledge install
 - **WHEN** a repository is installed with the knowledge profile and the `claude` tool
@@ -26,6 +26,10 @@ For the `knowledge` profile, the kit-owned files SHALL be those of `full` withou
 #### Scenario: Full install unchanged
 - **WHEN** a repository is installed with the full profile
 - **THEN** the installed kit-owned files are the same as before the `profile` setting existed
+
+#### Scenario: Runner skill left out
+- **WHEN** the kit-owned files are chosen for the knowledge profile
+- **THEN** `.agents/skills/sf-run/SKILL.md` is left out, and the full profile keeps it
 
 ### Requirement: Knowledge profile blocks
 For the `knowledge` profile, the managed blocks of `AGENTS.md`, `CLAUDE.md` and `.github/pull_request_template.md` SHALL hold the template's knowledge variant. That variant SHALL not mention OpenSpec, specs or changes; the pull request template SHALL ask for a `No-knowledge reason:` line in place of `No-spec reason:`.
