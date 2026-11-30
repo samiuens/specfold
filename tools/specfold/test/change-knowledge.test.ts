@@ -67,6 +67,7 @@ function setup(knowledge: string | undefined) {
     upgradeCommitMessage: "chore: upgrade Specfold to v{version}",
     upgradeReminder: true,
     autonomy: DEFAULT_SETTING,
+    refreshIgnore: [],
   };
   return { root, dir, config };
 }

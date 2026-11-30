@@ -95,6 +95,15 @@ tasks:
   max_files_per_task: 5
   max_tasks_per_group: 8
 
+# Generated files every CLI change rewrites; a merge touching only these never makes a ready change
+# stale (specfold change check R7, on top of knowledge/**/index.md and knowledge/log.md).
+refresh:
+  ignore:
+    - scripts/specfold.mjs
+    - template/scripts/specfold.mjs
+    - template/.specfold/manifest.json
+    - docs/commands.md
+
 # Token budgets of the always-loaded set (AGENTS.md, CLAUDE.md, config context, skill descriptions,
 # SessionStart output); `specfold stats` reports them and gate rule G11 warns when a PR exceeds one.
 stats:
