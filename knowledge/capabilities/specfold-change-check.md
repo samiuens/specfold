@@ -3,7 +3,7 @@ type: Capability
 title: specfold change check
 description: Why change check is the enforcement of brief.md and knowledge.md, and where its contract lives.
 status: draft
-change: 2026-10-26-add-specfold-change-check
+change: 2026-11-30-add-agent-latitude-and-ready
 resource: ../../openspec/specs/specfold-change-check/spec.md
 spec: openspec/specs/specfold-change-check/spec.md
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T14:12:39+01:00 }
@@ -12,6 +12,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-change-check/proposal.md
   - id: design-2026-10-26-add-specfold-change-check
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-change-check/design.md
+  - id: proposal-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/proposal.md
+  - id: design-2026-11-30-add-agent-latitude-and-ready
+    resource: ../../openspec/changes/archive/2026-11-30-add-agent-latitude-and-ready/design.md
 ---
 
 # Why
