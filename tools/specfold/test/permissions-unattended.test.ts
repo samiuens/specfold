@@ -1,6 +1,9 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTIONS } from "../src/permissions/actions.ts";
 import { resolveUnattended } from "../src/permissions/unattended.ts";
+import { run, tempDir } from "./helpers.ts";
 
 const every = <T>(value: T) => Object.fromEntries(ACTIONS.map((a) => [a, value]));
 
@@ -79,5 +82,62 @@ describe("permissions: unattended levels", () => {
     expect(resolveUnattended({ push: "sometimes", unattended: { push: "allow" } }).errors).toEqual([
       "'permissions.unattended.push: allow' is looser than 'permissions.push: ask'; an unattended run may only tighten permissions",
     ]);
+  });
+});
+
+describe("permissions: unattended settings errors", () => {
+  const repo = (permissions: string) => {
+    const root = tempDir();
+    writeFileSync(join(root, "specfold.yaml"), `types: []\npermissions:\n${permissions}`);
+    return root;
+  };
+
+  // spec: specfold-permissions#looser-unattended-level
+  it("stops the sync on a looser unattended level", async () => {
+    const root = repo("  push: ask\n  unattended:\n    push: allow\n");
+    const result = await run(["permissions", "sync"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain(
+      "'permissions.unattended.push: allow' is looser than 'permissions.push: ask'",
+    );
+    expect(existsSync(join(root, ".claude"))).toBe(false);
+  });
+
+  // spec: specfold-permissions#looser-sub-action-in-the-block
+  it("stops the sync on a sub-action looser than the block's push", async () => {
+    const root = repo(
+      "  push: allow\n  force-push: allow\n  unattended:\n    push: deny\n    force-push: allow\n",
+    );
+    const result = await run(["permissions", "sync"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("'permissions.unattended.force-push: allow'");
+    expect(result.stderr).toContain("'permissions.unattended.push: deny'");
+  });
+
+  // spec: specfold-permissions#unknown-unattended-action
+  it("stops the sync on an unknown unattended action", async () => {
+    const root = repo("  unattended:\n    publish-release: deny\n");
+    const result = await run(["permissions", "sync"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("'permissions.unattended.publish-release'");
+    expect(existsSync(join(root, ".claude"))).toBe(false);
+  });
+
+  // spec: specfold-permissions#unattended-block-that-is-not-a-mapping
+  it("stops every command on a block that is not a mapping", async () => {
+    const root = repo("  unattended: deny\n");
+    const result = await run(["status"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain(
+      "specfold.yaml: 'permissions.unattended' must map action names to a level",
+    );
+  });
+
+  it("joins every error into one message", async () => {
+    const root = repo("  unattended:\n    publish-release: deny\n    push: sometimes\n");
+    const result = await run(["status"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("an unknown action; known actions: ");
+    expect(result.stderr).toContain("; 'permissions.unattended.push' has level 'sometimes'");
   });
 });
