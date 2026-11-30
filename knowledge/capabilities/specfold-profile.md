@@ -5,7 +5,7 @@ description: Why a repository can choose a full or a knowledge-only Specfold set
 status: draft
 spec: openspec/specs/specfold-profile/spec.md
 resource: ../../openspec/specs/specfold-profile/spec.md
-change: 2026-11-09-add-knowledge-profile
+change: 2026-11-30-add-queue-runner
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-09T08:59:48+01:00 }
 sources:
   - id: brief-2026-11-09-add-knowledge-profile
@@ -14,6 +14,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-09-add-knowledge-profile/proposal.md
   - id: design-2026-11-09-add-knowledge-profile
     resource: ../../openspec/changes/archive/2026-11-09-add-knowledge-profile/design.md
+  - id: proposal-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/proposal.md
+  - id: design-2026-11-30-add-queue-runner
+    resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/design.md
 ---
 
 # Why
