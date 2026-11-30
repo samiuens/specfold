@@ -27,7 +27,7 @@ agent: implementer
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#merge-touches-an-owned-file, specfold-change-check#unrelated-merge, specfold-change-check#started-change-not-checked and specfold-change-check#unmarked-change-not-checked
 - [x] 2.2 Count owned globs only outside `knowledge/`, the main specs of capabilities with a delta spec and the `knowledge.md` op paths, one finding per path naming its commits and why it counts
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#main-spec-of-a-modified-capability, specfold-change-check#concept-in-the-knowledge-delta and specfold-change-check#knowledge-group-glob-ignored
-- [ ] 2.3 Skip paths matching `DEFAULT_REFRESH_IGNORE` or `config.refreshIgnore`
+- [x] 2.3 Skip paths matching `DEFAULT_REFRESH_IGNORE` or `config.refreshIgnore`
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#generated-index-ignored
 - [ ] 2.4 Skip the commits of the change itself and of the changes in `x-depends-on`, by `Task:` trailer or by their change folder, and for dependencies also by their archive folder
   - Done when: `npx vitest run test/change-refresh.test.ts` covers specfold-change-check#dependency-task-commit-skipped, specfold-change-check#dependency-archive-commit-skipped and specfold-change-check#own-planning-commit-skipped
