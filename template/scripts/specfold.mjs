@@ -12909,6 +12909,15 @@ function expected(commit, change, deps) {
     )
   );
 }
+function commitsTouching(root, range) {
+  const files = /* @__PURE__ */ new Map();
+  const log = git(root, ["log", "--no-renames", "--format=%H", "--name-only", "--relative", range, "--"]);
+  for (const chunk of log.split("")) {
+    const [sha = "", ...rest] = chunk.split("\n");
+    if (sha.trim() !== "") files.set(sha.trim(), rest.map((l) => l.trim()).filter(Boolean));
+  }
+  return readCommits(root, range, false).map((c) => ({ ...c, files: files.get(c.sha) ?? [] }));
+}
 function checkRefresh(config, change, opts) {
   const dir = join34(config.root, "openspec", "changes", change);
   const meta = readChangeMeta(config, change);
@@ -12933,7 +12942,7 @@ function checkRefresh(config, change, opts) {
       }
     ];
   const deps = dependsOn(meta) ?? [];
-  const commits = readCommits(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
+  const commits = commitsTouching(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
   const specs = new Map(deltaCapabilities(dir).map((cap) => [`openspec/specs/${cap}/spec.md`, cap]));
   const concepts2 = new Set(
     checkKnowledge(config, join34(config.root, BUNDLE), dir, { relDir: `openspec/changes/${change}` }).ops.map(
@@ -13190,11 +13199,10 @@ register({
     if (values.refresh && hasBase && recorded === base) {
       const ref = localBase(config.root);
       const message = `not refreshed: x-base ${recorded.slice(0, 7)} is still the merge base with ${ref}; merge ${ref} into this branch first`;
-      io.stdout(
-        values.json ? `${JSON.stringify({ ok: false, change, message }, null, 2)}
+      const json2 = { ok: false, change, errors: 0, warnings: 0, findings: [], marked: false, message };
+      io.stdout(values.json ? `${JSON.stringify(json2, null, 2)}
 ` : `${message}
-`
-      );
+`);
       return 1;
     }
     const findings = values.ready ? checkChangeReady(config, bundleRoot, name, {
