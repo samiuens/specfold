@@ -4,7 +4,7 @@ title: Cut a release
 description: How a release candidate or release of the kit is cut - release-as, the release PR, its rebuild commit, publishing and the checks.
 status: draft
 stale_after: 2027-01-26T11:38:47+01:00
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-29T08:20:21+01:00 }
+generated: { by: omp/claude-opus-5-5, at: 2026-12-01T08:19:07+01:00 }
 ---
 
 # When to use
@@ -17,7 +17,7 @@ When a change that should ship has been merged to `main`, and for each M9 releas
 2. **Pre-releases:** release-please marks a GitHub release as a pre-release only with `"prerelease": true`, and then marks every `0.x` release too, final ones included (its `manifest.ts`). The candidates up to rc.3 had the key. `add-kit-docs` removed it, so `0.1.0` is a full release that `BOOTSTRAP.md` can find. A later candidate needs the key back for its own release PR only.
 3. **Merge the release PR** by rebase once all checks pass, including `upgrade-fixtures`.
 4. **Check the release:** `gh release view vX.Y.Z --repo samiuens/specfold` lists the tarball and its `.sha256`, and the body ends with "Upgrade notes".
-5. **Upgrade the sample app** with the released upgrader, in a follow-up PR ([upgrade the sample app](/runbooks/upgrade-the-sample-app.md)).
+5. **Upgrade the sample app** with the released upgrader, after every release, final or candidate, in a PR opened the same day ([upgrade the sample app](/runbooks/upgrade-the-sample-app.md)). The release is finished only once that PR is merged.
 6. **After `0.1.0`, one follow-up PR:**
    - remove `release-as`;
    - hide the Documentation changelog section again. `add-kit-docs` showed it because every commit since rc.3 was in a hidden section, and release-please skips a release with an empty changelog even when `release-as` is set;
