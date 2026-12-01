@@ -5,7 +5,7 @@ This repository keeps its knowledge in an OKF bundle and its behavior contracts 
 
 ## 1. Rather ask than assume
 
-When the request, the knowledge or the specs leave a decision open, or something conflicts with what exists, ask the user before deciding. Use the tool's native question UI (in Claude Code: `AskUserQuestion`), one decision per question, recommended option first. Never treat a missing or timed-out answer as consent.
+When the request, the knowledge or the specs leave a decision open, or something conflicts with what exists, check `node scripts/specfold.mjs autonomy show <change>`. At level `off`, ask the user before deciding: use the tool's native question UI (in Claude Code: `AskUserQuestion`), one decision per question, recommended option first, and never treat a missing or timed-out answer as consent. Otherwise decide a category with effect `decide` and log it with `specfold assumptions add`; for effect `park`, park the change with `specfold questions add` and move on to work that does not depend on it; for effect `ask`, ask live.
 
 ## 2. Map
 
@@ -15,7 +15,7 @@ When the request, the knowledge or the specs leave a decision open, or something
 | `openspec/specs/` | behavior contracts, one folder per capability |
 | `openspec/changes/` | changes in progress; `archive/` holds finished ones |
 | `specfold.yaml` | Specfold settings; `source_globs` says where the code lives |
-| `.agents/skills/` | the `sf-*` skills (linked into `.claude/skills/` by `specfold agents sync`) |
+| `.agents/skills/` | the `sf-*` skills (omp reads them here; `specfold agents sync` links them into `.claude/skills/`) |
 | `scripts/specfold.mjs` | the Specfold CLI; run it with `node scripts/specfold.mjs <command>` |
 
 ## 3. Core rule
@@ -33,10 +33,12 @@ Specs are the behavior contract, knowledge is the context, and nothing is writte
 
 Every behavior change is an OpenSpec change using the `specfold` schema: brief, proposal, specs, design (only if needed), knowledge, tasks.
 
-1. **Plan:** the planning interview (skill `sf-interview`) until the user approves; then the artifacts. Claude Code: `claude --agent planner --permission-mode plan`. Other tools: skill `sf-plan`.
-2. **Apply:** by task groups with skill `sf-apply` (parallel implementer subagents in Claude Code, one group at a time elsewhere), one commit per task with the trailer `Task: <change>#<n>.<m>`. Check progress with `node scripts/specfold.mjs status <change>` and `resume <change>`.
+1. **Plan:** the planning interview (skill `sf-interview`) until the user approves; then the artifacts. Claude Code: `claude --agent planner --permission-mode plan`. Other tools, omp included: skill `sf-plan`.
+2. **Apply:** by task groups with skill `sf-apply` (parallel implementer subagents in Claude Code and omp, one group at a time elsewhere), one commit per task with the trailer `Task: <change>#<n>.<m>`. Check progress with `node scripts/specfold.mjs status <change>` and `resume <change>`.
 3. **Check:** `node scripts/specfold.mjs change check <change>` and `openspec validate --all --strict`.
 4. **Archive:** `/opsx:archive` (or `openspec archive <change>`), then skill `sf-sync` (`node scripts/specfold.mjs sync <change>`) in the same PR.
+
+Before an action set to `ask` under `permissions` in `specfold.yaml` (push, force-push, delete a remote branch, push tags, open, merge or close a PR), ask the user; never take one set to `deny`.
 
 OpenSpec must be installed, on the PATH or in `node_modules/.bin`; `node scripts/specfold.mjs doctor` checks the version.
 
