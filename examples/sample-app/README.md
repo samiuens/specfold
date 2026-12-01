@@ -182,3 +182,18 @@ The sample app gets its kit files only by upgrading from each release, with the 
 - **How:** the sample app's own 0.2.0 CLI: `upgrade --check`, then the plan, then `upgrade --yes`.
 - **Result:** no conflicts, no manual steps, exit 0. Only the CLI bundle changed (`new` and `backlog add` now refuse a description over 160 characters), and `kit_version` and the manifest moved to 0.2.1. The gate follow-up passed, and `npm test`, `validate`, `index --check`, `openspec validate --all --strict` and `agents sync --check` pass.
 - **Expected follow-up failures:** the same as before: `openspec update` could not run, and `hooks install` exited with 2.
+
+### 0.2.1 to 0.8.0 (2026-12-01)
+
+- **How:** the sample app's own 0.2.1 CLI: `upgrade --check`, then the plan, then `upgrade --yes`. Releases 0.3.0 to 0.7.0 were never applied here, so this one run spans six releases.
+- **Result:** no conflicts, exit 0, 30 files changed. Among them:
+  - new skills `sf-questions` and `sf-run`, with their links;
+  - the new `plan-critic` role, and updated `implementer` and `planner` roles;
+  - `.claude/settings.json` with the permission rules, plus the new `.claude/settings.unattended.json`;
+  - the knowledge-profile files and the omp hook adapter under `.specfold/`;
+  - a merged `openspec/config.yaml`, the schema and brief template, `AGENTS.md` and the CLI bundle.
+
+  `kit_version` and the manifest moved to 0.8.0. The gate follow-up passed, and `npm test`, `validate`, `index --check`, `openspec validate --all --strict` and `agents sync --check` pass.
+- **Manual step:** as the 0.4.0 upgrade notes ask, `specfold.yaml` now holds the `permissions` block with every action at `ask`. That changes no behavior, since a missing key already counts as `ask`. `permissions sync` reports no drift.
+- **Not added:** the new commented `autonomy`, `queue` and `plan_critic` settings. The upgrade keeps `specfold.yaml` values and does not add comments, so they stay at their defaults.
+- **Expected follow-up failures:** the same as before: `hooks install` exited with 2, and doctor warns D4 for the same reason.
