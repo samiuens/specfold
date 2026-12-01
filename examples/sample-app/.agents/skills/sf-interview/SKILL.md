@@ -19,19 +19,25 @@ Use this at the start of every change, inside `/opsx:explore` or before `/opsx:p
    Without such a UI, ask in plain text: one decision per line, each with your recommendation.
 4. **Never treat a missing answer as consent.** If an answer comes back empty or timed out, stop and ask again later. Don't decide on your own.
 5. **Record, don't infer.** Keep every answer. "Whatever you think" becomes a delegated decision with your choice spelled out.
-6. **Offer what is out of scope.** For everything the user put out of scope, ask one question each: keep it as a backlog item, record it as a deferred commitment ("not now, but we must before X"), or drop it. Write nothing yet.
-7. **Close with a plan for approval.** When no open branch would change a requirement, present:
+6. **Ask about latitude once.** Ask whether this change should deviate from the repository's autonomy frame (`node scripts/specfold.mjs autonomy show`): which categories agents may decide alone or must park. Record the answer for the brief's `Agent latitude` section.
+7. **Offer what is out of scope.** For everything the user put out of scope, ask one question each: keep it as a backlog item, record it as a deferred commitment ("not now, but we must before X"), or drop it. Write nothing yet.
+8. **Close with a plan for approval.** When no open branch would change a requirement, present:
    - the wish in the user's words;
    - every decision with its source;
    - what is out of scope, and which of it becomes a backlog item or commitment;
-   - the proposed change boundaries.
+   - the proposed change boundaries;
+   - the effective autonomy frame (`node scripts/specfold.mjs autonomy show <change>` once the change exists, else without `<change>`).
 
    In Claude Code use plan approval (`ExitPlanMode`); elsewhere show it as text and wait for an explicit "approve". Corrections start another round.
-8. **Write `brief.md` only after approval,** from the schema template (`openspec instructions brief --change <name>`). Fill `Confirmation` with `human:<login>` and the approval time in ISO 8601 with offset, and only because they approved. Ask the user to state their login as part of approving; never take it from earlier briefs or the git config.
+9. **Write `brief.md` only after approval,** from the schema template (`openspec instructions brief --change <name>`). Fill `Confirmation` with `human:<login>` and the approval time in ISO 8601 with offset, and only because they approved. Ask the user to state their login as part of approving; never take it from earlier briefs or the git config.
 
 Then run `node scripts/specfold.mjs change check <change>`. Only the brief rules matter at this point.
 
-After approval, also write what step 6 decided: `node scripts/specfold.mjs backlog add "<title>" --origin interview` for each backlog item, and `node scripts/specfold.mjs new "Deferred Commitment" commitments/<name>.md` for each commitment, with its `trigger`. Leave `committed_by` out; the person who commits adds it, and the gate checks it.
+After approval, also write what step 7 decided: `node scripts/specfold.mjs backlog add "<title>" --origin interview` for each backlog item, and `node scripts/specfold.mjs new "Deferred Commitment" commitments/<name>.md` for each commitment, with its `trigger`. Leave `committed_by` out; the person who commits adds it, and the gate checks it.
+
+## Knowledge profile
+
+When `specfold.yaml` sets `profile: knowledge`, there are no specs, changes or `brief.md`. Ground with `sf-lookup` only, then run steps 2-8 the same way (skip step 6); present the plan in step 8 as text or through plan approval. After approval, record each decision that will outlast the task as a concept with `sf-capture` (a Decision, Business Rule or Convention, `status: draft`), and write the step 7 backlog items and commitments as above. Answers that only matter for this task stay in the conversation.
 
 ## Rules
 

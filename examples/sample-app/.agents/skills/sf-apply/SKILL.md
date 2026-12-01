@@ -1,6 +1,6 @@
 ---
 name: sf-apply
-description: Implement a planned change as orchestrator - one implementer per task group with its task packet, parallel worktrees up to your limit, merges, split proposals, verification.
+description: Implement a planned change as orchestrator - one implementer per task group with its task packet, parallel worktrees up to your limit, merges, split proposals, assumptions, parked questions, verification.
 ---
 
 # sf-apply
@@ -9,21 +9,33 @@ Use this in the main session once a change is planned: its brief is confirmed an
 
 ## Before you start
 
-1. Run `node scripts/specfold.mjs tasks check <change>`, `node scripts/specfold.mjs status <change>` and `node scripts/specfold.mjs parallel show`. Fix errors in `tasks.md` through `spec-writer` first.
+1. Run `node scripts/specfold.mjs tasks check <change>`, `node scripts/specfold.mjs status <change>`, `node scripts/specfold.mjs parallel show` and `node scripts/specfold.mjs autonomy show <change>`. Fix errors in `tasks.md` through `spec-writer` first.
 2. Work on the change's branch, never on the default branch. With several changes at once (pattern 1 below), each change has its own session and branch.
 
 ## The loop
 
 3. **Dispatch.** Take every open group whose `depends` are all merged. For each, run `node scripts/specfold.mjs tasks packet <change> <n>` and start an `implementer` subagent in the background with the packet as its prompt, verbatim. Never run more implementers at once than the limit from `parallel show`; at a limit of 1, run one group at a time. Never give an implementer two groups or the whole change.
-4. **Collect.** Each implementer ends with `DONE` (the branch its worktree was created on, commits, tests) or `SPLIT PROPOSAL`. Read only that final message; never pull its files into your context.
-5. **Merge.** For each `DONE`, merge its branch into the change branch with `git merge --no-ff <branch>`, then run `node scripts/specfold.mjs index` and commit regenerated indexes if they changed. A conflict in `knowledge/**/index.md` is solved by regenerating; `log.md` merges by union. Any other conflict: stop and ask the user how to resolve it. When the round's branches are merged, run `node scripts/specfold.mjs wt clean --base <change branch>` to remove their worktrees. While worktrees exist under `.claude/worktrees/`, Claude Code also lists their copies of the skills; that is harmless and ends with the clean.
-6. **Split proposals.** Follow [references/packet-and-split.md](references/packet-and-split.md): hand the proposal to `spec-writer`, ask the user when it changes the change's scope, rerun `tasks check`, then dispatch the new or reshaped group. Never let an implementer widen its own scope, and never widen it for them silently.
-7. Repeat from step 3 until every group is merged.
+4. **Collect.** Each implementer ends with `DONE` (the branch its worktree was created on, commits, tests, assumptions), `SPLIT PROPOSAL` or `PARKED`. Read only that final message; never pull its files into your context.
+5. **Merge.** For each `DONE`, first log each of its assumptions (see [Assumptions and parked questions](#assumptions-and-parked-questions)); a branch with a refused assumption stays unmerged. Then merge its branch into the change branch with `git merge --no-ff <branch>`, run `node scripts/specfold.mjs index` and commit regenerated indexes if they changed. A conflict in `knowledge/**/index.md` is solved by regenerating; `log.md` merges by union. Any other conflict: stop and ask the user how to resolve it. When the round's branches are merged, run `node scripts/specfold.mjs wt clean --base <change branch>` to remove their worktrees. While worktrees exist under `.claude/worktrees/`, Claude Code also lists their copies of the skills; that is harmless and ends with the clean.
+6. **Split proposals.** Follow [references/packet-and-split.md](references/packet-and-split.md): hand the proposal to `spec-writer`, ask the user when it changes the change's scope, rerun `tasks check`, then dispatch the new or reshaped group. Never let an implementer widen its own scope, and never widen it for them silently. `PARKED` is handled below.
+7. Repeat from step 3 until every group is merged, or until nothing can be dispatched because the change is parked.
+
+## Assumptions and parked questions
+
+Only you write `assumptions.md` and `questions.md`, always through the CLI; implementers report, you log.
+
+- **Log assumptions before merging.** For each line under `assumptions:` in a `DONE`, run `node scripts/specfold.mjs assumptions add <change> --category <id> --question "<text>" --choice "<text>" --reason "<text>" --task <n>.<m>`. When it refuses, hold the branch unmerged: past `max_assumptions` the CLI has added a review question, so wait until it is answered and log again; for a category with effect `park`, record the decision with `questions add` as below and settle the branch by the answer; for effect `ask`, ask the user live.
+- **`PARKED` with effect `park`.** Merge the branch's finished-task commits as in step 5, then record the question with `node scripts/specfold.mjs questions add <change> --category <id> --question "<text>" --option "<text>"... --recommendation "<text>" --task <n>.<m>`. Keep dispatching groups that do not depend on the parked group.
+- **`PARKED` with effect `ask`** (level `off`): ask the user live with the native question UI, then dispatch the group again with its packet verbatim and the answer appended.
+- **Review question.** An open question with category `assumptions` stops new dispatches for the change; let running implementers finish.
+- **Nothing left to dispatch.** Report `node scripts/specfold.mjs questions list <change>` to the user and point to the `sf-questions` skill. Once the questions are answered, run this skill again: the parked group resumes from its packet, whose decision table now holds the answers.
 
 ## Finish
 
+Start only when `node scripts/specfold.mjs status <change>` no longer shows the change `parked`.
+
 8. **Verify.** Start a `verifier` on the change branch. On `FINDINGS`, send each finding back as a new packet to the group that owns the files, as in steps 3 to 5; never fix findings yourself in the main session.
-9. **Archive and sync.** Archive the change (`/opsx:archive` or `openspec archive <change>`), then start `knowledge-curator` to run sf-sync. sf-sync's retro asks the user, which a subagent cannot: run the retro yourself once the curator has reported. Pushing and opening the PR are yours, after the user agrees.
+9. **Archive and sync.** Archive the change (`/opsx:archive` or `openspec archive <change>`), then start `knowledge-curator` to run sf-sync. sf-sync's retro asks the user, which a subagent cannot: run the retro yourself once the curator has reported. Pushing and opening the PR are yours, after the user agrees. Add the output of `node scripts/specfold.mjs assumptions list <change> --markdown` to the PR body as its `## Assumptions` section, and fill the template's `Assumptions:` line with their number or `none`.
 
 ## Patterns
 
@@ -32,6 +44,14 @@ Use this in the main session once a change is planned: its brief is confirmed an
 - **Large mechanical changes** (renames, migrations across many files): Claude Code's `/batch`, wrapped in one change with `skip_specs: true` when no behavior changes.
 
 Agent teams stay off: they do not isolate teammates in worktrees.
+
+## In omp
+
+omp runs the same loop with its `task` tool. `specfold agents sync` generates the roles in `.omp/agents/` and the task settings in `.omp/config.yml` once `tools` in `specfold.yaml` lists `omp`.
+
+- **Dispatch:** one task item per group, with `agent: implementer`, `isolated: true` and the packet verbatim as its task. Put at most the `parallel show` limit into one batch; Specfold does not set omp's own concurrency limit.
+- **Merge:** omp commits each isolated task's work to `omp/task/<agent id>` and leaves it unapplied. Merge the branch omp reports in the task result with `git merge --no-ff`, not the branch the implementer names from inside its workspace, then delete it with `git branch -d`. There are no worktrees to clean.
+- **Verify and sync:** `verifier` and `knowledge-curator` run without `isolated`.
 
 ## Rules
 
