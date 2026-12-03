@@ -1,6 +1,9 @@
 .DS_Store
 node_modules/
 
+# direnv cache (nix devShell)
+.direnv/
+
 # personal settings
 .specfold/local.yaml
 .claude/settings.local.json
