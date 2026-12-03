@@ -10,7 +10,7 @@ Thanks for helping. Specfold is built with Specfold, so a contribution goes thro
 
 ## Set up
 
-You need Node.js 20.19 or later, git and the GitHub CLI `gh`.
+You need Node.js 20.19 or later, git and the GitHub CLI `gh`. With Nix, `nix develop` (or [direnv](https://direnv.net/) with `direnv allow`) provides all three, and direnv also puts `node_modules/.bin` on your `PATH`.
 
 ```sh
 npm install            # also installs the git hooks (pre-push runs the gate)
