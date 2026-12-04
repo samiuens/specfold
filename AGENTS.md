@@ -10,7 +10,7 @@ When the request, the knowledge or the specs leave a decision open, or something
 
 | Path | What it is |
 | --- | --- |
-| `knowledge/` | the kit's own OKF v0.2 bundle: why and what. Start at `knowledge/index.md` |
+| `knowledge/` | the kit's own OKF v0.3 bundle: why and what. Start at `knowledge/index.md` |
 | `openspec/` | the kit's own specs (`specs/`) and changes (`changes/`): how the CLI and gate must behave |
 | `docs/plan.md` | the build brief, milestones M0-M9 |
 | `template/` | the payload a user repo receives; it has its own empty bundle |

@@ -154,7 +154,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 6.1 Replace "OKF v0.2" with "OKF v0.3" in the kit's `AGENTS.md`, `openspec/config.yaml` and `openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `specfold.yaml`
+- [x] 6.1 Replace "OKF v0.2" with "OKF v0.3" in the kit's `AGENTS.md`, `openspec/config.yaml` and `openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `specfold.yaml`
   - Done when: `grep -rn "OKF v0.2" AGENTS.md openspec/config.yaml openspec/schemas` prints nothing and `grep -n 'okf: "0.3"' specfold.yaml` prints one line
 - [ ] 6.2 Replace "OKF v0.2" with "OKF v0.3" in `template/AGENTS.md`, `template/.specfold/profiles/knowledge/AGENTS.md`, `template/openspec/config.yaml` and `template/openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `template/specfold.yaml`
   - Done when: `grep -rn "OKF v0.2" template --exclude-dir=scripts` prints nothing and `grep -n 'okf: "0.3"' template/specfold.yaml` prints one line
