@@ -156,7 +156,7 @@ agent: implementer
 
 - [x] 6.1 Replace "OKF v0.2" with "OKF v0.3" in the kit's `AGENTS.md`, `openspec/config.yaml` and `openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `specfold.yaml`
   - Done when: `grep -rn "OKF v0.2" AGENTS.md openspec/config.yaml openspec/schemas` prints nothing and `grep -n 'okf: "0.3"' specfold.yaml` prints one line
-- [ ] 6.2 Replace "OKF v0.2" with "OKF v0.3" in `template/AGENTS.md`, `template/.specfold/profiles/knowledge/AGENTS.md`, `template/openspec/config.yaml` and `template/openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `template/specfold.yaml`
+- [x] 6.2 Replace "OKF v0.2" with "OKF v0.3" in `template/AGENTS.md`, `template/.specfold/profiles/knowledge/AGENTS.md`, `template/openspec/config.yaml` and `template/openspec/schemas/specfold/schema.yaml`, and set `requires.okf` to `"0.3"` in `template/specfold.yaml`
   - Done when: `grep -rn "OKF v0.2" template --exclude-dir=scripts` prints nothing and `grep -n 'okf: "0.3"' template/specfold.yaml` prints one line
 - [ ] 6.3 Write `upgrade/notes/<version>.md` for the next minor version after the latest release in `.release-please-manifest.json` at apply time (0.9.0 when it still reads 0.8.0; when that version already has a notes file, add to it): run `specfold index`, then `specfold validate`; expect `unverified` flags on concepts verified before their last `generated.at` or only by non-human actors
   - Done when: `node tools/specfold/release.mjs notes <version>` prints the three points
