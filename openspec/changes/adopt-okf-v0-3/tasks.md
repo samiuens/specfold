@@ -171,7 +171,7 @@ scenarios:
 agent: implementer
 ```
 
-- [ ] 7.1 Replace `test/fixtures/acme-retail/` (`patched/`, `upstream/`, `PATCH.md`) with one copy of `bundles/acme_retail/` from `https://github.com/open-knowledge-format/open-knowledge-format` at commit `527e81aff55992be21507e97004286789126f88c`, plus `LICENSE.md` and a `SOURCE.md` naming the repository, commit and date; clone into a scratch folder, never into the repository
+- [x] 7.1 Replace `test/fixtures/acme-retail/` (`patched/`, `upstream/`, `PATCH.md`) with one copy of `bundles/acme_retail/` from `https://github.com/open-knowledge-format/open-knowledge-format` at commit `527e81aff55992be21507e97004286789126f88c`, plus `LICENSE.md` and a `SOURCE.md` naming the repository, commit and date; clone into a scratch folder, never into the repository
   - Done when: `test/fixtures/acme-retail/SOURCE.md` names `527e81a` and `ls test/fixtures/acme-retail` shows no `patched` or `upstream`
 - [ ] 7.2 Rewrite `test/acme-retail.test.ts` to check the single copy with `--okf-only` and expect no findings and exit 0
   - Done when: `specfold-validate#okf-v0-3-sample-passes` passes
