@@ -32,7 +32,7 @@ describe("index: generation", () => {
 
   // spec: specfold-index#root-index-frontmatter
   it("starts the root index with okf_version only", () => {
-    expect(generate(tempDir("index/repo")).get("index.md")).toMatch(/^---\nokf_version: "0.2"\n---\n\n/);
+    expect(generate(tempDir("index/repo")).get("index.md")).toMatch(/^---\nokf_version: "0.3"\n---\n\n/);
   });
 
   // spec: specfold-index#configured-folder
@@ -143,5 +143,52 @@ describe("index: command", () => {
     await run(["index"], repo);
     const second = await run(["index", "--json"], repo);
     expect(JSON.parse(second.stdout).written).toEqual([]);
+  });
+});
+
+describe("index: root frontmatter", () => {
+  const withRoot = (frontmatter: string | undefined) => {
+    const repo = tempDir("index/repo");
+    const body = "# Acme\n";
+    writeFileSync(
+      join(repo, "knowledge/index.md"),
+      frontmatter === undefined ? body : `---\n${frontmatter}\n---\n\n${body}`,
+    );
+    return generate(repo).get("index.md") ?? "";
+  };
+  const head = (text: string) => text.split("\n---\n")[0];
+
+  // spec: specfold-index#older-version-bumped
+  it("bumps an older okf_version", () => {
+    expect(head(withRoot('okf_version: "0.2"'))).toBe('---\nokf_version: "0.3"');
+  });
+
+  // spec: specfold-index#bundle-metadata-kept
+  it("keeps title and license after okf_version", () => {
+    const out = withRoot('okf_version: "0.2"\ntitle: Acme knowledge\nlicense: Apache-2.0');
+    expect(head(out)).toBe('---\nokf_version: "0.3"\ntitle: Acme knowledge\nlicense: Apache-2.0');
+    expect(out).toContain("# Sections");
+  });
+
+  // spec: specfold-index#missing-version-inserted-first
+  it("inserts a missing okf_version first", () => {
+    expect(head(withRoot("title: Acme knowledge"))).toBe('---\nokf_version: "0.3"\ntitle: Acme knowledge');
+  });
+
+  // spec: specfold-index#comments-kept
+  it("keeps comments", () => {
+    const out = withRoot('okf_version: "0.2"  # bumped by index\nlicense: Apache-2.0  # SPDX');
+    expect(out).toContain('okf_version: "0.3"');
+    expect(out).toContain("license: Apache-2.0  # SPDX\n");
+  });
+
+  // spec: specfold-index#unparseable-root-frontmatter
+  it("replaces unparseable frontmatter with okf_version alone", () => {
+    expect(head(withRoot("title: [x"))).toBe('---\nokf_version: "0.3"');
+  });
+
+  // spec: specfold-index#root-index-frontmatter
+  it("writes okf_version alone without frontmatter", () => {
+    expect(head(withRoot(undefined))).toBe('---\nokf_version: "0.3"');
   });
 });

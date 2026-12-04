@@ -1,7 +1,52 @@
-import { basename, relative, sep } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, join, relative, sep } from "node:path";
+import { isMap, isScalar, parseDocument, type Scalar } from "yaml";
 import { parseFile, RESERVED, walk } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
 import type { Config } from "../repo.ts";
+import { yamlText } from "../yaml.ts";
+
+export const OKF_VERSION = "0.3";
+
+/** The library writes one space before a comment; puts back the gap the source had for the same key. */
+function keepCommentGaps(text: string, source: string): string {
+  const gaps = new Map<string, string>();
+  for (const line of source.split("\n")) {
+    const m = /^(\s*[^\s#:][^:]*:)\s.*?\S( +)#/.exec(line);
+    if (m) gaps.set(m[1] ?? "", m[2] ?? " ");
+  }
+  return text
+    .split("\n")
+    .map((line) => {
+      const m = /^(\s*[^\s#:][^:]*:)(\s.*?\S) #(.*)$/.exec(line);
+      const gap = m && gaps.get(m[1] ?? "");
+      return m && gap ? `${m[1]}${m[2]}${gap}#${m[3]}` : line;
+    })
+    .join("\n");
+}
+
+/**
+ * Root frontmatter: the existing mapping with `okf_version` set (first when missing), keeping other keys,
+ * order and comments; anything else becomes `okf_version` alone.
+ */
+function rootFrontmatter(bundleRoot: string): string {
+  const path = join(bundleRoot, "index.md");
+  const raw = existsSync(path) ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : "";
+  const match = /^---\n(?:([\s\S]*?)\n)?---(?:\n|$)/.exec(raw);
+  const doc = match ? parseDocument(match[1] ?? "") : undefined;
+  if (doc && doc.errors.length === 0 && isMap(doc.contents)) {
+    const version = doc.createNode(OKF_VERSION) as Scalar;
+    version.type = "QUOTE_DOUBLE";
+    const pair = doc.contents.items.find((p) => isScalar(p.key) && p.key.value === "okf_version");
+    if (!pair) doc.contents.items.unshift(doc.createPair("okf_version", version));
+    else if (isScalar(pair.value)) {
+      pair.value.value = OKF_VERSION;
+      pair.value.type = "QUOTE_DOUBLE";
+    } else doc.set("okf_version", version);
+    return `---\n${keepCommentGaps(yamlText(doc).trimEnd(), match?.[1] ?? "")}\n---`;
+  }
+  return `---\nokf_version: "${OKF_VERSION}"\n---`;
+}
 
 export const LOG_ENTRY = "* [Log](log.md) - Dated record of changes to this bundle";
 
@@ -123,7 +168,7 @@ export function generateIndexes(
       blocks.push(`# ${title}\n\nNo concepts yet.`);
     }
     if (hasLog) blocks.push(`# Log\n\n${LOG_ENTRY}`);
-    if (folder === "") blocks.unshift('---\nokf_version: "0.2"\n---');
+    if (folder === "") blocks.unshift(rootFrontmatter(bundleRoot));
     indexes.set(`${prefix}index.md`, `${blocks.join("\n\n")}\n`);
   }
   return { indexes, findings, concepts };
