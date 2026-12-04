@@ -218,4 +218,13 @@ describe("lookup: command", () => {
     const other = JSON.parse((await run(["lookup", "new", "--json"], repo)).stdout);
     expect(other.results[0].superseded_by).toBeNull();
   });
+
+  // spec: specfold-lookup#replacement-shown
+  it("resolves a relative replacement from the concept's folder", async () => {
+    const repo = tempDir("valid");
+    concept(repo, "decisions/old-checkout.md", `${OLD}\nsuperseded_by: new-checkout.md`);
+    concept(repo, "decisions/new-checkout.md", NEW);
+    const result = await run(["lookup", "old", "checkout"], repo);
+    expect(result.stdout).toBe(`${OLD_LINE} superseded by knowledge/decisions/new-checkout.md\n`);
+  });
 });
