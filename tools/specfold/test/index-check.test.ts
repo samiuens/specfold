@@ -51,4 +51,17 @@ describe("index: check mode and output", () => {
       outdated: ["knowledge/references/index.md"],
     });
   });
+
+  // spec: specfold-index#check-accepts-kept-metadata
+  it("reports a root index with title and license as up to date", async () => {
+    const repo = tempDir("index/repo");
+    writeFileSync(
+      join(repo, "knowledge/index.md"),
+      '---\nokf_version: "0.2"\ntitle: Acme knowledge\nlicense: Apache-2.0\n---\n',
+    );
+    await run(["index"], repo);
+    const result = await run(["index", "--check"], repo);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain("0 outdated");
+  });
 });
