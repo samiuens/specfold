@@ -112,7 +112,7 @@ scenarios:
 agent: implementer
 ```
 
-- [ ] 4.1 Base the `stale` flag on `parseInstant` with `dateOnly: true`: stale when the instant is before now or the value cannot be parsed; null or empty counts as absent
+- [x] 4.1 Base the `stale` flag on `parseInstant` with `dateOnly: true`: stale when the instant is before now or the value cannot be parsed; null or empty counts as absent
   - Done when: `specfold-lookup#unparseable-stale-after`, `specfold-lookup#date-only-stale-after` and `specfold-lookup#stale-and-unverified` pass
 - [ ] 4.2 For a deprecated hit whose `superseded_by` resolves to a concept in the bundle (resolution as in validate's P15), append ` superseded by <repo-relative path>` to the human line and set `superseded_by` to that path in JSON results and context; `null` otherwise
   - Done when: `specfold-lookup#replacement-shown`, `specfold-lookup#unresolvable-replacement`, `specfold-lookup#replacement-on-a-current-concept-ignored`, `specfold-lookup#replacement-in-json`, `specfold-lookup#one-line-per-hit` and `specfold-lookup#machine-readable-hits` pass
