@@ -508,6 +508,25 @@ describe("gate: rules", () => {
     expect(rules(g9, root)).toEqual([["G9", "warn", "knowledge/references/api.md"]]);
   });
 
+  // spec: specfold-gate#edited-reference-with-a-passed-date-only-value
+  it("G9: blocks an edited concept with a passed date-only stale_after", () => {
+    const root = gateRepo({
+      "knowledge/references/api.md": concept(
+        "Reference",
+        "See [a](/domain/a.md).",
+        "\nstale_after: 2020-01-01",
+      ),
+    });
+    commit(root, {
+      "knowledge/references/api.md": concept(
+        "Reference",
+        "Edited. See [a](/domain/a.md).",
+        "\nstale_after: 2020-01-01",
+      ),
+    });
+    expect(rules(g9, root)).toEqual([["G9", "block", "knowledge/references/api.md"]]);
+  });
+
   // spec: specfold-gate#old-draft-elsewhere
   it("G12: warns about an old draft that the branch does not touch", () => {
     const root = gateRepo({
