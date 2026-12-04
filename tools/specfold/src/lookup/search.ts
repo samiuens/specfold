@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { parseFile, RESERVED, walk } from "../bundle.ts";
-import { isAbsent, parseInstant } from "../okf-values.ts";
+import { currentHumanVerification, isAbsent, parseInstant } from "../okf-values.ts";
 
 export const WEIGHTS = { title: 3, tags: 2, description: 1, type: 1 } as const;
 type Field = keyof typeof WEIGHTS;
@@ -55,8 +55,7 @@ function flagsOf(data: Record<string, unknown>, now: number): string[] {
     const stale = parseInstant(data.stale_after, { dateOnly: true });
     if (stale === undefined || stale < now) flags.push("stale");
   }
-  const verified = Array.isArray(data.verified) ? data.verified.length > 0 : data.verified !== undefined;
-  if (!verified) flags.push("unverified");
+  if (!currentHumanVerification(data)) flags.push("unverified");
   return flags;
 }
 
