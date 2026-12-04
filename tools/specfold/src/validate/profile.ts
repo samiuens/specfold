@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { type ParsedFile, parseFile } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
-import { isActor, withoutAbsent } from "../okf-values.ts";
+import { isActor, parseInstant, withoutAbsent } from "../okf-values.ts";
 import type { BundleRule, Rule } from "./index.ts";
 import { isConcept, isRecord } from "./okf.ts";
 
@@ -143,50 +143,53 @@ export const p4: Rule = (file) => {
   return findings;
 };
 
-const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
-
 /** An ISO 8601 date-time with seconds optional and an explicit offset or `Z`. */
 export function isTimestamp(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  const match = TIMESTAMP.exec(value);
-  return (
-    match !== null &&
-    !Number.isNaN(Date.parse(value)) &&
-    new Date(`${match[1]}T00:00:00Z`).toISOString().startsWith(match[1] ?? "")
-  );
+  return parseInstant(value) !== undefined;
 }
+
+const DATE_TIME_FORM = "an ISO 8601 date-time with offset, like 2026-10-26T10:00:00Z";
+const DATE_OR_TIME_FORM = "an ISO 8601 date-time with offset or a date (YYYY-MM-DD)";
 
 export const p5: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
-  const checks: { key: string; label: string; value: unknown }[] = [];
-  if (isRecord(data.generated))
-    checks.push({ key: "generated", label: "generated.at", value: data.generated.at });
+  const checks: { key: string; label: string; value: unknown; dateOnly: boolean }[] = [];
+  const add = (key: string, label: string, value: unknown, dateOnly: boolean) => {
+    if (value !== undefined) checks.push({ key, label, value, dateOnly });
+  };
+  if (isRecord(data.generated)) add("generated", "generated.at", data.generated.at, false);
   const verified = Array.isArray(data.verified)
     ? data.verified
     : data.verified === undefined
       ? []
       : [data.verified];
-  for (const v of verified)
-    if (isRecord(v)) checks.push({ key: "verified", label: "verified.at", value: v.at });
-  if (data.stale_after !== undefined)
-    checks.push({ key: "stale_after", label: "stale_after", value: data.stale_after });
+  for (const v of verified) if (isRecord(v)) add("verified", "verified[].at", v.at, false);
+  add("stale_after", "stale_after", data.stale_after, true);
+  const window = (key: string, label: string, value: unknown) => {
+    if (!isRecord(value)) return;
+    add(key, `${label}.from`, value.from, true);
+    add(key, `${label}.to`, value.to, true);
+  };
+  window("usage_window", "usage_window", data.usage_window);
   if (Array.isArray(data.sources)) {
     for (const s of data.sources) {
-      if (isRecord(s) && s.last_modified !== undefined) {
-        checks.push({ key: "sources", label: "sources.last_modified", value: s.last_modified });
-      }
+      if (!isRecord(s)) continue;
+      add("sources", "sources[].last_modified", s.last_modified, true);
+      window("sources", "sources[].usage_window", s.usage_window);
     }
   }
   return checks
-    .filter((c) => c.value !== undefined && !isTimestamp(c.value))
+    .filter((c) => parseInstant(c.value, { dateOnly: c.dateOnly }) === undefined)
     .map((c) =>
       finding(
         "P5",
         file,
         c.key,
-        `${c.label} '${String(c.value)}' is not an ISO 8601 date-time with offset`,
-        "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00",
+        `${c.label} '${String(c.value)}' is not ${c.dateOnly ? DATE_OR_TIME_FORM : DATE_TIME_FORM}`,
+        c.dateOnly
+          ? "write it like 2026-10-26, 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00"
+          : "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00; a plain date is not enough here",
       ),
     );
 };
@@ -195,12 +198,13 @@ export const p6: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
   if (data.sources === undefined) {
+    const raw = file.frontmatter?.data;
     return data.type === "Decision"
       ? [
           finding(
             "P6",
             file,
-            null,
+            isRecord(raw) && raw.sources !== undefined ? "sources" : null,
             "a Decision needs 'sources'",
             "add 'sources' with at least one { id, resource } entry",
           ),

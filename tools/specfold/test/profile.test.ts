@@ -138,14 +138,14 @@ describe("validate: profile P5-P8", () => {
     expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P5", line: 7 })]);
   });
 
-  it("P5 reports a date without time and an impossible date", async () => {
+  it("P5 reports an impossible date and a free-text last_modified", async () => {
     const repo = tempDir("valid");
     edit(repo, RUNBOOK, "stale_after: 2027-01-01T00:00:00+01:00", "stale_after: 2027-02-30T00:00:00Z");
     edit(
       repo,
       "knowledge/references/okf.md",
       "last_modified: 2026-08-21T00:00:00Z",
-      "last_modified: 2026-08-21",
+      "last_modified: last week",
     );
     expect((await findings(repo)).map((f) => f.rule)).toEqual(["P5", "P5"]);
   });
@@ -403,5 +403,40 @@ describe("validate: empty values count as absent", () => {
     expect(await findings(repo)).toEqual([
       expect.objectContaining({ rule: "P6", path: "decisions/use-yaml.md" }),
     ]);
+  });
+});
+
+describe("validate: P5 by key", () => {
+  // spec: specfold-validate#date-only-stale-after-accepted
+  it("accepts date-only stale_after and last_modified", async () => {
+    const repo = tempDir("valid");
+    edit(
+      repo,
+      RUNBOOK,
+      /stale_after: .*\n/,
+      "stale_after: 2027-03-01\nsources: [{ id: a, resource: ../../docs/notes.md, last_modified: 2026-08-21 }]\n",
+    );
+    expect(await findings(repo)).toEqual([]);
+  });
+
+  // spec: specfold-validate#date-only-generated-at-rejected
+  it("rejects a date-only generated.at", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /verified: .*\n/, "generated: { by: claude-code/x, at: 2026-10-26 }\n");
+    expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P5", line: 6 })]);
+  });
+
+  // spec: specfold-validate#usage-window-checked
+  it("checks usage_window.from and .to", async () => {
+    const repo = tempDir("valid");
+    edit(
+      repo,
+      RUNBOOK,
+      /stale_after: .*\n/,
+      "stale_after: 2027-03-01\nusage_window: { from: 2026-01-01, to: last week }\n",
+    );
+    const found = await findings(repo);
+    expect(found).toEqual([expect.objectContaining({ rule: "P5" })]);
+    expect(found[0]?.message).toContain("usage_window.to");
   });
 });
