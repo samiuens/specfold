@@ -10,19 +10,19 @@ const baseName = (rel: string) => rel.slice(rel.lastIndexOf("/") + 1);
 /** Concept files are all Markdown files except index.md and log.md. */
 export const isConcept = (rel: string) => !RESERVED.has(baseName(rel));
 
-export const okf1: Rule = (file) => {
+export const okf1: Rule = (file, ctx) => {
   if (!isConcept(file.rel)) return [];
-  const finding = (message: string, line: number): Finding[] => [
+  const finding = (message: string, line: number, severity: Finding["severity"] = "error"): Finding[] => [
     {
       rule: "OKF-1",
-      severity: "error",
+      severity,
       path: file.rel,
       line,
       message,
       fix: "start the file with a YAML frontmatter block between --- lines",
     },
   ];
-  if (!file.hasFrontmatter) return finding("missing YAML frontmatter", 1);
+  if (!file.hasFrontmatter) return finding("missing YAML frontmatter", 1, ctx.okfOnly ? "warning" : "error");
   if (file.frontmatterError) {
     return finding(
       `frontmatter is not valid YAML: ${file.frontmatterError.message}`,
@@ -33,14 +33,14 @@ export const okf1: Rule = (file) => {
   return [];
 };
 
-export const okf2: Rule = (file) => {
+export const okf2: Rule = (file, ctx) => {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord(data)) return [];
   if (typeof data.type === "string" && data.type.trim() !== "") return [];
   return [
     {
       rule: "OKF-2",
-      severity: "error",
+      severity: ctx.okfOnly ? "warning" : "error",
       path: file.rel,
       line: file.frontmatter?.lineOf("type") ?? 1,
       message: "frontmatter has no non-empty 'type'",
