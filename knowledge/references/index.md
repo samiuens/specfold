@@ -11,7 +11,7 @@
   * Referenced from code: tools/specfold/src/migrate/install.ts:49
   * Referenced from code: tools/specfold/src/omp/config.ts:7
   * Referenced from code: tools/specfold/src/permissions/omp.ts:7
-* [Open Knowledge Format (OKF) v0.2](okf.md) - What the OKF v0.2 spec requires of a bundle, as checked on 2026-10-26, and where the sample bundle deviates from it.
+* [Open Knowledge Format (OKF) v0.3](okf.md) - What the OKF v0.3 spec says about a bundle, what changed from v0.2, its new home repository, and how the acme_retail sample fares, as checked on 2026-12-04.
 * [opencode skills](opencode.md) - Where opencode reads agent skills, its SKILL.md name and description rules, and how skills load, as documented on 2026-10-26.
   * Referenced from code: scripts/check-skills.mjs:4
 * [OpenSpec 1.15](openspec.md) - How OpenSpec 1.15.0 init, custom schemas, config and archive behave, as tested hands-on on 2026-10-26.

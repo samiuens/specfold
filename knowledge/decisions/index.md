@@ -32,9 +32,10 @@
   * Referenced from code: tools/specfold/src/migrate/blocks.ts:1
 * [Kit knowledge at the root, payload in template/](dogfooding-split.md) - The kit repo keeps its own knowledge, specs and settings at the root; everything shipped to user repos lives in template/.
 * [Knowledge is written before archive and synced after](write-knowledge-before-sync-after.md) - The Knowledge task group writes concept bodies before archive; specfold sync fills keys, stubs, index and log after archive, in the same PR.
-* [Knowledge lives in its own OKF bundle](separate-knowledge-bundle.md) - Project knowledge is an OKF v0.2 bundle in knowledge/, separate from openspec/, so both stay readable by their own tools.
+* [Knowledge lives in its own OKF bundle](separate-knowledge-bundle.md) - Project knowledge is an OKF bundle in knowledge/, separate from openspec/, so both stay readable by their own tools.
 * [Migration only ever happens on its own branch](migration-on-own-branch.md) - sf-migrate refuses to run on the default branch or an unrelated feature branch and works on specfold/migration.
-* [OKF sample acme_retail is tested as a patched fixture](acme-retail-patched-fixture.md) - The upstream acme_retail sample violates OKF, so the tests use a documented patched copy plus the unpatched copy as a negative fixture.
+* [OKF sample acme_retail is an unpatched fixture](acme-retail-unpatched-fixture.md) - The tests vendor OKF's v0.3 acme_retail sample unpatched at a pinned commit and expect validate --okf-only to report no findings.
+* [OKF sample acme_retail is tested as a patched fixture](acme-retail-patched-fixture.md) (deprecated) - The upstream acme_retail sample violates OKF, so the tests use a documented patched copy plus the unpatched copy as a negative fixture.
 * [omp roles generated from the Claude Code agents](omp-roles-generated-from-claude-agents.md) - omp roles are generated from .claude/agents by agents sync, not hand-written, so each role keeps one source; planner is left out.
 * [omp support derived from the manifest](omp-tools-from-manifest.md) - Rejected: deriving omp support from the install manifest; an explicit tools setting is what init and migrate write.
 * [One product version, small integer versions for formats](versioning.md) - Specfold has one semver product version; the profile, schema and manifest carry their own integer versions.
@@ -50,6 +51,8 @@
   * Referenced from code: tools/specfold/src/questions/questions-command.ts:1
 * [Ready is an explicit marker](explicit-ready-marker.md) - Ready is an explicit marker in .openspec.yaml, set only when the ready check passes, rather than a state derived on the fly.
   * Referenced from code: tools/specfold/src/change/ready.ts:1
+* [Root index frontmatter is edited in place](root-index-frontmatter-edited-in-place.md) - specfold index sets okf_version through the YAML document model, keeping other root keys, order and comments, instead of line edits.
+* [Shared OKF value semantics](shared-okf-value-semantics.md) - Absent values, instants, actors and current human verification are defined once and shared by validate, lookup, audit and gate.
 * [Specfold is built with Specfold](self-hosting.md) - Every feature, fix and release of the kit runs through the kit's own workflow, switched on piece by piece as it is built.
 * [Specfold's omp bash rules appended](omp-rules-appended.md) - Rejected: appending Specfold's omp bash rules; omp applies the first match, so the owned block goes first, strictest level first.
 * [Specs are the contract, knowledge is context](specs-vs-knowledge.md) - Specs hold normative behavior, knowledge holds descriptive context, and nothing is written twice.
@@ -62,6 +65,7 @@
 * [The CLI picks the next change, the sf-run skill runs it](queue-runner.md) - specfold next picks the next change and records one claim; the sf-run skill runs it; branches keep run results out of the queue; water marks only hint.
 * [The framework is called Specfold](naming-specfold.md) - Specfold replaces the working names (kb, okf-openspec-kit); the CLI is specfold with alias sf, skills use the sf- prefix.
 * [Tool-neutral first, Claude Code extras on top](tool-neutral-first.md) - The workflow runs on AGENTS.md, .agents/skills/, the CLI and CI; Claude Code hooks, subagents and skills are additions.
+* [Unprefixed extension keys](unprefixed-extension-keys.md) - Specfold keeps its own frontmatter keys unprefixed although OKF v0.3 recommends x-<producer>-<name>, because renaming breaks every user bundle.
 * [Upgrade file classes](upgrade-file-classes.md) - Which files an upgrade replaces, merges three ways or never touches, and why the installed release is the merge base.
   * Referenced from code: tools/specfold/src/upgrade/apply.ts:1
   * Referenced from code: tools/specfold/src/upgrade/config.ts:1
