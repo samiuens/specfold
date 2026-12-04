@@ -13,7 +13,7 @@ upgrade:
 
 requires:
   openspec: ">=1.15 <2"
-  okf: "0.2"
+  okf: "0.3"
 
 # Test fixtures and template knowledge are left out: they hold deliberate or example references.
 source_globs: ["tools/specfold/src/**", "tools/specfold/build.mjs", "scripts/**", "template/*", "template/openspec/**"]

@@ -245,7 +245,7 @@ artifacts:
     description: Knowledge delta this change applies to the bundle
     template: knowledge.md
     instruction: |
-      Create the knowledge delta: every concept in knowledge/ (OKF v0.2) this
+      Create the knowledge delta: every concept in knowledge/ (OKF v0.3) this
       change creates, updates or deprecates.
 
       Read knowledge/index.md and the concepts linked from the proposal first.
