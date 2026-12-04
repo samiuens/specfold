@@ -38,8 +38,10 @@ const text = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim(
 /** The concept a deprecated concept's `superseded_by` names, when it resolves inside the bundle. */
 function replacement(bundleRoot: string, rel: string, data: Record<string, unknown>): string | null {
   const target = data.superseded_by;
-  if (data.status !== "deprecated" || typeof target !== "string" || !target.startsWith("/")) return null;
-  const path = posix.normalize(target.slice(1));
+  if (data.status !== "deprecated" || typeof target !== "string" || target === "") return null;
+  const path = posix.normalize(
+    target.startsWith("/") ? target.slice(1) : posix.join(posix.dirname(rel), target),
+  );
   if (path === rel || path.startsWith("../") || path === "..") return null;
   const name = path.slice(path.lastIndexOf("/") + 1);
   if (!name.endsWith(".md") || RESERVED.has(name)) return null;
