@@ -2,8 +2,9 @@
 type: Decision
 title: OKF sample acme_retail is tested as a patched fixture
 description: The upstream acme_retail sample violates OKF, so the tests use a documented patched copy plus the unpatched copy as a negative fixture.
-status: stable
-decision: accepted
+status: deprecated
+decision: superseded
+superseded_by: /decisions/acme-retail-unpatched-fixture.md
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T02:10:00+01:00 }
 verified: { by: human:samiuens, at: 2026-10-29T08:53:06+01:00 }
 sources:
@@ -28,3 +29,4 @@ OKF ships no validator, and its own sample breaks two spec rules (open upstream 
 # Related
 
 - [Okf](/references/okf.md)
+- [Unpatched fixture](/decisions/acme-retail-unpatched-fixture.md)
