@@ -34,14 +34,35 @@ export function parseInstant(value: unknown, options: { dateOnly?: boolean } = {
   if (typeof value !== "string") return undefined;
   const date = DATE.exec(value);
   if (date) {
-    if (!options.dateOnly || !validDate(+date[1]!, +date[2]!, +date[3]!)) return undefined;
-    return Date.UTC(+date[1]!, +date[2]! - 1, +date[3]!);
+    const [y, mo, d] = date.slice(1).map(Number) as [number, number, number];
+    return options.dateOnly && validDate(y, mo, d) ? Date.UTC(y, mo - 1, d) : undefined;
   }
   const m = DATE_TIME.exec(value);
   if (!m) return undefined;
-  const [y, mo, d, h, mi] = [+m[1]!, +m[2]!, +m[3]!, +m[4]!, +m[5]!];
-  const s = m[6] === undefined ? 0 : +m[6];
+  const [y, mo, d, h, mi, s] = m.slice(1, 7).map((part) => (part === undefined ? 0 : Number(part))) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
   if (!validDate(y, mo, d) || h > 23 || mi > 59 || s > 59) return undefined;
   const ms = Date.parse(value);
   return Number.isNaN(ms) ? undefined : ms;
+}
+
+/** True when a `human:` verification is at or after `generated.at` (or `generated.at` is unusable). */
+export function currentHumanVerification(data: Record<string, unknown>): boolean {
+  const generated = isRecord(data.generated) ? data.generated : undefined;
+  const generatedAt = parseInstant(generated?.at);
+  const raw = data.verified;
+  const events = Array.isArray(raw) ? raw : raw === undefined ? [] : [raw];
+  return events.some((event) => {
+    if (!isRecord(event)) return false;
+    if (typeof event.by !== "string" || !event.by.startsWith("human:")) return false;
+    const at = parseInstant(event.at);
+    if (at === undefined) return false;
+    return generatedAt === undefined || at >= generatedAt;
+  });
 }

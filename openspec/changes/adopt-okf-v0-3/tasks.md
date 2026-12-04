@@ -15,7 +15,7 @@ agent: implementer
   - Done when: `npx vitest run test/okf-values.test.ts` in `tools/specfold` passes, covering null, `""`, `[]`, a nested empty value left in place, `team:payments`, `human:ada`, `claude-code/x` and `claude`
 - [x] 1.2 Add `parseInstant(value, { dateOnly })`: epoch milliseconds for an ISO 8601 date-time with an explicit offset (`Z` or `±hh:mm`), and with `dateOnly: true` also for `YYYY-MM-DD` as the start of that day in UTC; `undefined` for anything else, including offset-less date-times and impossible dates; add unit tests
   - Done when: `npx vitest run test/okf-values.test.ts` passes, covering `2026-10-26T10:00:00Z`, `+01:00`, `2026-10-26` with and without `dateOnly`, `2026-10-26T10:00:00`, `2026-02-30` and `next spring`
-- [ ] 1.3 Add `currentHumanVerification(data)`: true when some `verified` entry (a mapping or a list) has a `by` starting with `human:` and an `at` that `parseInstant` parses, at or after `generated.at`; a missing or unparseable `generated.at` makes every such entry current; add unit tests
+- [x] 1.3 Add `currentHumanVerification(data)`: true when some `verified` entry (a mapping or a list) has a `by` starting with `human:` and an `at` that `parseInstant` parses, at or after `generated.at`; a missing or unparseable `generated.at` makes every such entry current; add unit tests
   - Done when: `npx vitest run test/okf-values.test.ts` passes, covering an older, an equal and a newer `human:` event, a `team:` and a `process:` event, an event without `at`, an event with `at: soon`, `generated.at: yesterday`, no `generated`, and `verified: []`
 
 ## 2. Validate conformance
