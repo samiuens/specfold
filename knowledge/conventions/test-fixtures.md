@@ -7,14 +7,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T10:12:57+01:00 }
 sources:
   - id: helpers
     resource: ../../tools/specfold/test/helpers.ts
-  - id: patch
-    resource: ../../tools/specfold/test/fixtures/acme-retail/PATCH.md
+  - id: source
+    resource: ../../tools/specfold/test/fixtures/acme-retail/SOURCE.md
 ---
 
 # Fixtures
 
 - `test/fixtures/valid/` is a complete, valid repository (with `specfold.yaml` and `knowledge/`). A test copies it into a temporary folder with `tempDir("valid")` and breaks exactly one thing, so every rule is tested in isolation without dozens of near-identical fixture folders.
-- External samples are vendored at a pinned upstream commit with their license. Any change to them is documented in a `PATCH.md` next to the copy, and the unpatched copy stays as a negative fixture.
+- External samples are vendored at a pinned upstream commit with their license. The OKF `acme_retail` sample is one unpatched copy, with a `SOURCE.md` next to it naming the upstream commit; a sample that needs changes would document them there.
 - Tests run the CLI in-process through `run(argv, cwd, stdin?)` and assert on exit code, stdout and stderr, so they exercise the same command registry as the bundle.
 
 # Spec traceability
@@ -24,4 +24,4 @@ Every test that covers a spec scenario carries a comment with the scenario id, `
 # Related
 
 - [TypeScript style](/conventions/typescript-style.md)
-- [acme_retail fixture](/decisions/acme-retail-patched-fixture.md)
+- [acme_retail fixture](/decisions/acme-retail-unpatched-fixture.md)
