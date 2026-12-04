@@ -63,6 +63,9 @@ function isCalendarDate(text: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
+const ROOT_INDEX_KEYS = ["okf_version", "title", "description", "license"];
+const ROOT_KEYS = `${ROOT_INDEX_KEYS.join(", ")} and keys starting with 'x-'`;
+
 export const okf3Index: Rule = (file) => {
   if (baseName(file.rel) !== "index.md" || !file.hasFrontmatter) return [];
   if (file.rel !== "index.md") {
@@ -71,7 +74,7 @@ export const okf3Index: Rule = (file) => {
         file,
         1,
         "folder index has frontmatter",
-        "remove the frontmatter; only the bundle-root index may carry okf_version",
+        "remove the frontmatter; only the bundle-root index may carry bundle metadata",
       ),
     ];
   }
@@ -82,18 +85,18 @@ export const okf3Index: Rule = (file) => {
         file,
         1,
         "root index frontmatter is not a mapping",
-        "keep only 'okf_version: \"0.2\"' in the frontmatter",
+        `make the frontmatter a mapping of ${ROOT_KEYS}`,
       ),
     ];
   }
   return Object.keys(data)
-    .filter((key) => key !== "okf_version")
+    .filter((key) => !ROOT_INDEX_KEYS.includes(key) && !key.startsWith("x-"))
     .map((key) =>
       okf3(
         file,
         file.frontmatter?.lineOf(key) ?? 1,
         `root index frontmatter has '${key}'`,
-        `remove '${key}'; only okf_version is allowed`,
+        `remove '${key}'; allowed are ${ROOT_KEYS}`,
       ),
     );
 };
