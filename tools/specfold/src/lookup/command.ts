@@ -53,12 +53,14 @@ register({
     const hits = search(bundleRoot, query, type ? { type } : {}).slice(0, Number(limitArg));
     const extra = contextConcepts(bundleRoot, query, new Set(hits.map((h) => h.rel)));
     const stale = drifted(repoRoot, bundleRoot, [...hits, ...extra]);
+    const repoPath = (rel: string) => relative(base, `${bundleRoot}${sep}${rel}`).split(sep).join("/");
     const shape = (h: Hit) => ({
-      path: relative(base, `${bundleRoot}${sep}${h.rel}`).split(sep).join("/"),
+      path: repoPath(h.rel),
       title: h.title,
       description: h.description,
       type: h.type,
       flags: stale.has(h.rel) ? withDrift(h.flags) : h.flags,
+      superseded_by: h.supersededBy === null ? null : repoPath(h.supersededBy),
     });
     const results = hits.map((h) => ({ ...shape(h), score: h.score }));
     const context = extra.map(shape);
@@ -66,7 +68,7 @@ register({
       io.stdout(`${JSON.stringify({ query, results, context }, null, 2)}\n`);
     } else {
       const line = (r: ReturnType<typeof shape>) =>
-        `${r.path} - ${r.title}${r.description ? `: ${r.description}` : ""}${r.flags.length ? ` [${r.flags.join(", ")}]` : ""}`;
+        `${r.path} - ${r.title}${r.description ? `: ${r.description}` : ""}${r.flags.length ? ` [${r.flags.join(", ")}]` : ""}${r.superseded_by ? ` superseded by ${r.superseded_by}` : ""}`;
       const lines = results.length === 0 ? ["no matches"] : results.map(line);
       if (context.length > 0) lines.push("vision and open commitments:", ...context.map(line));
       io.stdout(`${lines.join("\n")}\n`);
