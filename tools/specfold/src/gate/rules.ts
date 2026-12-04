@@ -12,6 +12,7 @@ import { matchesAny } from "../glob.ts";
 import { syncIndexes } from "../indexes/command.ts";
 import { generateIndexes } from "../indexes/generate.ts";
 import { locationsByConcept, scanReferences } from "../indexes/refs.ts";
+import { parseInstant } from "../okf-values.ts";
 import type { OpenSpecBinary } from "../openspec.ts";
 import { openQuestions, readAssumptions } from "../questions/files.ts";
 import type { Config } from "../repo.ts";
@@ -23,7 +24,6 @@ import { changedScenarios } from "../trace/specs.ts";
 import { buildTraceIndex, changeSpecs } from "../trace/trace.ts";
 import { validate } from "../validate/index.ts";
 import { isConcept, isRecord } from "../validate/okf.ts";
-import { isTimestamp } from "../validate/profile.ts";
 import { addedClaims, baseVersion } from "./claims.ts";
 import type { GateDiff } from "./diff.ts";
 import type { PullRequest } from "./github.ts";
@@ -570,7 +570,8 @@ export const g8: GateRule = (ctx) =>
 export const g9: GateRule = (ctx) =>
   changedData(ctx).flatMap(({ rel, data, lineOf }) => {
     const stale = data.stale_after;
-    if (!isTimestamp(stale) || Date.parse(stale as string) >= ctx.now.getTime()) return [];
+    const staleAt = parseInstant(stale, { dateOnly: true });
+    if (staleAt === undefined || staleAt >= ctx.now.getTime()) return [];
     return [
       {
         rule: "G9",
