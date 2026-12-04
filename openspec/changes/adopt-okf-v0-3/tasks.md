@@ -142,7 +142,7 @@ agent: implementer
   - Done when: `specfold-audit#expired-reference`, `specfold-audit#expired-date-only-value` and `specfold-audit#empty-or-unparseable-value` pass in `test/audit-rules.test.ts`
 - [x] 5.2 Read `stale_after` in gate G9 with `parseInstant` and `dateOnly: true`
   - Done when: `specfold-gate#edited-reference-with-a-passed-date-only-value` and `specfold-gate#edited-stale-reference` pass in `test/gate-rules.test.ts`
-- [ ] 5.3 Base A2 on `currentHumanVerification`, changing only the condition that clears the finding so the overlap with `rework-knowledge-verification` stays small
+- [x] 5.3 Base A2 on `currentHumanVerification`, changing only the condition that clears the finding so the overlap with `rework-knowledge-verification` stays small
   - Done when: `specfold-audit#verification-older-than-the-last-edit`, `specfold-audit#current-verification`, `specfold-audit#only-a-non-human-verification`, `specfold-audit#old-draft` and `specfold-audit#fresh-draft` pass
 
 ## 6. Kit and template text
