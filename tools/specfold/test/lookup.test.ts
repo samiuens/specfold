@@ -168,9 +168,54 @@ describe("lookup: command", () => {
           type: "Runbook",
           score: 3,
           flags: [],
+          superseded_by: null,
         },
       ],
       context: [],
     });
+  });
+
+  const OLD = "type: Decision\ntitle: Old checkout\ndescription: Replaced.\nstatus: deprecated";
+  const NEW = "type: Decision\ntitle: New one";
+  const OLD_LINE = "knowledge/decisions/old-checkout.md - Old checkout: Replaced. [deprecated, unverified]";
+
+  // spec: specfold-lookup#replacement-shown
+  it("shows the replacement of a deprecated concept", async () => {
+    const repo = tempDir("valid");
+    concept(repo, "decisions/old-checkout.md", `${OLD}\nsuperseded_by: /decisions/new-checkout.md`);
+    concept(repo, "decisions/new-checkout.md", NEW);
+    const result = await run(["lookup", "old", "checkout"], repo);
+    expect(result.stdout).toBe(`${OLD_LINE} superseded by knowledge/decisions/new-checkout.md\n`);
+  });
+
+  // spec: specfold-lookup#unresolvable-replacement
+  it("omits a replacement that does not exist", async () => {
+    const repo = tempDir("valid");
+    concept(repo, "decisions/old-checkout.md", `${OLD}\nsuperseded_by: /decisions/missing.md`);
+    expect((await run(["lookup", "old", "checkout"], repo)).stdout).toBe(`${OLD_LINE}\n`);
+  });
+
+  // spec: specfold-lookup#replacement-on-a-current-concept-ignored
+  it("ignores a replacement on a current concept", async () => {
+    const repo = tempDir("valid");
+    concept(
+      repo,
+      "decisions/old-checkout.md",
+      `${OLD.replace("deprecated", "stable")}\nsuperseded_by: /decisions/new-checkout.md`,
+    );
+    concept(repo, "decisions/new-checkout.md", NEW);
+    const result = await run(["lookup", "old", "checkout"], repo);
+    expect(result.stdout).not.toContain("superseded by");
+  });
+
+  // spec: specfold-lookup#replacement-in-json
+  it("puts the replacement in JSON results", async () => {
+    const repo = tempDir("valid");
+    concept(repo, "decisions/old-checkout.md", `${OLD}\nsuperseded_by: /decisions/new-checkout.md`);
+    concept(repo, "decisions/new-checkout.md", NEW);
+    const old = JSON.parse((await run(["lookup", "old", "checkout", "--json"], repo)).stdout);
+    expect(old.results[0].superseded_by).toBe("knowledge/decisions/new-checkout.md");
+    const other = JSON.parse((await run(["lookup", "new", "--json"], repo)).stdout);
+    expect(other.results[0].superseded_by).toBeNull();
   });
 });

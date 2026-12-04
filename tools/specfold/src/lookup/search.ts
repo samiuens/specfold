@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { join, posix } from "node:path";
 import { parseFile, RESERVED, walk } from "../bundle.ts";
 import { isAbsent, parseInstant } from "../okf-values.ts";
 
@@ -12,6 +14,8 @@ export interface Hit {
   type: string;
   score: number;
   flags: string[];
+  /** Bundle-relative path of the concept replacing a deprecated one, else null. */
+  supersededBy: string | null;
 }
 
 export interface SearchOptions {
@@ -30,6 +34,19 @@ export function words(text: string): string[] {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : undefined);
+
+/** The concept a deprecated concept's `superseded_by` names, when it resolves inside the bundle. */
+function replacement(bundleRoot: string, rel: string, data: Record<string, unknown>): string | null {
+  const target = data.superseded_by;
+  if (data.status !== "deprecated" || typeof target !== "string" || !target.startsWith("/")) return null;
+  const path = posix.normalize(target.slice(1));
+  if (path === rel || path.startsWith("../") || path === "..") return null;
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  if (!name.endsWith(".md") || RESERVED.has(name)) return null;
+  if (!statSync(join(bundleRoot, path), { throwIfNoEntry: false })?.isFile()) return null;
+  const other = parseFile(bundleRoot, path).frontmatter?.data;
+  return isRecord(other) && text(other.type) ? path : null;
+}
 
 function flagsOf(data: Record<string, unknown>, now: number): string[] {
   const flags: string[] = [];
@@ -113,6 +130,7 @@ export function search(bundleRoot: string, query: string, options: SearchOptions
         type: c.type,
         score,
         flags: flagsOf(c.data, now),
+        supersededBy: replacement(bundleRoot, c.rel, c.data),
       });
   }
   return hits.sort((a, b) => b.score - a.score || (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
@@ -143,6 +161,7 @@ export function contextConcepts(
         type: c.type,
         score: 0,
         flags: flagsOf(c.data, now),
+        supersededBy: replacement(bundleRoot, c.rel, c.data),
       });
   }
   const rank = (h: Hit) => (h.type === "Vision" ? 0 : 1);
