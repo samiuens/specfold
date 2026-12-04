@@ -211,7 +211,7 @@ agent: knowledge-curator
   - Done when: `node scripts/specfold.mjs validate` exits 0, `test -f knowledge/conventions/knowledge-links.md` succeeds and `grep -n "v0.2" knowledge/decisions/separate-knowledge-bundle.md` prints nothing
 - [x] 9.6 Update the capability cards `specfold-index`, `specfold-validate`, `specfold-lookup`, `specfold-audit` and `specfold-gate` with the choices made while building, moving the `specfold-validate` card's link from the patched to the unpatched fixture decision
   - Done when: `node scripts/specfold.mjs change check adopt-okf-v0-3` reports no K-rule errors, `git diff --stat knowledge/capabilities` lists all five cards, and `node scripts/specfold.mjs audit --json` reports no `A3` finding for a link to `decisions/acme-retail-patched-fixture.md`
-- [ ] 9.7 Regenerate the indexes, so the kit's root index declares `okf_version: "0.3"`, and add one log entry
+- [x] 9.7 Regenerate the indexes, so the kit's root index declares `okf_version: "0.3"`, and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0 and `head -3 knowledge/index.md` shows `okf_version: "0.3"`
 
 ## 10. CI run

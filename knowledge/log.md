@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-04
+
+* **Update**: Moved the OKF reference to v0.3, added decisions on extension keys, shared value semantics, root index frontmatter and the unpatched acme_retail fixture, and a knowledge links convention.
+
 ## 2026-12-01
 
 * **Change**: add-plan-critic: created 2, updated 5, deprecated 0 (the plan critic, drafted before archive)
