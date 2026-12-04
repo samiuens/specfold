@@ -179,14 +179,14 @@ agent: implementer
 ## 8. Bundle and generated files
 
 ```yaml
-files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, docs/commands.md, template/knowledge/index.md, examples/sample-app/knowledge/index.md]
+files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, template/.specfold/profiles/knowledge/leftovers.json, docs/commands.md, template/knowledge/index.md, examples/sample-app/knowledge/index.md]
 depends: [2, 3, 4, 5, 6, 7]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 8.1 In this order: `npm run build -w specfold`, `cp scripts/specfold.mjs template/scripts/specfold.mjs`, `npx vitest run test/template-manifest.test.ts -u` in `tools/specfold`, `node tools/specfold/docs.mjs`
-  - Done when: `diff scripts/specfold.mjs template/scripts/specfold.mjs` is empty, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
+- [ ] 8.1 In this order: `npm run build -w specfold`, `cp scripts/specfold.mjs template/scripts/specfold.mjs`, `npx vitest run test/template-manifest.test.ts test/template-profiles.test.ts -u` in `tools/specfold`, `node tools/specfold/docs.mjs`
+  - Done when: `diff scripts/specfold.mjs template/scripts/specfold.mjs` is empty, `node tools/specfold/docs.mjs --check` passes, `npx vitest run test/init.test.ts test/template-manifest.test.ts test/template-profiles.test.ts` in `tools/specfold` passes, and `npm test` and `npm run check` in `tools/specfold` pass (on this NixOS machine, `spawnSync git ENOENT` failures from tests that stub PATH to /usr/bin:/bin already exist on the base commit and do not count)
 - [ ] 8.2 Run `node scripts/specfold.mjs index` in `template/` (the copy from 8.1) and `node ../../scripts/specfold.mjs index` in `examples/sample-app/` (the kit's rebuilt CLI, not the sample's own copy); only the root indexes' `okf_version` changes
   - Done when: `template/knowledge/index.md` and `examples/sample-app/knowledge/index.md` contain `okf_version: "0.3"`, `git diff --stat` lists no other index under `template/` or `examples/`, and `node ../scripts/specfold.mjs index --check` exits 0 in `template/` and `node ../../scripts/specfold.mjs index --check` in `examples/sample-app/`
 
