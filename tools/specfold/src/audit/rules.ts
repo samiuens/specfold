@@ -7,7 +7,7 @@ import { dueDate, listItems } from "../future/items.ts";
 import { git } from "../git.ts";
 import { walkFiles } from "../glob.ts";
 import { scanReferences } from "../indexes/refs.ts";
-import { parseInstant } from "../okf-values.ts";
+import { currentHumanVerification, parseInstant } from "../okf-values.ts";
 import type { Config } from "../repo.ts";
 import { bodyLinks } from "../validate/links.ts";
 import { isConcept, isRecord } from "../validate/okf.ts";
@@ -76,7 +76,7 @@ export function auditBundle(config: Config, bundleRoot: string, now: Date): Find
 
     // A2: unverified for too long.
     const at = isRecord(c.data.generated) ? c.data.generated.at : undefined;
-    if (c.data.verified === undefined && isTimestamp(at)) {
+    if (!currentHumanVerification(c.data) && isTimestamp(at)) {
       const days = Math.floor((now.getTime() - Date.parse(at as string)) / DAY_MS);
       if (days > config.unverifiedAfterDays)
         findings.push(

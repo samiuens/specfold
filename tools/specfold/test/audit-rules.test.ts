@@ -97,6 +97,48 @@ describe("auditBundle", () => {
     }
   });
 
+  // spec: specfold-audit#verification-older-than-the-last-edit
+  it("A2: reports a verification older than generated.at", () => {
+    const root = repo();
+    write(
+      root,
+      "knowledge/domain/ledger.md",
+      concept(
+        "type: Term\nstatus: draft\ngenerated: { by: x/y, at: 2020-06-01T00:00:00Z }\nverified: { by: human:ada, at: 2020-01-01T00:00:00Z }",
+        "[a](/domain/account.md)\n",
+      ),
+    );
+    expect(rules(root)).toEqual([["A2", "domain/ledger.md"]]);
+  });
+
+  // spec: specfold-audit#current-verification
+  it("A2: accepts a current human verification", () => {
+    const root = repo();
+    write(
+      root,
+      "knowledge/domain/ledger.md",
+      concept(
+        "type: Term\nstatus: draft\ngenerated: { by: x/y, at: 2020-01-01T00:00:00Z }\nverified: { by: human:ada, at: 2020-02-01T00:00:00Z }",
+        "[a](/domain/account.md)\n",
+      ),
+    );
+    expect(audit(root)).toEqual([]);
+  });
+
+  // spec: specfold-audit#only-a-non-human-verification
+  it("A2: reports a concept verified only by a non-human actor", () => {
+    const root = repo();
+    write(
+      root,
+      "knowledge/domain/ledger.md",
+      concept(
+        "type: Term\nstatus: draft\ngenerated: { by: x/y, at: 2020-01-01T00:00:00Z }\nverified: { by: process:ci, at: 2020-02-01T00:00:00Z }",
+        "[a](/domain/account.md)\n",
+      ),
+    );
+    expect(rules(root)).toEqual([["A2", "domain/ledger.md"]]);
+  });
+
   // spec: specfold-audit#old-draft
   it("A2: reports a concept unverified for longer than the limit", () => {
     const root = repo();
