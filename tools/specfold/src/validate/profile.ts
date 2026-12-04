@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { type ParsedFile, parseFile } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
-import { withoutAbsent } from "../okf-values.ts";
+import { isActor, withoutAbsent } from "../okf-values.ts";
 import type { BundleRule, Rule } from "./index.ts";
 import { isConcept, isRecord } from "./okf.ts";
 
@@ -95,8 +95,6 @@ export const p3: Rule = (file) => {
   ];
 };
 
-const ACTOR = /^(?:human:\S+|process:\S+|[^\s/:]+\/\S+)$/;
-
 export const p4: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
@@ -125,14 +123,14 @@ export const p4: Rule = (file) => {
       );
       return;
     }
-    if (typeof value.by !== "string" || !ACTOR.test(value.by)) {
+    if (typeof value.by !== "string" || !isActor(value.by)) {
       findings.push(
         finding(
           "P4",
           file,
           key,
           `actor '${String(value.by)}' in '${key}' is malformed`,
-          "use '<producer>/<version>', 'human:<id>' or 'process:<id>'",
+          "use '<producer>/<version>' or '<scheme>:<id>', for example 'human:ada'",
         ),
       );
     }

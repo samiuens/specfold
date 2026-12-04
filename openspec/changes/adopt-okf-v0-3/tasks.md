@@ -58,7 +58,7 @@ agent: implementer
   - Done when: `specfold-validate#bundle-metadata-in-root-index`, `specfold-validate#extra-key-in-root-index` and `specfold-validate#frontmatter-in-a-folder-index` pass, and `grep -n '0\.2' tools/specfold/src/validate/okf.ts` prints nothing
 - [x] 2.3 Run the profile rules on `withoutAbsent(data)`, keeping line numbers from the original document
   - Done when: `specfold-validate#null-stale-after-on-a-runbook`, `specfold-validate#empty-verified-list` and `specfold-validate#nested-empty-value-keeps-its-rule` pass in `test/profile.test.ts`
-- [ ] 2.4 Switch P4 to `isActor`, so any `<scheme>:<id>` is accepted
+- [x] 2.4 Switch P4 to `isActor`, so any `<scheme>:<id>` is accepted
   - Done when: `specfold-validate#other-actor-schemes-accepted` and `specfold-validate#malformed-actor` pass
 - [ ] 2.5 Split P5 by key with `parseInstant`: `generated.at` and `verified[].at` need a date-time with offset; `stale_after`, `sources[].last_modified` and `usage_window.from`/`usage_window.to` (top-level and in a `sources` entry) also accept `YYYY-MM-DD`; the message names the key and its allowed forms; `isTimestamp` stays a wrapper meaning "date-time with offset" for its other callers
   - Done when: `specfold-validate#date-only-stale-after-accepted`, `specfold-validate#date-only-generated-at-rejected` and `specfold-validate#usage-window-checked` pass, and `npm test` in `tools/specfold` passes

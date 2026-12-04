@@ -111,6 +111,13 @@ describe("validate: profile P1-P4", () => {
     expect(f?.message).toContain("'claude'");
   });
 
+  // spec: specfold-validate#other-actor-schemes-accepted
+  it("P4 accepts any <scheme>:<id> actor", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, "by: human:ada", "by: team:payments");
+    expect(await findings(repo)).toEqual([]);
+  });
+
   it("P4 reports a verified entry without at", async () => {
     const repo = tempDir("valid");
     edit(
