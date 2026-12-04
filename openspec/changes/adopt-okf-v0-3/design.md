@@ -12,7 +12,7 @@ See proposal.md (Why) and the delta specs for the behavior. Five code paths read
 
 v0.3 changes exactly these semantics: date-only values, current verification events, empty values counting as absent, and wider actors.
 
-`rework-knowledge-verification` (the dependency) reworks the same `unverified` flag and audit A2. It adds a `knowledge.verification` switch, a list of a branch's pending concepts, and `verify --in-chat`.
+`rework-knowledge-verification` (planned in parallel, see D6) reworks the same `unverified` flag and audit A2. It adds a `knowledge.verification` switch, a list of a branch's pending concepts, and `verify --in-chat`.
 
 The YAML library parses with the YAML 1.2 core schema, so unquoted timestamps already arrive as strings. v0.3's "accept YAML-native timestamps" therefore needs no extra work.
 
@@ -26,7 +26,7 @@ The YAML library parses with the YAML 1.2 core schema, so unquoted timestamps al
 - Changing `specfold drift` or its baselines.
 - Changing the gate's human-claim rules (G7, G17).
 - Changing `specfold verify`'s output.
-- Changing the dependency's pending-concept list.
+- Changing the pending-concept list of `rework-knowledge-verification`.
 
 ## Decisions
 
@@ -51,8 +51,7 @@ The module has no imports from command folders; it keeps its own `isRecord` chec
 
 **D5 P15 reuses L2's path resolution.** A bundle-absolute path, or a path relative to the concept's folder, resolves the same way `sources[].resource` paths do. It passes only when it is a single string, stays inside the bundle, is not the concept itself, and names a file whose frontmatter has a non-empty `type` (brief Q24).
 
-**D6 Order against the dependency.** Groups 1, 2, 3, 6 and 7 do not touch the dependency's files and may run before it is archived, as may the stale-flag, replacement, A1 and G9 tasks of groups 4 and 5. The current-verification tasks (4.3 and 5.3), and so group 8 (the bundle), wait until `rework-knowledge-verification` is archived and this change is refreshed. The refresh rebases the lookup and audit deltas on its main specs, and `specfold change check --ready` reports the stale base as R7.
-- Where the dependency hides `unverified` because `knowledge.verification` is false, the current-event rule applies only when the flag is shown, and A2 likewise.
+**D6 Independent of `rework-knowledge-verification`.** That change reworks the same `unverified` flag and A2, and the two are planned without a dependency (brief Q14), so every group may run now. Tasks 4.3 and 5.3 change only the condition that clears the flag, inside the existing functions, which keeps the overlap small. Whichever change merges second reconciles it: its refresh (`specfold change check --ready`, R7) reports the touched files, and its deltas are rebased on the other's main specs. When `knowledge.verification` exists and hides the flag, the current-event rule applies only where the flag is shown.
 
 **D7 Fixture: one unpatched copy.** `tools/specfold/test/fixtures/acme-retail/` becomes a single copy of `bundles/acme_retail/` at repository commit `527e81aff55992be21507e97004286789126f88c`; the bundle last changed in `4915d05`, 2026-10-28. It holds `LICENSE.md` and a `SOURCE.md` naming the commit, in place of `PATCH.md`, and replaces the `patched/` and `upstream/` folders. Today's validator reports only two OKF-3 errors on it (root `title` and `description`), and both are allowed in v0.3, so the expected result is no findings (brief Q23).
 
@@ -60,7 +59,7 @@ The module has no imports from command folders; it keeps its own `isRecord` chec
 
 ## Risks / Trade-offs
 
-- **The dependency rewrites the specs these deltas modify.** Mitigation: D6. The plan is refreshed after it merges and before groups 4, 5 and 7 run.
+- **The other change rewrites the specs and code these deltas modify.** Mitigation: D6. Whichever change merges second is refreshed and reconciles the overlap.
 - **Concepts verified before their last `generated.at`, or only by non-human actors, become `unverified`** in lookup and A2 at once, in the kit and in user repos. This is intended (Q2, Q16). The upgrade notes name it.
 - **`yamlText` may re-flow a value the user wrote unusually** (D3). The kit already accepts this for every other YAML edit, and a test pins comments and key order.
 - **The wider actor rule (P4) accepts typos like `humna:ada`** as a non-human scheme. v0.3 allows this, and the gate still recognizes only `human:` as human.

@@ -49,5 +49,5 @@ OKF development moved to `open-knowledge-format/open-knowledge-format`, and the 
 - **Tests and fixtures:** `tools/specfold/` tests and the `acme_retail` fixture.
 - **Template:** `template/AGENTS.md`, `template/.specfold/profiles/knowledge/AGENTS.md`, `template/knowledge/index.md`.
 - **Kit files:** `AGENTS.md`, `specfold.yaml`, `openspec/config.yaml`, `openspec/schemas/specfold/schema.yaml`, `knowledge/index.md` (regenerated) and `examples/sample-app/knowledge/index.md`.
-- **Dependency:** this change depends on `rework-knowledge-verification`, which reworks the same trust-tier code in lookup and audit.
+- **Overlap:** `rework-knowledge-verification` reworks the same trust-tier code in lookup and audit; the two changes are independent, and whichever merges second reconciles it.
 - **Users:** after upgrading, `specfold index --check` reports the root index until `specfold index` runs once.
