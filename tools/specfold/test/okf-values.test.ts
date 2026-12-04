@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isAbsent, isActor, parseInstant, withoutAbsent } from "../src/okf-values.ts";
+import {
+  currentHumanVerification,
+  isAbsent,
+  isActor,
+  parseInstant,
+  withoutAbsent,
+} from "../src/okf-values.ts";
 
 describe("isAbsent and withoutAbsent", () => {
   it("treats null, empty string and empty list as absent", () => {
@@ -50,5 +56,39 @@ describe("parseInstant", () => {
     expect(parseInstant("2026-02-30T10:00:00Z")).toBeUndefined();
     expect(parseInstant("next spring", { dateOnly: true })).toBeUndefined();
     expect(parseInstant(undefined)).toBeUndefined();
+  });
+});
+
+describe("currentHumanVerification", () => {
+  const generated = { at: "2026-10-26T10:00:00Z" };
+  const human = (at?: string) => ({ by: "human:ada", ...(at ? { at } : {}) });
+
+  it("compares the human event with generated.at", () => {
+    expect(currentHumanVerification({ generated, verified: human("2026-10-25T10:00:00Z") })).toBe(false);
+    expect(currentHumanVerification({ generated, verified: human("2026-10-26T10:00:00Z") })).toBe(true);
+    expect(currentHumanVerification({ generated, verified: [human("2026-10-27T10:00:00Z")] })).toBe(true);
+  });
+
+  it("ignores non-human actors", () => {
+    expect(currentHumanVerification({ verified: { by: "team:x", at: "2026-10-27T10:00:00Z" } })).toBe(false);
+    expect(currentHumanVerification({ verified: { by: "process:ci", at: "2026-10-27T10:00:00Z" } })).toBe(
+      false,
+    );
+  });
+
+  it("ignores events without a usable at", () => {
+    expect(currentHumanVerification({ verified: human() })).toBe(false);
+    expect(currentHumanVerification({ verified: human("soon") })).toBe(false);
+  });
+
+  it("treats a missing or unparseable generated.at as no generated", () => {
+    const verified = human("2020-01-01T00:00:00Z");
+    expect(currentHumanVerification({ generated: { at: "yesterday" }, verified })).toBe(true);
+    expect(currentHumanVerification({ verified })).toBe(true);
+  });
+
+  it("is false without events", () => {
+    expect(currentHumanVerification({ generated, verified: [] })).toBe(false);
+    expect(currentHumanVerification({})).toBe(false);
   });
 });
