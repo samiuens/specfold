@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { type ParsedFile, parseFile } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
@@ -495,3 +495,42 @@ export function resolveInBundle(bundleRoot: string, fromRel: string, target: str
   const rel = relative(bundleRoot, abs);
   return rel.startsWith("..") ? undefined : abs;
 }
+
+/** P15: `superseded_by` is one path to another concept in the bundle, on a deprecated concept. */
+export const p15: Rule = (file, ctx) => {
+  const data = conceptData(file);
+  if (!data || data.superseded_by === undefined) return [];
+  const fail = (message: string, fix: string) => [finding("P15", file, "superseded_by", message, fix)];
+  const value = data.superseded_by;
+  const pathFix = "point 'superseded_by' at one replacement concept, e.g. /decisions/new.md";
+  if (typeof value !== "string") {
+    return fail("'superseded_by' must be a single path, not a list or mapping", pathFix);
+  }
+  const abs = resolveInBundle(ctx.bundleRoot, file.rel, value);
+  if (!abs) return fail(`superseded_by '${value}' is not a path inside the bundle`, pathFix);
+  if (abs === join(ctx.bundleRoot, file.rel)) {
+    return fail("a concept cannot be superseded by itself", "name the replacement concept instead");
+  }
+  if (!existsSync(abs)) return fail(`superseded_by '${value}' does not exist`, pathFix);
+  if (!statSync(abs).isFile()) {
+    return fail(
+      `superseded_by '${value}' is not a file`,
+      "name the replacement concept's file, not a folder",
+    );
+  }
+  const target = parseFile(ctx.bundleRoot, relative(ctx.bundleRoot, abs).split(sep).join("/"));
+  const targetData = target.frontmatter?.data;
+  if (!isRecord(targetData) || !nonEmptyString(targetData.type)) {
+    return fail(
+      `superseded_by '${value}' is not a concept (no frontmatter with a 'type')`,
+      "point at a concept file with a non-empty 'type'",
+    );
+  }
+  if (data.status !== "deprecated") {
+    return fail(
+      "'superseded_by' is set but the status is not 'deprecated'",
+      "set 'status: deprecated' or remove 'superseded_by'",
+    );
+  }
+  return [];
+};
