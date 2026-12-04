@@ -60,8 +60,44 @@ describe("validate: OKF-1 and OKF-2", () => {
     write(repo, "decisions/empty.md", '---\ntitle: X\ntype: ""\n---\n');
     const out = await json(repo, "--okf-only");
     expect(out.findings).toEqual([
-      expect.objectContaining({ rule: "OKF-2", path: "decisions/empty.md", line: 3 }),
+      expect.objectContaining({ rule: "OKF-2", path: "decisions/empty.md", line: 3, severity: "warning" }),
     ]);
+    expect(out.code).toBe(0);
+    const profile = await json(repo);
+    expect(profile.findings).toContainEqual(
+      expect.objectContaining({ rule: "OKF-2", path: "decisions/empty.md", severity: "error" }),
+    );
+  });
+
+  // spec: specfold-validate#missing-frontmatter-in-okf-only-mode
+  it("warns about a missing frontmatter block under --okf-only", async () => {
+    const repo = tempDir("valid");
+    write(repo, "domain-term.md", "# Term\n");
+    const out = await json(repo, "--okf-only");
+    expect(out.code).toBe(0);
+    expect(out.findings).toEqual([
+      expect.objectContaining({ rule: "OKF-1", path: "domain-term.md", severity: "warning" }),
+    ]);
+  });
+
+  // spec: specfold-validate#missing-type-in-okf-only-mode
+  it("warns about a missing type under --okf-only", async () => {
+    const repo = tempDir("valid");
+    write(repo, "decisions/notype.md", "---\ntitle: X\n---\n");
+    const out = await json(repo, "--okf-only");
+    expect(out.code).toBe(0);
+    expect(out.findings).toEqual([
+      expect.objectContaining({ rule: "OKF-2", path: "decisions/notype.md", severity: "warning" }),
+    ]);
+  });
+
+  // spec: specfold-validate#invalid-yaml
+  it("keeps unparseable frontmatter an error under --okf-only", async () => {
+    const repo = tempDir("valid");
+    write(repo, "decisions/bad.md", "---\ntype: Decision\ntitle: [unclosed\n---\n");
+    const out = await json(repo, "--okf-only");
+    expect(out.code).toBe(1);
+    expect(out.findings[0]).toMatchObject({ rule: "OKF-1", severity: "error" });
   });
 
   // spec: specfold-validate#files-unchanged
@@ -79,8 +115,8 @@ describe("validate: OKF-1 and OKF-2", () => {
     const repo = tempDir("valid");
     write(repo, "decisions/b.md", "# B\n");
     write(repo, "decisions/a.md", "---\ntype: ''\n---\n");
-    const first = await run(["validate", "--okf-only"], repo);
-    const second = await run(["validate", "--okf-only"], repo);
+    const first = await run(["validate"], repo);
+    const second = await run(["validate"], repo);
     expect(first.stdout).toBe(second.stdout);
     expect(first.stdout.indexOf("decisions/a.md")).toBeLessThan(first.stdout.indexOf("decisions/b.md"));
   });
@@ -89,10 +125,10 @@ describe("validate: OKF-1 and OKF-2", () => {
   it("prints one JSON object with ok false and the error", async () => {
     const repo = tempDir("valid");
     write(repo, "decisions/term.md", "# Term\n");
-    const result = await run(["validate", "--json", "--okf-only"], repo);
+    const result = await run(["validate", "--json"], repo);
     const parsed = JSON.parse(result.stdout);
-    expect(parsed).toMatchObject({ ok: false, errors: 1 });
-    expect(parsed.findings).toEqual([expect.objectContaining({ severity: "error", rule: "OKF-1" })]);
+    expect(parsed).toMatchObject({ ok: false });
+    expect(parsed.findings).toContainEqual(expect.objectContaining({ severity: "error", rule: "OKF-1" }));
   });
 });
 
@@ -103,6 +139,18 @@ describe("validate: OKF-3", () => {
     write(repo, "decisions/index.md", '---\nokf_version: "0.2"\n---\n\n# Decision\n');
     const out = await json(repo, "--okf-only");
     expect(out.findings).toEqual([expect.objectContaining({ rule: "OKF-3", path: "decisions/index.md" })]);
+  });
+
+  // spec: specfold-validate#bundle-metadata-in-root-index
+  it("accepts bundle metadata in the root index", async () => {
+    const repo = tempDir("valid");
+    write(
+      repo,
+      "index.md",
+      '---\nokf_version: "0.3"\ntitle: T\ndescription: D\nlicense: MIT\nx-acme-owner: me\n---\n\n# Sections\n',
+    );
+    const out = await json(repo, "--okf-only");
+    expect(out.findings.filter((f: { rule: string }) => f.rule === "OKF-3")).toEqual([]);
   });
 
   // spec: specfold-validate#extra-key-in-root-index
@@ -161,11 +209,10 @@ describe("validate: OKF-only mode", () => {
   // spec: specfold-validate#errors-present
   it("exits with 1 when an error is found", async () => {
     const repo = tempDir("valid");
-    write(repo, "decisions/term.md", "# Term\n");
+    write(repo, "decisions/term.md", "---\ntitle: [unclosed\n---\n");
     const result = await run(["validate", "--okf-only"], repo);
     expect(result.code).toBe(1);
-    expect(result.stdout).toBe(
-      "decisions/term.md:1 OKF-1 missing YAML frontmatter\n9 files checked: 1 error, 0 warnings\n",
-    );
+    expect(result.stdout).toMatch(/^decisions\/term\.md:\d+ OKF-1 frontmatter is not valid YAML/);
+    expect(result.stdout).toContain("1 error, 0 warnings");
   });
 });

@@ -7,11 +7,12 @@ import { type Finding, renderHuman, renderJson } from "../findings.ts";
 import { type Config, requireConfig, resolveBundleRoot } from "../repo.ts";
 import { l1, l2 } from "./links.ts";
 import { okf1, okf2, okf3Index, okf3Log } from "./okf.ts";
-import { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 } from "./profile.ts";
+import { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 } from "./profile.ts";
 
 export interface RuleContext {
   bundleRoot: string;
   entries: Entry[];
+  okfOnly: boolean;
   config?: Config;
 }
 
@@ -23,7 +24,7 @@ export type BundleRule = (ctx: RuleContext, inSelection: (rel: string) => boolea
 
 const okfRules: Rule[] = [okf1, okf2, okf3Index, okf3Log];
 /** Profile and link rules; they only run without --okf-only. */
-const profileRules: Rule[] = [p1, p2, p3, p4, p5, p6, p7, p9, p10, p11, p12, p13, p14, l1, l2];
+const profileRules: Rule[] = [p1, p2, p3, p4, p5, p6, p7, p9, p10, p11, p12, p13, p14, p15, l1, l2];
 const profileBundleRules: BundleRule[] = [p8];
 
 export interface ValidateInput {
@@ -52,6 +53,7 @@ export function validate(input: ValidateInput): ValidateResult {
   const ctx: RuleContext = {
     bundleRoot: input.bundleRoot,
     entries,
+    okfOnly: input.okfOnly,
     ...(input.config ? { config: input.config } : {}),
   };
   const rules = input.okfOnly ? okfRules : [...okfRules, ...profileRules];

@@ -111,6 +111,13 @@ describe("validate: profile P1-P4", () => {
     expect(f?.message).toContain("'claude'");
   });
 
+  // spec: specfold-validate#other-actor-schemes-accepted
+  it("P4 accepts any <scheme>:<id> actor", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, "by: human:ada", "by: team:payments");
+    expect(await findings(repo)).toEqual([]);
+  });
+
   it("P4 reports a verified entry without at", async () => {
     const repo = tempDir("valid");
     edit(
@@ -131,14 +138,14 @@ describe("validate: profile P5-P8", () => {
     expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P5", line: 7 })]);
   });
 
-  it("P5 reports a date without time and an impossible date", async () => {
+  it("P5 reports an impossible date and a free-text last_modified", async () => {
     const repo = tempDir("valid");
     edit(repo, RUNBOOK, "stale_after: 2027-01-01T00:00:00+01:00", "stale_after: 2027-02-30T00:00:00Z");
     edit(
       repo,
       "knowledge/references/okf.md",
       "last_modified: 2026-08-21T00:00:00Z",
-      "last_modified: 2026-08-21",
+      "last_modified: last week",
     );
     expect((await findings(repo)).map((f) => f.rule)).toEqual(["P5", "P5"]);
   });
@@ -369,5 +376,67 @@ describe("validate: profile P12-P14", () => {
     expect(await findings(repoWith("vision/product.md", "type: Vision\nhorizon: 2027"))).toEqual([
       expect.objectContaining({ rule: "P14", line: 3 }),
     ]);
+  });
+});
+
+describe("validate: empty values count as absent", () => {
+  // spec: specfold-validate#null-stale-after-on-a-runbook
+  it("reads a null stale_after as missing: P7 and no P5", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /stale_after: .*\n/, "stale_after:\n");
+    expect(await findings(repo)).toEqual([
+      expect.objectContaining({ rule: "P7", path: "runbooks/rotate-keys.md" }),
+    ]);
+  });
+
+  // spec: specfold-validate#empty-verified-list
+  it("reads an empty verified list as absent", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /verified: .*\n/, "verified: []\n");
+    expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P4" })]);
+  });
+
+  // spec: specfold-validate#nested-empty-value-keeps-its-rule
+  it("keeps P6 for a nested empty resource", async () => {
+    const repo = tempDir("valid");
+    edit(repo, "knowledge/decisions/use-yaml.md", /resource: \.\.\/\.\.\/docs\/notes\.md/, 'resource: ""');
+    expect(await findings(repo)).toEqual([
+      expect.objectContaining({ rule: "P6", path: "decisions/use-yaml.md" }),
+    ]);
+  });
+});
+
+describe("validate: P5 by key", () => {
+  // spec: specfold-validate#date-only-stale-after-accepted
+  it("accepts date-only stale_after and last_modified", async () => {
+    const repo = tempDir("valid");
+    edit(
+      repo,
+      RUNBOOK,
+      /stale_after: .*\n/,
+      "stale_after: 2027-03-01\nsources: [{ id: a, resource: ../../docs/notes.md, last_modified: 2026-08-21 }]\n",
+    );
+    expect(await findings(repo)).toEqual([]);
+  });
+
+  // spec: specfold-validate#date-only-generated-at-rejected
+  it("rejects a date-only generated.at", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /verified: .*\n/, "generated: { by: claude-code/x, at: 2026-10-26 }\n");
+    expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P5", line: 6 })]);
+  });
+
+  // spec: specfold-validate#usage-window-checked
+  it("checks usage_window.from and .to", async () => {
+    const repo = tempDir("valid");
+    edit(
+      repo,
+      RUNBOOK,
+      /stale_after: .*\n/,
+      "stale_after: 2027-03-01\nusage_window: { from: 2026-01-01, to: last week }\n",
+    );
+    const found = await findings(repo);
+    expect(found).toEqual([expect.objectContaining({ rule: "P5" })]);
+    expect(found[0]?.message).toContain("usage_window.to");
   });
 });

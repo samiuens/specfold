@@ -10,19 +10,19 @@ const baseName = (rel: string) => rel.slice(rel.lastIndexOf("/") + 1);
 /** Concept files are all Markdown files except index.md and log.md. */
 export const isConcept = (rel: string) => !RESERVED.has(baseName(rel));
 
-export const okf1: Rule = (file) => {
+export const okf1: Rule = (file, ctx) => {
   if (!isConcept(file.rel)) return [];
-  const finding = (message: string, line: number): Finding[] => [
+  const finding = (message: string, line: number, severity: Finding["severity"] = "error"): Finding[] => [
     {
       rule: "OKF-1",
-      severity: "error",
+      severity,
       path: file.rel,
       line,
       message,
       fix: "start the file with a YAML frontmatter block between --- lines",
     },
   ];
-  if (!file.hasFrontmatter) return finding("missing YAML frontmatter", 1);
+  if (!file.hasFrontmatter) return finding("missing YAML frontmatter", 1, ctx.okfOnly ? "warning" : "error");
   if (file.frontmatterError) {
     return finding(
       `frontmatter is not valid YAML: ${file.frontmatterError.message}`,
@@ -33,14 +33,14 @@ export const okf1: Rule = (file) => {
   return [];
 };
 
-export const okf2: Rule = (file) => {
+export const okf2: Rule = (file, ctx) => {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord(data)) return [];
   if (typeof data.type === "string" && data.type.trim() !== "") return [];
   return [
     {
       rule: "OKF-2",
-      severity: "error",
+      severity: ctx.okfOnly ? "warning" : "error",
       path: file.rel,
       line: file.frontmatter?.lineOf("type") ?? 1,
       message: "frontmatter has no non-empty 'type'",
@@ -63,6 +63,9 @@ function isCalendarDate(text: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
+const ROOT_INDEX_KEYS = ["okf_version", "title", "description", "license"];
+const ROOT_KEYS = `${ROOT_INDEX_KEYS.join(", ")} and keys starting with 'x-'`;
+
 export const okf3Index: Rule = (file) => {
   if (baseName(file.rel) !== "index.md" || !file.hasFrontmatter) return [];
   if (file.rel !== "index.md") {
@@ -71,7 +74,7 @@ export const okf3Index: Rule = (file) => {
         file,
         1,
         "folder index has frontmatter",
-        "remove the frontmatter; only the bundle-root index may carry okf_version",
+        "remove the frontmatter; only the bundle-root index may carry bundle metadata",
       ),
     ];
   }
@@ -82,18 +85,18 @@ export const okf3Index: Rule = (file) => {
         file,
         1,
         "root index frontmatter is not a mapping",
-        "keep only 'okf_version: \"0.2\"' in the frontmatter",
+        `make the frontmatter a mapping of ${ROOT_KEYS}`,
       ),
     ];
   }
   return Object.keys(data)
-    .filter((key) => key !== "okf_version")
+    .filter((key) => !ROOT_INDEX_KEYS.includes(key) && !key.startsWith("x-"))
     .map((key) =>
       okf3(
         file,
         file.frontmatter?.lineOf(key) ?? 1,
         `root index frontmatter has '${key}'`,
-        `remove '${key}'; only okf_version is allowed`,
+        `remove '${key}'; allowed are ${ROOT_KEYS}`,
       ),
     );
 };

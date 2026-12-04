@@ -1,15 +1,16 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { type ParsedFile, parseFile } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
+import { isActor, parseInstant, withoutAbsent } from "../okf-values.ts";
 import type { BundleRule, Rule } from "./index.ts";
 import { isConcept, isRecord } from "./okf.ts";
 
-/** Frontmatter of a concept that passed OKF-1 and OKF-2, or undefined. */
+/** Frontmatter of a concept that passed OKF-1 and OKF-2, without absent top-level values, or undefined. */
 function conceptData(file: ParsedFile): Record<string, unknown> | undefined {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord(data)) return undefined;
-  return typeof data.type === "string" && data.type.trim() !== "" ? data : undefined;
+  return typeof data.type === "string" && data.type.trim() !== "" ? withoutAbsent(data) : undefined;
 }
 
 function finding(rule: string, file: ParsedFile, key: string | null, message: string, fix: string): Finding {
@@ -94,8 +95,6 @@ export const p3: Rule = (file) => {
   ];
 };
 
-const ACTOR = /^(?:human:\S+|process:\S+|[^\s/:]+\/\S+)$/;
-
 export const p4: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
@@ -124,14 +123,14 @@ export const p4: Rule = (file) => {
       );
       return;
     }
-    if (typeof value.by !== "string" || !ACTOR.test(value.by)) {
+    if (typeof value.by !== "string" || !isActor(value.by)) {
       findings.push(
         finding(
           "P4",
           file,
           key,
           `actor '${String(value.by)}' in '${key}' is malformed`,
-          "use '<producer>/<version>', 'human:<id>' or 'process:<id>'",
+          "use '<producer>/<version>' or '<scheme>:<id>', for example 'human:ada'",
         ),
       );
     }
@@ -144,50 +143,53 @@ export const p4: Rule = (file) => {
   return findings;
 };
 
-const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
-
 /** An ISO 8601 date-time with seconds optional and an explicit offset or `Z`. */
 export function isTimestamp(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  const match = TIMESTAMP.exec(value);
-  return (
-    match !== null &&
-    !Number.isNaN(Date.parse(value)) &&
-    new Date(`${match[1]}T00:00:00Z`).toISOString().startsWith(match[1] ?? "")
-  );
+  return parseInstant(value) !== undefined;
 }
+
+const DATE_TIME_FORM = "an ISO 8601 date-time with offset, like 2026-10-26T10:00:00Z";
+const DATE_OR_TIME_FORM = "an ISO 8601 date-time with offset or a date (YYYY-MM-DD)";
 
 export const p5: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
-  const checks: { key: string; label: string; value: unknown }[] = [];
-  if (isRecord(data.generated))
-    checks.push({ key: "generated", label: "generated.at", value: data.generated.at });
+  const checks: { key: string; label: string; value: unknown; dateOnly: boolean }[] = [];
+  const add = (key: string, label: string, value: unknown, dateOnly: boolean) => {
+    if (value !== undefined) checks.push({ key, label, value, dateOnly });
+  };
+  if (isRecord(data.generated)) add("generated", "generated.at", data.generated.at, false);
   const verified = Array.isArray(data.verified)
     ? data.verified
     : data.verified === undefined
       ? []
       : [data.verified];
-  for (const v of verified)
-    if (isRecord(v)) checks.push({ key: "verified", label: "verified.at", value: v.at });
-  if (data.stale_after !== undefined)
-    checks.push({ key: "stale_after", label: "stale_after", value: data.stale_after });
+  for (const v of verified) if (isRecord(v)) add("verified", "verified[].at", v.at, false);
+  add("stale_after", "stale_after", data.stale_after, true);
+  const window = (key: string, label: string, value: unknown) => {
+    if (!isRecord(value)) return;
+    add(key, `${label}.from`, value.from, true);
+    add(key, `${label}.to`, value.to, true);
+  };
+  window("usage_window", "usage_window", data.usage_window);
   if (Array.isArray(data.sources)) {
     for (const s of data.sources) {
-      if (isRecord(s) && s.last_modified !== undefined) {
-        checks.push({ key: "sources", label: "sources.last_modified", value: s.last_modified });
-      }
+      if (!isRecord(s)) continue;
+      add("sources", "sources[].last_modified", s.last_modified, true);
+      window("sources", "sources[].usage_window", s.usage_window);
     }
   }
   return checks
-    .filter((c) => c.value !== undefined && !isTimestamp(c.value))
+    .filter((c) => parseInstant(c.value, { dateOnly: c.dateOnly }) === undefined)
     .map((c) =>
       finding(
         "P5",
         file,
         c.key,
-        `${c.label} '${String(c.value)}' is not an ISO 8601 date-time with offset`,
-        "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00",
+        `${c.label} '${String(c.value)}' is not ${c.dateOnly ? DATE_OR_TIME_FORM : DATE_TIME_FORM}`,
+        c.dateOnly
+          ? "write it like 2026-10-26, 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00"
+          : "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00; a plain date is not enough here",
       ),
     );
 };
@@ -196,12 +198,13 @@ export const p6: Rule = (file) => {
   const data = conceptData(file);
   if (!data) return [];
   if (data.sources === undefined) {
+    const raw = file.frontmatter?.data;
     return data.type === "Decision"
       ? [
           finding(
             "P6",
             file,
-            null,
+            isRecord(raw) && raw.sources !== undefined ? "sources" : null,
             "a Decision needs 'sources'",
             "add 'sources' with at least one { id, resource } entry",
           ),
@@ -492,3 +495,42 @@ export function resolveInBundle(bundleRoot: string, fromRel: string, target: str
   const rel = relative(bundleRoot, abs);
   return rel.startsWith("..") ? undefined : abs;
 }
+
+/** P15: `superseded_by` is one path to another concept in the bundle, on a deprecated concept. */
+export const p15: Rule = (file, ctx) => {
+  const data = conceptData(file);
+  if (!data || data.superseded_by === undefined) return [];
+  const fail = (message: string, fix: string) => [finding("P15", file, "superseded_by", message, fix)];
+  const value = data.superseded_by;
+  const pathFix = "point 'superseded_by' at one replacement concept, e.g. /decisions/new.md";
+  if (typeof value !== "string") {
+    return fail("'superseded_by' must be a single path, not a list or mapping", pathFix);
+  }
+  const abs = resolveInBundle(ctx.bundleRoot, file.rel, value);
+  if (!abs) return fail(`superseded_by '${value}' is not a path inside the bundle`, pathFix);
+  if (abs === join(ctx.bundleRoot, file.rel)) {
+    return fail("a concept cannot be superseded by itself", "name the replacement concept instead");
+  }
+  if (!existsSync(abs)) return fail(`superseded_by '${value}' does not exist`, pathFix);
+  if (!statSync(abs).isFile()) {
+    return fail(
+      `superseded_by '${value}' is not a file`,
+      "name the replacement concept's file, not a folder",
+    );
+  }
+  const target = parseFile(ctx.bundleRoot, relative(ctx.bundleRoot, abs).split(sep).join("/"));
+  const targetData = target.frontmatter?.data;
+  if (!isRecord(targetData) || !nonEmptyString(targetData.type)) {
+    return fail(
+      `superseded_by '${value}' is not a concept (no frontmatter with a 'type')`,
+      "point at a concept file with a non-empty 'type'",
+    );
+  }
+  if (data.status !== "deprecated") {
+    return fail(
+      "'superseded_by' is set but the status is not 'deprecated'",
+      "set 'status: deprecated' or remove 'superseded_by'",
+    );
+  }
+  return [];
+};

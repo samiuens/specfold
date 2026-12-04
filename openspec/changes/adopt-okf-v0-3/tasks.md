@@ -52,17 +52,17 @@ scenarios:
 agent: implementer
 ```
 
-- [ ] 2.1 Report a missing frontmatter block (OKF-1) and a missing, null or empty `type` (OKF-2) as warnings under `--okf-only` and as errors in profile mode, with unchanged rule ids; frontmatter that does not parse to a mapping stays an OKF-1 error in both modes
+- [x] 2.1 Report a missing frontmatter block (OKF-1) and a missing, null or empty `type` (OKF-2) as warnings under `--okf-only` and as errors in profile mode, with unchanged rule ids; frontmatter that does not parse to a mapping stays an OKF-1 error in both modes
   - Done when: `specfold-validate#missing-frontmatter-in-okf-only-mode`, `specfold-validate#missing-type-in-okf-only-mode`, `specfold-validate#missing-frontmatter`, `specfold-validate#invalid-yaml` and `specfold-validate#empty-type` pass in `test/okf.test.ts`
-- [ ] 2.2 Let OKF-3 accept `okf_version`, `title`, `description`, `license` and keys starting with `x-` in the root `index.md` frontmatter; reword the messages in `validate/okf.ts` that say "only okf_version" or `okf_version "0.2"` to name the allowed keys
+- [x] 2.2 Let OKF-3 accept `okf_version`, `title`, `description`, `license` and keys starting with `x-` in the root `index.md` frontmatter; reword the messages in `validate/okf.ts` that say "only okf_version" or `okf_version "0.2"` to name the allowed keys
   - Done when: `specfold-validate#bundle-metadata-in-root-index`, `specfold-validate#extra-key-in-root-index` and `specfold-validate#frontmatter-in-a-folder-index` pass, and `grep -n '0\.2' tools/specfold/src/validate/okf.ts` prints nothing
-- [ ] 2.3 Run the profile rules on `withoutAbsent(data)`, keeping line numbers from the original document
+- [x] 2.3 Run the profile rules on `withoutAbsent(data)`, keeping line numbers from the original document
   - Done when: `specfold-validate#null-stale-after-on-a-runbook`, `specfold-validate#empty-verified-list` and `specfold-validate#nested-empty-value-keeps-its-rule` pass in `test/profile.test.ts`
-- [ ] 2.4 Switch P4 to `isActor`, so any `<scheme>:<id>` is accepted
+- [x] 2.4 Switch P4 to `isActor`, so any `<scheme>:<id>` is accepted
   - Done when: `specfold-validate#other-actor-schemes-accepted` and `specfold-validate#malformed-actor` pass
-- [ ] 2.5 Split P5 by key with `parseInstant`: `generated.at` and `verified[].at` need a date-time with offset; `stale_after`, `sources[].last_modified` and `usage_window.from`/`usage_window.to` (top-level and in a `sources` entry) also accept `YYYY-MM-DD`; the message names the key and its allowed forms; `isTimestamp` stays a wrapper meaning "date-time with offset" for its other callers
+- [x] 2.5 Split P5 by key with `parseInstant`: `generated.at` and `verified[].at` need a date-time with offset; `stale_after`, `sources[].last_modified` and `usage_window.from`/`usage_window.to` (top-level and in a `sources` entry) also accept `YYYY-MM-DD`; the message names the key and its allowed forms; `isTimestamp` stays a wrapper meaning "date-time with offset" for its other callers
   - Done when: `specfold-validate#date-only-stale-after-accepted`, `specfold-validate#date-only-generated-at-rejected` and `specfold-validate#usage-window-checked` pass, and `npm test` in `tools/specfold` passes
-- [ ] 2.6 Add rule P15: a `superseded_by` value passes only when it is a single string that resolves, like L2 resolves `resource` paths (bundle-absolute or relative to the concept's folder), inside the bundle to another file whose frontmatter has a non-empty `type`, on a concept with `status: deprecated`; message and fix hint name the failed condition; tests in `test/validate.test.ts`
+- [x] 2.6 Add rule P15: a `superseded_by` value passes only when it is a single string that resolves, like L2 resolves `resource` paths (bundle-absolute or relative to the concept's folder), inside the bundle to another file whose frontmatter has a non-empty `type`, on a concept with `status: deprecated`; message and fix hint name the failed condition; tests in `test/validate.test.ts`
   - Done when: `specfold-validate#valid-replacement`, `specfold-validate#relative-path`, `specfold-validate#missing-target`, `specfold-validate#not-deprecated`, `specfold-validate#list-value`, `specfold-validate#target-is-not-a-concept`, `specfold-validate#target-outside-the-bundle` and `specfold-validate#self-reference` pass
 
 ## 3. Index root frontmatter
