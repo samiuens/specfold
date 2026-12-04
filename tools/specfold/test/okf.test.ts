@@ -141,6 +141,18 @@ describe("validate: OKF-3", () => {
     expect(out.findings).toEqual([expect.objectContaining({ rule: "OKF-3", path: "decisions/index.md" })]);
   });
 
+  // spec: specfold-validate#bundle-metadata-in-root-index
+  it("accepts bundle metadata in the root index", async () => {
+    const repo = tempDir("valid");
+    write(
+      repo,
+      "index.md",
+      '---\nokf_version: "0.3"\ntitle: T\ndescription: D\nlicense: MIT\nx-acme-owner: me\n---\n\n# Sections\n',
+    );
+    const out = await json(repo, "--okf-only");
+    expect(out.findings.filter((f: { rule: string }) => f.rule === "OKF-3")).toEqual([]);
+  });
+
   // spec: specfold-validate#extra-key-in-root-index
   it("reports keys other than okf_version in the root index", async () => {
     const repo = tempDir("valid");
