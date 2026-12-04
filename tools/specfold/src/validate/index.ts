@@ -12,6 +12,7 @@ import { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 } from "./p
 export interface RuleContext {
   bundleRoot: string;
   entries: Entry[];
+  okfOnly: boolean;
   config?: Config;
 }
 
@@ -52,6 +53,7 @@ export function validate(input: ValidateInput): ValidateResult {
   const ctx: RuleContext = {
     bundleRoot: input.bundleRoot,
     entries,
+    okfOnly: input.okfOnly,
     ...(input.config ? { config: input.config } : {}),
   };
   const rules = input.okfOnly ? okfRules : [...okfRules, ...profileRules];
