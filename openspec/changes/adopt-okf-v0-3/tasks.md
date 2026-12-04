@@ -83,7 +83,7 @@ agent: implementer
 
 - [x] 3.1 Build the root frontmatter through the YAML document model: parse the existing root frontmatter with `parseDocument`; when it is a mapping, set `okf_version` to the quoted string `"0.3"` (as the first pair when missing) and write it back with `yamlText` from `src/yaml.ts`; otherwise, or without frontmatter, write `okf_version: "0.3"` alone
   - Done when: `specfold-index#root-index-frontmatter`, `specfold-index#older-version-bumped`, `specfold-index#bundle-metadata-kept`, `specfold-index#missing-version-inserted-first`, `specfold-index#comments-kept` and `specfold-index#unparseable-root-frontmatter` pass in `test/index.test.ts`
-- [ ] 3.2 Make `specfold index --check` compare against the same output
+- [x] 3.2 Make `specfold index --check` compare against the same output
   - Done when: `specfold-index#check-accepts-kept-metadata` passes in `test/index-check.test.ts`
 - [ ] 3.3 Move the golden root index `test/fixtures/index/expected/index.md`, the assertion at "starts the root index with okf_version only" in `test/index.test.ts` and the root indexes of the `knowledge-profile`, `sync` and `valid` fixtures to `okf_version: "0.3"`
   - Done when: `npx vitest run test/index.test.ts test/index-check.test.ts test/knowledge-profile.test.ts` passes, and `npm test` in `tools/specfold` shows no failure in an index, sync or knowledge-profile test
