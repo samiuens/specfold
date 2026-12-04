@@ -7,6 +7,7 @@ import { dueDate, listItems } from "../future/items.ts";
 import { git } from "../git.ts";
 import { walkFiles } from "../glob.ts";
 import { scanReferences } from "../indexes/refs.ts";
+import { currentHumanVerification, parseInstant } from "../okf-values.ts";
 import type { Config } from "../repo.ts";
 import { bodyLinks } from "../validate/links.ts";
 import { isConcept, isRecord } from "../validate/okf.ts";
@@ -61,7 +62,8 @@ export function auditBundle(config: Config, bundleRoot: string, now: Date): Find
   for (const [rel, c] of all) {
     // A1: stale.
     const stale = c.data.stale_after;
-    if (isTimestamp(stale) && Date.parse(stale as string) < now.getTime())
+    const staleAt = parseInstant(stale, { dateOnly: true });
+    if (staleAt !== undefined && staleAt < now.getTime())
       findings.push(
         finding(
           "A1",
@@ -74,7 +76,7 @@ export function auditBundle(config: Config, bundleRoot: string, now: Date): Find
 
     // A2: unverified for too long.
     const at = isRecord(c.data.generated) ? c.data.generated.at : undefined;
-    if (c.data.verified === undefined && isTimestamp(at)) {
+    if (!currentHumanVerification(c.data) && isTimestamp(at)) {
       const days = Math.floor((now.getTime() - Date.parse(at as string)) / DAY_MS);
       if (days > config.unverifiedAfterDays)
         findings.push(
