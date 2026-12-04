@@ -56,7 +56,7 @@ agent: implementer
   - Done when: `specfold-validate#missing-frontmatter-in-okf-only-mode`, `specfold-validate#missing-type-in-okf-only-mode`, `specfold-validate#missing-frontmatter`, `specfold-validate#invalid-yaml` and `specfold-validate#empty-type` pass in `test/okf.test.ts`
 - [x] 2.2 Let OKF-3 accept `okf_version`, `title`, `description`, `license` and keys starting with `x-` in the root `index.md` frontmatter; reword the messages in `validate/okf.ts` that say "only okf_version" or `okf_version "0.2"` to name the allowed keys
   - Done when: `specfold-validate#bundle-metadata-in-root-index`, `specfold-validate#extra-key-in-root-index` and `specfold-validate#frontmatter-in-a-folder-index` pass, and `grep -n '0\.2' tools/specfold/src/validate/okf.ts` prints nothing
-- [ ] 2.3 Run the profile rules on `withoutAbsent(data)`, keeping line numbers from the original document
+- [x] 2.3 Run the profile rules on `withoutAbsent(data)`, keeping line numbers from the original document
   - Done when: `specfold-validate#null-stale-after-on-a-runbook`, `specfold-validate#empty-verified-list` and `specfold-validate#nested-empty-value-keeps-its-rule` pass in `test/profile.test.ts`
 - [ ] 2.4 Switch P4 to `isActor`, so any `<scheme>:<id>` is accepted
   - Done when: `specfold-validate#other-actor-schemes-accepted` and `specfold-validate#malformed-actor` pass

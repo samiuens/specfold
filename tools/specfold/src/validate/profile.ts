@@ -2,14 +2,15 @@ import { existsSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { type ParsedFile, parseFile } from "../bundle.ts";
 import type { Finding } from "../findings.ts";
+import { withoutAbsent } from "../okf-values.ts";
 import type { BundleRule, Rule } from "./index.ts";
 import { isConcept, isRecord } from "./okf.ts";
 
-/** Frontmatter of a concept that passed OKF-1 and OKF-2, or undefined. */
+/** Frontmatter of a concept that passed OKF-1 and OKF-2, without absent top-level values, or undefined. */
 function conceptData(file: ParsedFile): Record<string, unknown> | undefined {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord(data)) return undefined;
-  return typeof data.type === "string" && data.type.trim() !== "" ? data : undefined;
+  return typeof data.type === "string" && data.type.trim() !== "" ? withoutAbsent(data) : undefined;
 }
 
 function finding(rule: string, file: ParsedFile, key: string | null, message: string, fix: string): Finding {
