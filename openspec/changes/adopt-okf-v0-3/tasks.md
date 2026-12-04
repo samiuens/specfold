@@ -11,7 +11,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 1.1 Add `tools/specfold/src/okf-values.ts` with `isAbsent(value)` (null, `""`, `[]`), `withoutAbsent(data)` (a shallow copy without top-level absent values; nested values untouched) and `isActor(by)` (`<producer>/<version>`, or `<scheme>:<id>` with a lowercase word as scheme and a non-empty id); keep a local `isRecord`, importing nothing from command folders; add unit tests
+- [x] 1.1 Add `tools/specfold/src/okf-values.ts` with `isAbsent(value)` (null, `""`, `[]`), `withoutAbsent(data)` (a shallow copy without top-level absent values; nested values untouched) and `isActor(by)` (`<producer>/<version>`, or `<scheme>:<id>` with a lowercase word as scheme and a non-empty id); keep a local `isRecord`, importing nothing from command folders; add unit tests
   - Done when: `npx vitest run test/okf-values.test.ts` in `tools/specfold` passes, covering null, `""`, `[]`, a nested empty value left in place, `team:payments`, `human:ada`, `claude-code/x` and `claude`
 - [ ] 1.2 Add `parseInstant(value, { dateOnly })`: epoch milliseconds for an ISO 8601 date-time with an explicit offset (`Z` or `±hh:mm`), and with `dateOnly: true` also for `YYYY-MM-DD` as the start of that day in UTC; `undefined` for anything else, including offset-less date-times and impossible dates; add unit tests
   - Done when: `npx vitest run test/okf-values.test.ts` passes, covering `2026-10-26T10:00:00Z`, `+01:00`, `2026-10-26` with and without `dateOnly`, `2026-10-26T10:00:00`, `2026-02-30` and `next spring`
