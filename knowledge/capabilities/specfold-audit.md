@@ -30,6 +30,7 @@ sources:
 - **The finding points at the fix.** A link to a deprecated concept is reported on the concept that links, at the line of the link.
 - **Promises and ideas age too.** A6 reports an open commitment past its trigger date, A7 one without a vision link, and A8 an open backlog item no commit has touched for `audit.backlog_untouched_days` (default 180). A8 needs git history and is skipped without it ([specfold backlog](/capabilities/specfold-backlog.md), [specfold commitments](/capabilities/specfold-commitments.md)).
 - **No double checks.** Normative words in knowledge are already blocked by `specfold validate` (P9), so audit doesn't repeat that rule.
+- **Audit reads values like the rest.** A1 accepts date-only `stale_after`, treats null or empty as absent and leaves unparseable values to validate. A2 counts only human verification events at or after `generated.at`, the same rule as OKF v0.3 trust tiers ([shared OKF value semantics](/decisions/shared-okf-value-semantics.md)).
 
 # Related
 

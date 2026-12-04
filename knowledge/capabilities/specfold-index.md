@@ -30,6 +30,7 @@ Indexes also connect code and knowledge: `see knowledge:` comments in files matc
 - Deprecated concepts stay listed and marked, so agents see them but know not to rely on them.
 - A reference to a missing concept only warns here; blocking is gate rule G14.
 - A `see knowledge:` pointer may list several comma-separated paths, and every path is indexed under its concept.
+- The root index declares OKF v0.3 and keeps the other root frontmatter. `okf_version` is set through the YAML document model, not by line edits, so title, description, license, extension keys, order and comments survive ([root index frontmatter is edited in place](/decisions/root-index-frontmatter-edited-in-place.md)).
 
 # Related
 
