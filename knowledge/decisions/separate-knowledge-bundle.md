@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Knowledge lives in its own OKF bundle
-description: Project knowledge is an OKF v0.2 bundle in knowledge/, separate from openspec/, so both stay readable by their own tools.
+description: Project knowledge is an OKF bundle in knowledge/, separate from openspec/, so both stay readable by their own tools.
 status: stable
 decision: accepted
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T02:10:00+01:00 }
@@ -14,7 +14,7 @@ sources:
 
 # Decision
 
-`knowledge/` is a standalone OKF v0.2 bundle with a stricter Specfold profile on top. `openspec/` stays a plain OpenSpec tree. The two are connected by links and by the `knowledge` artifact of each change, not by nesting one inside the other.
+`knowledge/` is a standalone OKF bundle with a stricter Specfold profile on top. `openspec/` stays a plain OpenSpec tree. The two are connected by links and by the `knowledge` artifact of each change, not by nesting one inside the other.
 
 # Why
 
