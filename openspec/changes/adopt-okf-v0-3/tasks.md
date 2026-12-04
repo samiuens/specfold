@@ -1,6 +1,6 @@
 # Tasks
 
-Groups 1, 2, 3, 6 and 7 may run before `rework-knowledge-verification` is archived, as may tasks 4.1, 4.2, 5.1 and 5.2. Tasks 4.3 and 5.3, and with them group 8, wait until it is archived and this change has been refreshed (design D6): until then they build on code that does not exist yet, and an implementer stops at the blocked task. The CI run stays after Knowledge despite warning T8 (brief Q25), because its gate step needs the concepts written.
+All groups may run now; `rework-knowledge-verification` is planned independently and touches the code of tasks 4.3 and 5.3, so whichever change merges second reconciles it (design D6). The CI run stays after Knowledge despite warning T8 (brief Q25), because its gate step needs the concepts written.
 
 ## 1. Shared OKF value semantics
 
@@ -116,7 +116,7 @@ agent: implementer
   - Done when: `specfold-lookup#unparseable-stale-after`, `specfold-lookup#date-only-stale-after` and `specfold-lookup#stale-and-unverified` pass
 - [ ] 4.2 For a deprecated hit whose `superseded_by` resolves to a concept in the bundle (resolution as in validate's P15), append ` superseded by <repo-relative path>` to the human line and set `superseded_by` to that path in JSON results and context; `null` otherwise
   - Done when: `specfold-lookup#replacement-shown`, `specfold-lookup#unresolvable-replacement`, `specfold-lookup#replacement-on-a-current-concept-ignored`, `specfold-lookup#replacement-in-json`, `specfold-lookup#one-line-per-hit` and `specfold-lookup#machine-readable-hits` pass
-- [ ] 4.3 Blocked until `rework-knowledge-verification` is archived and this change is refreshed. Base the `unverified` flag on `currentHumanVerification`, inside the dependency's `knowledge.verification` handling: when that setting hides the flag, this rule does not apply
+- [ ] 4.3 Base the `unverified` flag on `currentHumanVerification`, changing only the condition that clears the flag so the overlap with `rework-knowledge-verification` stays small
   - Done when: `specfold-lookup#verified-before-the-last-meaningful-edit`, `specfold-lookup#verified-after-the-last-meaningful-edit`, `specfold-lookup#incomplete-verification-event`, `specfold-lookup#non-human-verifier`, `specfold-lookup#unparseable-generated-at` and `specfold-lookup#empty-verified-list` pass
 
 ## 5. Audit and gate
@@ -142,7 +142,7 @@ agent: implementer
   - Done when: `specfold-audit#expired-reference`, `specfold-audit#expired-date-only-value` and `specfold-audit#empty-or-unparseable-value` pass in `test/audit-rules.test.ts`
 - [ ] 5.2 Read `stale_after` in gate G9 with `parseInstant` and `dateOnly: true`
   - Done when: `specfold-gate#edited-reference-with-a-passed-date-only-value` and `specfold-gate#edited-stale-reference` pass in `test/gate-rules.test.ts`
-- [ ] 5.3 Blocked until `rework-knowledge-verification` is archived and this change is refreshed. Base A2 on `currentHumanVerification`, inside the dependency's `knowledge.verification` handling
+- [ ] 5.3 Base A2 on `currentHumanVerification`, changing only the condition that clears the finding so the overlap with `rework-knowledge-verification` stays small
   - Done when: `specfold-audit#verification-older-than-the-last-edit`, `specfold-audit#current-verification`, `specfold-audit#only-a-non-human-verification`, `specfold-audit#old-draft` and `specfold-audit#fresh-draft` pass
 
 ## 6. Kit and template text

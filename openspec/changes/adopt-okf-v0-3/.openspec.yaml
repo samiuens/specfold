@@ -1,3 +1,5 @@
 schema: specfold
 created: 2026-12-04
-x-depends-on: [rework-knowledge-verification]
+x-depends-on: []
+x-base: dd96a2368ddf889e08254a2818f00aaf33fdef0f
+x-ready: { by: process:specfold-change, at: 2026-12-04T22:13:56+01:00 }
