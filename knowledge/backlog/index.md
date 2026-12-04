@@ -12,6 +12,7 @@
 * [Escaped pipes in brief tables](escaped-pipes-in-brief-tables.md) - The brief and knowledge table parser splits cells on an escaped pipe, which GFM allows inside a table cell.
 * [Evals for the framework itself](framework-evals.md) - Decide whether and how to evaluate Specfold's skills and agent roles with repeatable evals.
 * [Fix the parallel run findings](fix-the-parallel-run-findings.md) - Eight kit gaps found by the pattern-2 run: packets, branch names, the gate in a nested root, the verifier's base and sf-apply wording.
+* [G15 blocks plan-only PRs](g15-blocks-plan-only-prs.md) - Gate G15 blocks a plan PR, whose tasks.md has scenarios without tests by design, so sf-plan's "offer a plan PR" step cannot pass pre-push or CI.
 * [General code conventions](general-code-conventions.md) - Style, naming and pattern conventions in knowledge/conventions/, with linters as enforcement wherever a tool can check them.
 * [Improve specfold validate using the official OKF v0.3 validator as a reference](improve-specfold-validate-using-the-official-okf-v0-3-validator-as-a-reference.md) - Improve specfold validate using the official OKF v0.3 validator as a reference
 * [Init sets the gate as a required check](init-sets-the-gate-as-a-required-check.md) - init and migrate install offer to make specfold-gate a required check on the default branch through a GitHub ruleset.
