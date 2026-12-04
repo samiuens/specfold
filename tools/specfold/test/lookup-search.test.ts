@@ -94,4 +94,24 @@ describe("lookup: search", () => {
       ["New runbook", []],
     ]);
   });
+
+  const V = "verified: { by: human:ada, at: 2026-10-26T10:00:00Z }";
+  const flagsFor = (fm: string) =>
+    search(bundle({ "a.md": `type: Term\ntitle: Alpha\n${fm}` }), "alpha")[0]?.flags;
+
+  // spec: specfold-lookup#unparseable-stale-after
+  it("flags an unparseable stale_after as stale", () => {
+    expect(flagsFor(`stale_after: next spring\n${V}`)).toEqual(["stale"]);
+  });
+
+  // spec: specfold-lookup#date-only-stale-after
+  it("reads a date-only stale_after", () => {
+    expect(flagsFor(`stale_after: 2020-01-01\n${V}`)).toEqual(["stale"]);
+    expect(flagsFor(`stale_after: 2999-01-01\n${V}`)).toEqual([]);
+  });
+
+  it("treats null and empty stale_after as absent", () => {
+    expect(flagsFor(`stale_after: null\n${V}`)).toEqual([]);
+    expect(flagsFor(`stale_after: ""\n${V}`)).toEqual([]);
+  });
 });
