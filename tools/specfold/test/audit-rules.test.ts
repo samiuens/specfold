@@ -67,6 +67,36 @@ describe("auditBundle", () => {
     ]);
   });
 
+  // spec: specfold-audit#expired-date-only-value
+  it("A1: reports a date-only stale_after in the past", () => {
+    const root = repo();
+    write(
+      root,
+      "knowledge/domain/ledger.md",
+      concept(
+        `type: Term\nstatus: draft\ngenerated: { by: x/y, at: ${FRESH} }\nstale_after: 2020-01-01`,
+        "[a](/domain/account.md)\n",
+      ),
+    );
+    expect(rules(root)).toEqual([["A1", "domain/ledger.md"]]);
+  });
+
+  // spec: specfold-audit#empty-or-unparseable-value
+  it("A1: ignores an empty or unparseable stale_after", () => {
+    const root = repo();
+    for (const value of ["", " next spring"]) {
+      write(
+        root,
+        "knowledge/domain/ledger.md",
+        concept(
+          `type: Term\nstatus: draft\ngenerated: { by: x/y, at: ${FRESH} }\nstale_after:${value}`,
+          "[a](/domain/account.md)\n",
+        ),
+      );
+      expect(audit(root)).toEqual([]);
+    }
+  });
+
   // spec: specfold-audit#old-draft
   it("A2: reports a concept unverified for longer than the limit", () => {
     const root = repo();
