@@ -371,3 +371,30 @@ describe("validate: profile P12-P14", () => {
     ]);
   });
 });
+
+describe("validate: empty values count as absent", () => {
+  // spec: specfold-validate#null-stale-after-on-a-runbook
+  it("reads a null stale_after as missing: P7 and no P5", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /stale_after: .*\n/, "stale_after:\n");
+    expect(await findings(repo)).toEqual([
+      expect.objectContaining({ rule: "P7", path: "runbooks/rotate-keys.md" }),
+    ]);
+  });
+
+  // spec: specfold-validate#empty-verified-list
+  it("reads an empty verified list as absent", async () => {
+    const repo = tempDir("valid");
+    edit(repo, RUNBOOK, /verified: .*\n/, "verified: []\n");
+    expect(await findings(repo)).toEqual([expect.objectContaining({ rule: "P4" })]);
+  });
+
+  // spec: specfold-validate#nested-empty-value-keeps-its-rule
+  it("keeps P6 for a nested empty resource", async () => {
+    const repo = tempDir("valid");
+    edit(repo, "knowledge/decisions/use-yaml.md", /resource: \.\.\/\.\.\/docs\/notes\.md/, 'resource: ""');
+    expect(await findings(repo)).toEqual([
+      expect.objectContaining({ rule: "P6", path: "decisions/use-yaml.md" }),
+    ]);
+  });
+});
