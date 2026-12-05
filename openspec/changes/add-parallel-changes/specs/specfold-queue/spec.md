@@ -38,11 +38,11 @@ For `none`, the reason SHALL be `no ready changes` when `status --ready` lists n
 `next` SHALL read the claim only from `.specfold/run.json` of the checkout it runs in, a linked worktree counting as its own checkout, and never from another worktree.
 
 #### Scenario: Claim in a change worktree
-- **WHEN** `specfold wt new a` wrote the claim into `.claude/worktrees/a/`, change `b` is ready, and `specfold next` runs inside `.claude/worktrees/a/`
+- **WHEN** `specfold wt claim a` wrote the claim into the agent worktree `.claude/worktrees/agent-a1/`, change `b` is ready, and `specfold next` runs inside `.claude/worktrees/agent-a1/`
 - **THEN** the action is `resume` for `a`
 
 #### Scenario: Main checkout holds no claim
-- **WHEN** `specfold wt new a` wrote the claim into `.claude/worktrees/a/`, change `b` is ready, and `specfold next` runs in the main checkout
+- **WHEN** `specfold wt claim a` wrote the claim into the agent worktree `.claude/worktrees/agent-a1/`, change `b` is ready, and `specfold next` runs in the main checkout
 - **THEN** the action is `run` for `b`
 
 ### Requirement: Worktree skip from a linked worktree
