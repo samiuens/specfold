@@ -60,6 +60,7 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q52 | How is a branch's `questions.md` parsed? | Written to a temp dir and read with the existing `openQuestions` (asked live, group 5) | user |
 | Q53 | State precedence in `integrate list`? | Cycle, then open question, then waits, then integrated or ready; a cycle is named from its smallest change name (asked live, group 5) | user |
 | Q54 | `integrate lock` with an existing lock? | The held, stale or malformed lock is reported before the candidate check (asked live, group 5) | user |
+| Q55 | Should `wt clean` protect the base branch's worktree and its own? | Yes: it keeps, with a reason, the worktree whose branch is the base ref (or the default branch) and the worktree the command runs from; found when `wt clean --base feat/add-parallel-changes` run from the main checkout removed that change's own worktree and branch during apply | user |
 
 ## Out of scope
 
