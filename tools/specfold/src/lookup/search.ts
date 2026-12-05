@@ -1,8 +1,8 @@
 import { statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parseFile, RESERVED, walk } from "../bundle.ts";
-import { resolveInBundle } from "../validate/profile.ts";
 import { currentHumanVerification, isAbsent, parseInstant } from "../okf-values.ts";
+import { resolveInBundle } from "../validate/profile.ts";
 
 export const WEIGHTS = { title: 3, tags: 2, description: 1, type: 1 } as const;
 type Field = keyof typeof WEIGHTS;
