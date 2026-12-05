@@ -12,7 +12,7 @@ upgrade:
 
 requires:
   openspec: ">=1.15 <2"
-  okf: "0.2"
+  okf: "0.3"
 
 # Where your code lives; `specfold index` scans these files for `see knowledge:` references
 # (filled by `specfold init` or sf-migrate).
