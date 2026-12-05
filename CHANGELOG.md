@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.10.0](https://github.com/samiuens/specfold/compare/v0.9.0...v0.10.0) (2026-12-05)
+
+
+### Features
+
+* **agents:** ✨ add the `change-runner` role ([e257a02](https://github.com/samiuens/specfold/commit/e257a02160eb6884883fc1e2f696699f445bc347))
+* **agents:** ✨ add the run line to change-runner ([8aa23ff](https://github.com/samiuens/specfold/commit/8aa23ffe97b2f279b0d8cbda3660595707fb91e5))
+* **agents:** ✨ copy `change-runner` to the kit roles ([c1efec8](https://github.com/samiuens/specfold/commit/c1efec842f2011f3e5f141ba2611249ede8f1541))
+* **agents:** ✨ let the change runner claim its agent worktree ([16370e6](https://github.com/samiuens/specfold/commit/16370e6ca6a6396130bdff9372696a1922d5b026))
+* **agents:** 🧵 skip `change-runner` in omp roles ([0b20ea7](https://github.com/samiuens/specfold/commit/0b20ea7d699f3868aea33537112cc9e1e3e594b4))
+* **cli:** ✨ accept `wt claim` and `--resume` in the wt command ([3243b88](https://github.com/samiuens/specfold/commit/3243b88561ace03952171db3b1b91fbe6be5d9ae))
+* **cli:** ✨ accept the main-session agent in task groups ([511fbea](https://github.com/samiuens/specfold/commit/511fbeac74fe4b1f5c810447be184ffe30c240ca))
+* **cli:** ✨ add `wt plan --ready` for changes that can start now ([1f83302](https://github.com/samiuens/specfold/commit/1f83302af54dec67397e0b9ec3bd0f3ab4a402d3))
+* **cli:** ✨ add change limit, spawn depth and slots ([a4dfed2](https://github.com/samiuens/specfold/commit/a4dfed2da13ec1f9484cdfefaa521151bc2332ec))
+* **cli:** ✨ add the integrate lock file ([ffd6a31](https://github.com/samiuens/specfold/commit/ffd6a317d7dc186b850f0896d69fbc59d56b0303))
+* **cli:** ✨ claim an agent worktree for a change ([898cc0a](https://github.com/samiuens/specfold/commit/898cc0a110f85db31da4dec0783debfe593b2f50))
+* **cli:** ✨ compare `wt clean` with origin's default branch ([ef4f33a](https://github.com/samiuens/specfold/commit/ef4f33a6b5f8fbafa980e97383804cd61f90a57e))
+* **cli:** ✨ count integrate lock and unlock as writes ([4cb25f6](https://github.com/samiuens/specfold/commit/4cb25f659d19ae91ae81e889ccf666b79df87fb3))
+* **cli:** ✨ cut `wt plan` batches at the slots ([91f02dd](https://github.com/samiuens/specfold/commit/91f02dd867780e7879d89ac1cc9a04dc283318b9))
+* **cli:** ✨ delete merged `omp/task/*` branches in `wt clean` ([5b3bef0](https://github.com/samiuens/specfold/commit/5b3bef0a4c2713bd1dd85c18d4ee8acf52e65e45))
+* **cli:** ✨ give integrate candidates a state and a reason ([55c84a1](https://github.com/samiuens/specfold/commit/55c84a16eccedda904e82340b0b3fd3bd181dc52))
+* **cli:** ✨ keep `wt` worktrees in the main checkout ([843bdf9](https://github.com/samiuens/specfold/commit/843bdf910b34f56591aa24d592aceb2c2e873d4b))
+* **cli:** ✨ keep the base and current worktrees in `wt clean` ([87a7f68](https://github.com/samiuens/specfold/commit/87a7f6820fd97284e85174b12d4598f328ae4f1b))
+* **cli:** ✨ list integrate candidates in queue order ([2a39b91](https://github.com/samiuens/specfold/commit/2a39b91e7e6f0a0c1f7bff91e10c36f9ad024262))
+* **cli:** ✨ name the change branch as base in the task packet ([f64fee7](https://github.com/samiuens/specfold/commit/f64fee721d889a571d1fe88fd5ad398224f80953))
+* **cli:** ✨ register the integrate command ([b8b7905](https://github.com/samiuens/specfold/commit/b8b7905d5ba2f2cecbabd4d12f140f0589eb9934))
+* **cli:** ✨ set and show the change limit, depth and slots ([ee7a0bb](https://github.com/samiuens/specfold/commit/ee7a0bb77cc561dc2d856d6c38d321488db3cfd7))
+* **cli:** ✨ start `wt new` at the default branch on `feat/<change>` ([162f790](https://github.com/samiuens/specfold/commit/162f79092c42807eabfbe41f5997198961873dac))
+* **cli:** ✨ write the claim into the new `wt new` worktree ([e5b7a81](https://github.com/samiuens/specfold/commit/e5b7a8161cee8989c5876c216f8eddacdecc1196))
+* **cli:** 🚩 find change worktrees in the main checkout for `next` ([4f633ff](https://github.com/samiuens/specfold/commit/4f633ff1ba5982a617997501d5f61d3ad1ec7acd))
+* **cli:** 🚩 leave the parallel skills out of the knowledge profile ([290bf5c](https://github.com/samiuens/specfold/commit/290bf5cd59782e043facd72d33ea4c735ee76270))
+* **cli:** 🚩 skip changes that have a worktree in `next` ([982a636](https://github.com/samiuens/specfold/commit/982a6360e3366f38505a28d73b28ca8378fe95df))
+* **hooks:** 🧵 resolve claude hooks from the event's cwd ([ccd8845](https://github.com/samiuens/specfold/commit/ccd884522ddefdc5820ad8ef0ee9f3c485e99fef))
+* **skills:** ✨ copy sf-run and sf-apply to the kit skills ([fcb8ca3](https://github.com/samiuens/specfold/commit/fcb8ca3dd65fd85bef6f587dd0ff56471e4d3d5a))
+* **skills:** ✨ drop wt new from sf-parallel and restart stale runners ([a4f7bff](https://github.com/samiuens/specfold/commit/a4f7bff73d9967690c9b966d35fef1d47f98312f))
+* **skills:** ✨ pass run mode, ready rule and unlock in sf-parallel ([dc3a93b](https://github.com/samiuens/specfold/commit/dc3a93bb1163d2b247f995570284191834860a60))
+* **skills:** ✨ point sf-apply to sf-parallel and main-session groups ([6dff75e](https://github.com/samiuens/specfold/commit/6dff75e190bd347c5ad92227e04be0c79f482dba))
+* **skills:** ✨ run sf-run in a worktree through the merge queue ([0bf5e35](https://github.com/samiuens/specfold/commit/0bf5e358c46b18236c25ea4efb487381b8fa9801))
+* **skills:** 🍱 add the sf-integrate skill ([cd3c606](https://github.com/samiuens/specfold/commit/cd3c60659b337ec2182dd7fbe491634ba71a26a8))
+* **skills:** 🍱 add the sf-parallel orchestrator skill ([8ea9e6a](https://github.com/samiuens/specfold/commit/8ea9e6af4a610418fa18d712d1ca569ec06186ec))
+* **skills:** 🍱 copy the parallel and integrate skills to the kit ([a61592f](https://github.com/samiuens/specfold/commit/a61592fdb1a41af3f5347ef0cc757f5337e777bd))
+
+
+### Bug Fixes
+
+* **agents:** ✏️ number the change runner start steps ([d512023](https://github.com/samiuens/specfold/commit/d5120233ff3b4df83e580dd9eb725f147c7dad56))
+* **skills:** 🐛 send a change limit of 1 to `sf-run` in `sf-parallel` ([4416837](https://github.com/samiuens/specfold/commit/44168375ba57c63504e137d43ab9fb2c15439985))
+
 ## [0.9.0](https://github.com/samiuens/specfold/compare/v0.8.0...v0.9.0) (2026-12-05)
 
 
