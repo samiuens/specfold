@@ -339,7 +339,7 @@ agent: knowledge-curator
 
 - [x] 23.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 23.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
+- [x] 23.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
   - Done when: `node scripts/specfold.mjs validate` exits 0
 - [ ] 23.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md; the Claude Code reference and the agent layer take the corrected facts of openspec/changes/add-parallel-changes/design.md "Claude Code facts" (no `EnterWorktree` from a subagent, `isolation: worktree` makes `.claude/worktrees/agent-<id>`), and `capabilities/specfold-wt.md` covers `wt claim` (Q60, Q61)
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-parallel-changes` reports no K-rule errors
