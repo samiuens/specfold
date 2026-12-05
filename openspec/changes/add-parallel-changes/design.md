@@ -53,6 +53,8 @@ The same `git cherry` test as for worktrees decides "merged", so rebased task br
 
 `wt clean` keeps, with a reason, the worktree whose branch is the base ref (`--base <ref>`, else the default branch) and the worktree it runs from (Q55): during apply, `wt clean --base feat/add-parallel-changes` run from the main checkout removed that change's own worktree and deleted its branch.
 
+Without `--base`, `wt clean` compares against `origin/HEAD`, else `origin/main`, as `wt new` resolves its start point, and falls back to the local default branch when neither exists (Q58), so a change merged on GitHub but not yet pulled into the local default branch still counts as merged.
+
 ### Hooks follow the session's worktree (Q42)
 
 Claude Code runs every hook command after `cd "$CLAUDE_PROJECT_DIR"`, which stays the main checkout after `EnterWorktree`. The event on stdin carries the session's `cwd`, so `hook` reads it once in `hooks/command.ts` before `requireConfig`, resolves the root from `cwd` (falling back to the current folder), and passes the parsed event in the hook context; `postToolUse` and `noPush` use that event instead of reading stdin again, and `stop` now gets it too. Git hooks (`pre-commit`, `pre-push`, ...) read no stdin event and keep resolving from the current folder.
