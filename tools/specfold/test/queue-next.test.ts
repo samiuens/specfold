@@ -217,6 +217,14 @@ describe("next: the pick", () => {
     });
   });
 
+  // spec: specfold-queue#next-inside-a-linked-worktree
+  it("finds the main checkout's worktrees from inside a linked worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    linked(root, "a");
+    const x = linked(root, "x");
+    expect(pickNext(requireConfig(x), x, readClaim(x))).toMatchObject({ action: "run", change: "b" });
+  });
+
   it("gives none with no ready changes", () => {
     const root = repo(() => changeAs("p"));
     expect(pick(root)).toEqual({
