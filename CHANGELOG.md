@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.9.0](https://github.com/samiuens/specfold/compare/v0.8.0...v0.9.0) (2026-12-05)
+
+
+### Features
+
+* **cli:** ✨ add current human verification check ([469bb0a](https://github.com/samiuens/specfold/commit/469bb0ad9afd4069989bf2a91a50f55f7971acf1))
+* **cli:** ✨ add okf absent-value and actor helpers ([24da0a4](https://github.com/samiuens/specfold/commit/24da0a4f065a7736210a5fb8cdbf4b68385c1bb2))
+* **cli:** ✨ add okf instant parser ([8cbf5e3](https://github.com/samiuens/specfold/commit/8cbf5e39628eb85ef437ef5304ffe40a96c35704))
+* **cli:** ✨ base audit `A2` on current human verification ([a5cb9b9](https://github.com/samiuens/specfold/commit/a5cb9b906c349378880d74f8b67c7af46dcfe44c))
+* **cli:** ✨ clear lookup unverified only for current human verification ([22499b1](https://github.com/samiuens/specfold/commit/22499b12ba8d228b0565dc030340e8d7123f82bc))
+* **cli:** ✨ read date-only `stale_after` in audit `A1` ([e7348c4](https://github.com/samiuens/specfold/commit/e7348c4274cec1b47723c12b47073b66f8537fae))
+* **cli:** ✨ read lookup stale_after with the shared instant parser ([1e4f87e](https://github.com/samiuens/specfold/commit/1e4f87e3733f00ca594c11004b2e6bde059c5501))
+* **cli:** ✨ show the replacement of a deprecated lookup hit ([60fa68a](https://github.com/samiuens/specfold/commit/60fa68a9ec86c221e6de3c977ac5c5dc878f8fcc))
+* **gate:** ✨ read date-only `stale_after` in `G9` ([1d2c592](https://github.com/samiuens/specfold/commit/1d2c59255418ee04bead02581631de87f928fc63))
+* **index:** ✨ write root frontmatter through the yaml document model ([76eaef6](https://github.com/samiuens/specfold/commit/76eaef6396b7021d32fcda44d6d735e0cce683f9))
+* **validate:** ✨ accept any scheme:id actor in rule `P4` ([3584818](https://github.com/samiuens/specfold/commit/3584818d1abc893edae9b5982e1f59d9d039891e))
+* **validate:** ✨ accept bundle metadata keys in the root index ([297e2fe](https://github.com/samiuens/specfold/commit/297e2fe42a292c7fb8ba9df13bc4d92fbb9ddd81))
+* **validate:** ✨ add rule `P15` for `superseded_by` targets ([5fa23a4](https://github.com/samiuens/specfold/commit/5fa23a47a29504ee033109c23506b087473b9f55))
+* **validate:** ✨ split rule `P5` by key and check usage windows ([3e8244f](https://github.com/samiuens/specfold/commit/3e8244f1a3c386d97ae7b47871e1e8e417524663))
+* **validate:** ✨ treat null and empty values as absent in profile rules ([7f9b846](https://github.com/samiuens/specfold/commit/7f9b846fe8e31bce421307f177715e8afa8cf55e))
+* **validate:** ✨ warn on missing frontmatter and type in okf-only mode ([25bf6d3](https://github.com/samiuens/specfold/commit/25bf6d3121127ed50f7f3dc3b48cb8d56470fcbf))
+
+
+### Bug Fixes
+
+* **cli:** 🐛 resolve lookup `superseded_by` like validate `P15` ([790bffd](https://github.com/samiuens/specfold/commit/790bffd1b84ca355383fba90c2784a191fa8a1a1))
+* **cli:** 🐛 resolve relative superseded_by in lookup ([c632585](https://github.com/samiuens/specfold/commit/c632585439fc3162c21c1dc8887472536abb85ce))
+* **cli:** 🩹 point okf-values at its decision concept ([96a9af2](https://github.com/samiuens/specfold/commit/96a9af2a5acbaa1f97d6eee1f9111107e605738c))
+
 ## [0.8.0](https://github.com/samiuens/specfold/compare/v0.7.0...v0.8.0) (2026-12-01)
 
 
