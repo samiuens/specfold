@@ -197,3 +197,18 @@ The sample app gets its kit files only by upgrading from each release, with the 
 - **Manual step:** as the 0.4.0 upgrade notes ask, `specfold.yaml` now holds the `permissions` block with every action at `ask`. That changes no behavior, since a missing key already counts as `ask`. `permissions sync` reports no drift.
 - **Not added:** the new commented `autonomy`, `queue` and `plan_critic` settings. The upgrade keeps `specfold.yaml` values and does not add comments, so they stay at their defaults.
 - **Expected follow-up failures:** the same as before: `hooks install` exited with 2, and doctor warns D4 for the same reason.
+
+### 0.8.0 to 0.9.0 (2026-12-05)
+
+- **How:** the sample app's own 0.8.0 CLI: `upgrade --check`, then the plan, then `upgrade --yes`. No release was skipped.
+- **Result:** no conflicts, exit 0, 9 files changed. The release moves Specfold to OKF v0.3. The upgrade:
+  - replaced `AGENTS.md`, the knowledge-profile `AGENTS.md` and `leftovers.json`, the schema and the CLI bundle;
+  - merged `openspec/config.yaml`;
+  - moved `kit_version` and the manifest to 0.9.0.
+
+  The `index` follow-up wrote nothing, because the kit's OKF v0.3 PR had already moved the sample app's root index to `okf_version: "0.3"`. `openspec update` ran this time and exited with 0. The gate follow-up passed, and `npm test`, `validate`, `index --check`, `openspec validate --all --strict` and `agents sync --check` pass.
+- **Manual steps from the 0.9.0 upgrade notes:**
+  - `requires.okf` in `specfold.yaml` is now `"0.3"`, a separate commit. The upgrade does not change it.
+  - `validate` reports no errors.
+  - `audit` reports the same 9 A2 findings as with the 0.8.0 CLI, so the new current-verification rule flags no extra concepts here.
+- **Expected follow-up failures:** `hooks install` exited with 2, the same as before.
