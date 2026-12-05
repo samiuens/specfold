@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join, relative, sep } from "node:path";
 import { parseFile, RESERVED, walk } from "../bundle.ts";
+import { resolveInBundle } from "../validate/profile.ts";
 import { currentHumanVerification, isAbsent, parseInstant } from "../okf-values.ts";
 
 export const WEIGHTS = { title: 3, tags: 2, description: 1, type: 1 } as const;
@@ -35,17 +36,14 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : undefined);
 
-/** The concept a deprecated concept's `superseded_by` names, when it resolves inside the bundle. */
+/** The concept a deprecated concept's `superseded_by` names, resolved as validate's P15 does. */
 function replacement(bundleRoot: string, rel: string, data: Record<string, unknown>): string | null {
   const target = data.superseded_by;
-  if (data.status !== "deprecated" || typeof target !== "string" || target === "") return null;
-  const path = posix.normalize(
-    target.startsWith("/") ? target.slice(1) : posix.join(posix.dirname(rel), target),
-  );
-  if (path === rel || path.startsWith("../") || path === "..") return null;
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  if (!name.endsWith(".md") || RESERVED.has(name)) return null;
-  if (!statSync(join(bundleRoot, path), { throwIfNoEntry: false })?.isFile()) return null;
+  if (data.status !== "deprecated" || typeof target !== "string") return null;
+  const abs = resolveInBundle(bundleRoot, rel, target);
+  if (!abs || abs === join(bundleRoot, rel)) return null;
+  if (!statSync(abs, { throwIfNoEntry: false })?.isFile()) return null;
+  const path = relative(bundleRoot, abs).split(sep).join("/");
   const other = parseFile(bundleRoot, path).frontmatter?.data;
   return isRecord(other) && text(other.type) ? path : null;
 }
