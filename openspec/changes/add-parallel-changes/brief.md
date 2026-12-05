@@ -1,0 +1,68 @@
+## Wish
+
+Run several ready changes in parallel, each in its own real git worktree, and bring them onto the default branch one after another through a merge queue that rebases and re-verifies every change against what merged before it. Today parallelism stops at task groups inside one change (`sf-apply`), and `sf-run` works the queue one change at a time. Sessions start on the default branch in the main checkout; as soon as Specfold writes something, it creates the branch and the worktree, never the user or Orca. One orchestrator session drives all slots with Claude Code's nested subagents (decided 2026-12-04).
+
+## Decisions
+
+| # | Question | Answer | Source |
+| --- | --- | --- | --- |
+| Q1 | How is the work split into changes? | One change, `add-parallel-changes`, in one PR (first answered "two changes", revised by the user the same day) | user |
+| Q2 | How does "merge at the end" work? | Every change goes through the merge queue with its own PR; when `merge-pr` is `ask`, a new skill `sf-integrate` merges all waiting PRs in queue order in one sitting (rebase, re-verify, merge each) | user |
+| Q3 | Where does the orchestrator live? | A new skill `sf-parallel`, attended or unattended; `sf-run` stays the one-change loop and the per-session fallback, and points to `sf-parallel` when `max_changes` is above 1 | user |
+| Q4 | How does a change runner get its worktree? | The orchestrator runs `specfold wt new <change>` (branch `feat/<change>` from the default branch, folder `.claude/worktrees/<change>`, the claim); the `change-runner` role has no `isolation` and starts with `EnterWorktree` on that path | user |
+| Q5 | Where does the slot setting live? | `parallel.max_changes` in `.specfold/local.yaml`, personal, default 1 | user |
+| Q6 | Do attended parallel runs exist? | Yes: change runners always work under sf-run's unattended rules (park, never ask); in an attended run the orchestrator asks parked questions live after a runner returns (`sf-questions`) and resumes it, and runs sf-sync's retro itself; unattended, the retro is logged as skipped | user |
+| Q7 | Does the old `<change>` branch name of `wt new` need a migration note? | One line in the release's upgrade notes; old branches keep working with `wt clean`, nothing to migrate | user |
+| Q8 | How are implementers guarded against branching from the wrong base under a change runner? | The task packet names the change branch; the implementer first checks that its HEAD contains it and, on a fresh worktree without commits, resets to it | user |
+| Q9 | How far may agents go on a non-generated rebase conflict? | Always `git rebase --abort` and park with category `scope`, naming the conflicting paths; attended runs ask live as sf-apply does | user |
+| Q10 | Who runs rebase, regeneration and re-verify for a finished change? | The orchestrator resumes the change's runner; after an orchestrator restart, a fresh `change-runner` in integrate mode enters the existing worktree. `integrator-subagent-role` stays a backlog item, updated with this decision | user |
+| Q11 | What happens when a rebased branch needs a force-push that is not allowed? | Branches are pushed only at their integration turn; when a force-push is still needed, an attended run asks per `permissions.force-push`, an unattended run with `force-push` other than `allow` parks with category `permissions` | user |
+| Q12 | What are the merge queue's CLI commands called? | `specfold integrate` with the subcommands `list`, `lock` and `unlock`, each with `--json` | user |
+| Q13 | Does this change deviate from the repository's autonomy frame? | No: the repository frame (level `off`) applies | user |
+| Q14 | Does `wt clean` also delete merged `omp/task/*` branches? | Yes, closing the backlog item `delete-merged-omp-task-branches-in-sf-apply` | user |
+| Q15 | When is the merge-queue lock stale? | When its pid is gone on this host or it is older than 6 hours (a fixed constant); a stale lock is reported, never broken silently, and `integrate unlock --stale` removes it on request | user |
+| Q16 | What happens with parallel changes under omp beyond the fallback flow? | Dropped; nothing is recorded. `several-queue-runners-on-several-machines` stays as it is | user |
+| Q17 | Does the worktree folder stay `.claude/worktrees/<change>` for Orca? | Yes: Orca lists Claude Code worktrees as an external worktree source and needs no folder or branch scheme (orca.dev docs, checked 2026-12-05) | delegated |
+| Q18 | Which spawn depth is set? | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` `2` in the kit's and the template's settings; only the orchestrator and change runners spawn, every other role keeps `Agent` out of its tools | user |
+| Q19 | Hooks run `cd "$CLAUDE_PROJECT_DIR"`: what if that points to the main checkout inside an entered worktree? | Checked early in apply; if hook commands run against the main checkout, the user is asked before the hook commands change | delegated |
+| Q20 | When is a parallel change archived, given that parking and fix rounds need an active change? | At its merge-queue turn: the change runner ends `DONE` after verify, unarchived; the queue rebases, re-verifies, then archives and syncs, then pushes. This replaces "integrated only after verified, archived, synced" | user |
+| Q21 | What decides that the merge-queue lock is stale? | Age only: older than 6 hours. The lock records host, change and started_at, no pid (revises Q15) | user |
+| Q22 | What happens with a subagent limit of 1 (0 slots)? | `parallel show` says change runners need a limit of at least 2; `sf-parallel` refuses and points to `sf-run`; `wt plan` still prints one-change batches | user |
+| Q23 | Does `agents sync` generate an omp copy of `change-runner`? | No: it leaves it out of `.omp/agents/`, as it does for `planner` | user |
+| Q24 | How does tasks.md mark work that needs a main session (the hook probe, the recorded run)? | A reserved group value `agent: main-session`, accepted by `tasks check`; sf-apply's orchestrator works such groups itself, with the user | user |
+| Q25 | When does an unattended run detect a needed force-push? | Before archive, after rebase and re-verify: when `origin/feat/<change>` exists and is not an ancestor of the rebased branch; without `force-push` `allow` it parks with category `permissions` there | user |
+| Q26 | How is a squash-merged change recognised as merged? | A branch also counts as merged when the default branch holds `openspec/changes/archive/*-<change>/` | user |
+| Q27 | Who names the JSON keys of `integrate lock/unlock --json` and the new `wt plan --json` fields? | The spec writer, in scenarios, after the existing commands' style; the user reviews them with the task breakdown | user |
+| Q28 | Dependency cycle, unmet non-candidate dependency, `lock` for a non-candidate? | Every change in a cycle is `blocked` with the cycle named; an unmet dependency gives `waits for <dep>`; `lock` for a non-candidate refuses with exit 1 | user |
+| Q29 | Against which tree does `wt new` check the change? | The start point (the default branch's tree); a change missing there is refused with a hint to merge its plan PR | user |
+| Q30 | Which guards does `change-runner` get? | The `claude-no-push` PreToolUse hook and `Agent(implementer, verifier, knowledge-curator, spec-writer)` | user |
+| Q31 | Where does the fallback flow's claim live? | `wt new` writes it into the new worktree's `.specfold/run.json`; the main checkout holds none, so several sessions can start there. Release and `wt clean` run from the main checkout after `ExitWorktree` with `keep`; a branch left without a worktree is re-attached with `git worktree add` | user |
+| Q32 | Is an unparseable lock file stale? | Yes: reported as malformed and stale, removed only with `integrate unlock --stale` | user |
+| Q33 | Queue order and slot cap | Dependencies first, then the order changes finished; slots capped so each runner keeps at least one implementer (`min(max_changes, floor(limit / 2))`); both from the user's original request | user |
+| Q34 | Which outward checks come before archive in integrate mode? | All of sf-run's: `push`, `open-pr`, the merge method and the force-push check (Q25); any that would park, park on the still active change | user |
+| Q35 | How do `wt clean` and `integrate list` share the "archived on the default branch" test? | Each keeps its own one-call `git ls-tree` check, so their groups stay parallel | user |
+| Q36 | `integrate unlock <change>` on a malformed lock, or a `started_at` that is not a date? | `unlock <change>` exits 1 and names `integrate unlock --stale`; a `started_at` that is not a date counts as malformed | user |
+| Q37 | What does sf-run do when `wt new` refuses because the branch or folder is taken? | Run `next` again; any other refusal stops the run and is reported | user |
+| Q38 | How many fix rounds after re-verify in integrate mode? | One; still open after it, the change parks | user |
+| Q39 | `change-runner` frontmatter? | `model: opus`, `effort: high`, `maxTurns: 200`; the orchestrator resumes a runner that hits the limit | user |
+| Q40 | Does `wt clean` use the squash rule (Q26) too? | Yes, like `integrate list` | user |
+| Q41 | What is "release" in the fallback flow once the change is merged? | `wt clean` removing the worktree removes its claim; `next --release` only for a run that gives up inside the worktree | user |
+
+## Out of scope
+
+- Several queue runners on several machines (the backlog item stays).
+- Parallel changes under omp or other tools without nested subagents, beyond the fallback flow of one session per change (dropped).
+- An integrator subagent role (stays a backlog item).
+- Agents starting other agents from the CLI: the CLI plans and creates worktrees, it never starts agents.
+
+## Open questions
+
+## Agent latitude
+
+decide: []
+park: []
+
+## Confirmation
+
+confirmed_by: human:samiuens
+confirmed_at: 2026-12-05T17:31:02+01:00
