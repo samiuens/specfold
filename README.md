@@ -1,29 +1,48 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-inverse.svg">
-    <img alt="Specfold" src="brand/logo/lockup.svg" height="48">
-  </picture>
-</h1>
+<div align="center">
 
-**Specs and knowledge, folded into one.** One agent workflow for any repository.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo/lockup-inverse.svg">
+  <img alt="Specfold" src="brand/logo/lockup.svg" height="56">
+</picture>
+
+### Specs and knowledge, folded into one.
+
+One agent workflow for any repository.
+
+[![Release](https://img.shields.io/github/v/release/samiuens/specfold?style=flat-square&color=C2410C)](https://github.com/samiuens/specfold/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/samiuens/specfold/cli.yml?branch=main&style=flat-square&label=cli)](https://github.com/samiuens/specfold/actions/workflows/cli.yml)
+[![License](https://img.shields.io/badge/license-MIT%20%C2%B7%20MIT--0-1C1B19?style=flat-square)](#license)
+[![Node](https://img.shields.io/badge/node-%E2%89%A520-2F6F6A?style=flat-square)](#install)
+
+[**How it works**](#how-it-works) · [**Install**](#install) · [**Quick start**](#quick-start) · [**Agents**](#works-with-your-agent) · [**Parallel work**](#parallel-work) · [**The gate**](#the-gate) · [**Guides**](#guides)
+
+</div>
+
+---
 
 Specfold gives coding agents two sources of truth and one way to change them. An [OKF](https://github.com/GoogleCloudPlatform/open-knowledge-format) knowledge bundle holds the *why and what*, [OpenSpec](https://github.com/Fission-AI/OpenSpec) holds the *how*, and every behavior change edits both in one planned change. A CLI and a required CI gate check the result, the same way for every agent and every human.
 
-[How it works](#how-it-works) · [Install](#install) · [Quick start](#quick-start) · [Agents](#works-with-your-agent) · [Parallel work](#parallel-work) · [The gate](#the-gate) · [Guides](#guides)
-
 ## Why
 
-- **Agents guess when context is missing.** Every change starts with a planning interview: the agent looks up what the project already knows, then asks you every open decision before it writes anything.
-- **Docs drift away from code.** Knowledge moves with the change that touches it, and the gate reports concepts whose code changed without them.
-- **Rules only hold when something checks them.** Whatever must be correct is checked by deterministic code, in a git pre-push hook, in your agent's session hook where it has one, and in CI.
-- **Context is expensive.** Agents load a small fixed set of instructions and look up the rest on demand; `specfold stats` keeps that set within budget.
+| The problem | What Specfold does |
+| --- | --- |
+| **Agents guess when context is missing.** | Every change starts with a planning interview: the agent looks up what the project already knows, then asks you every open decision before it writes anything. |
+| **Docs drift away from code.** | Knowledge moves with the change that touches it, and the gate reports concepts whose code changed without them. |
+| **Rules only hold when something checks them.** | Whatever must be correct is checked by deterministic code: in a git pre-push hook, in your agent's session hook where it has one, and in CI. |
+| **Context is expensive.** | Agents load a small fixed set of instructions and look up the rest on demand; `specfold stats` keeps that set within budget. |
 
 ## How it works
 
 The repository has two halves:
 
-- `knowledge/` holds decisions, terms, business rules, runbooks and the like, one concept per Markdown file. Agents write drafts; only humans mark a concept verified.
-- `openspec/` holds the behavior contracts (`specs/`) and the changes that edit them (`changes/`). Tests cite the scenarios they cover.
+```text
+your-repo/
+├── knowledge/          why and what: decisions, terms, business rules, runbooks
+│                       one concept per Markdown file; agents draft, humans verify
+└── openspec/
+    ├── specs/          how: the behavior contracts, cited by tests
+    └── changes/        planned changes that edit specs and knowledge together
+```
 
 A change carries both from idea to merge:
 
@@ -32,12 +51,14 @@ A change carries both from idea to merge:
   <img alt="Knowledge flows into every change and comes back after archive: interview, approval, propose, apply, check, archive into openspec/specs, then sync writes the knowledge delta back to knowledge/." src="brand/diagrams/workflow-light.svg" width="880">
 </picture>
 
-1. **Interview.** The agent grounds itself in knowledge and specs and asks you every open decision, one at a time. A rejected proposal is recorded as a Decision with its reasons.
-2. **Propose.** The approved brief becomes a proposal, spec deltas, a knowledge delta and task groups.
-3. **Apply.** Each task group runs from a self-contained packet, one commit per task.
-4. **Check.** `specfold change check` and `openspec validate --all --strict`, plus the tests.
-5. **Archive.** The spec deltas merge into `openspec/specs/`.
-6. **Sync.** The knowledge delta lands in `knowledge/`, and a retro asks what should have been asked earlier.
+| Step | What happens |
+| --- | --- |
+| **1 · Interview** | The agent grounds itself in knowledge and specs and asks you every open decision, one at a time. A rejected proposal is recorded as a Decision with its reasons. |
+| **2 · Propose** | The approved brief becomes a proposal, spec deltas, a knowledge delta and task groups. |
+| **3 · Apply** | Each task group runs from a self-contained packet, one commit per task. |
+| **4 · Check** | `specfold change check` and `openspec validate --all --strict`, plus the tests. |
+| **5 · Archive** | The spec deltas merge into `openspec/specs/`. |
+| **6 · Sync** | The knowledge delta lands in `knowledge/`, and a retro asks what should have been asked earlier. |
 
 Before anything merges, [the gate](#the-gate) checks the result.
 
@@ -53,11 +74,13 @@ Specfold is plain files plus a CLI. Every step works with any coding agent that 
 | Task groups | one after another | in parallel worktrees, one subagent per group |
 | Checks | CLI, git hooks, CI gate | plus a session hook before the agent stops |
 
-Claude Code supports all of the right-hand column today. The skills are written once in `.agents/skills/`; for tools that look elsewhere, such as Claude Code, `specfold agents sync` links them in.
+> [!TIP]
+> Claude Code supports all of the right-hand column today. The skills are written once in `.agents/skills/`; for tools that look elsewhere, such as Claude Code, `specfold agents sync` links them in.
 
 ## Install
 
-You need Node.js 20 or later, git and curl. A `gh` login is optional: with one, init can make the gate a required check and the migration can open its PR for you. OpenSpec 1.15 or later goes on the PATH or in `node_modules/.bin`.
+> [!NOTE]
+> **Requirements:** Node.js 20 or later, git, curl and OpenSpec 1.15 or later (on the PATH or in `node_modules/.bin`). A `gh` login is optional: with one, init can make the gate a required check and the migration can open its PR for you.
 
 Open your coding agent at the root of your repository and give it this prompt:
 
@@ -67,15 +90,29 @@ curl -fsSL https://raw.githubusercontent.com/samiuens/specfold/main/BOOTSTRAP.md
 and follow them. Ask me before every decision.
 ```
 
+The prompt only fetches [`BOOTSTRAP.md`](BOOTSTRAP.md); you can also read it first and paste it into your agent yourself.
+
 The agent downloads the newest release, checks its SHA-256 and picks the path for your repository:
 
 | Your repository | What happens |
 | --- | --- |
 | **New or empty** | The agent asks a few questions, copies the kit in and runs `specfold init`. |
 | **Existing code and docs** | The agent runs the `sf-migrate` skill: an inventory, a mapping plan you approve, the kit install and draft concepts from your docs, all in one PR on `specfold/migration`. |
-| **By hand** | Download `specfold-template-<version>.tar.gz` and its `.sha256` from a release, check the hash, unpack it into the repository (`tar -xzf <file> --strip-components=1`), and run `node scripts/specfold.mjs init`. |
 
-The prompt only fetches [`BOOTSTRAP.md`](BOOTSTRAP.md); you can also read it first and paste it into your agent yourself.
+<details>
+<summary><b>Install by hand</b></summary>
+
+<br>
+
+Download `specfold-template-<version>.tar.gz` and its `.sha256` from a [release](https://github.com/samiuens/specfold/releases/latest), check the hash, unpack it into the repository and run init:
+
+```sh
+sha256sum -c specfold-template-<version>.tar.gz.sha256
+tar -xzf specfold-template-<version>.tar.gz --strip-components=1
+node scripts/specfold.mjs init
+```
+
+</details>
 
 Details, including what init asks and what lands in the repository: [Getting started](docs/getting-started.md).
 
@@ -83,10 +120,25 @@ Details, including what init asks and what lands in the repository: [Getting sta
 
 After install, tell your agent what you want:
 
-1. **Plan.** "Plan a change: `<what you want>`". The `sf-plan` skill looks things up, asks you about every open decision and writes the change only after you approve it. (In Claude Code, start the planner agent instead: `claude --agent planner --permission-mode plan`.)
-2. **Apply.** "Apply `<change>`". The `sf-apply` skill works the task groups from their packets, one commit per task.
-3. **Check.** `node scripts/specfold.mjs change check <change>` and `openspec validate --all --strict`.
-4. **Archive and sync.** `openspec archive <change>`, then the `sf-sync` skill, and open the PR. The `specfold-gate` check decides whether it may merge.
+```text
+Plan a change: <what you want>
+```
+
+The `sf-plan` skill looks things up, asks you about every open decision and writes the change only after you approve it. In Claude Code, start the planner agent instead: `claude --agent planner --permission-mode plan`. Then:
+
+```text
+Apply <change>
+```
+
+The `sf-apply` skill works the task groups from their packets, one commit per task. Check, archive and sync before you open the PR:
+
+```sh
+node scripts/specfold.mjs change check <change>
+openspec validate --all --strict
+openspec archive <change>          # then run the sf-sync skill
+```
+
+The `specfold-gate` check on the PR decides whether it may merge.
 
 The full loop: [Workflow](docs/workflow.md).
 
@@ -114,19 +166,29 @@ Agents with subagents run the groups in parallel worktrees, up to your personal 
   <img alt="One gate, the same rules on every machine: the pre-push hook, the agent stop hook and the specfold-gate CI check run specfold gate; blocking findings fail the check, warnings go to the job summary and one PR comment." src="brand/diagrams/gate-light.svg" width="880">
 </picture>
 
-Make `specfold-gate` a required check, and nothing merges that fails it. Blocking findings fail the check; warnings go into the job summary and one PR comment. `gate` settings in `specfold.yaml` turn some rules up or down. The full rule list: [Workflow](docs/workflow.md#5-the-gate).
+> [!IMPORTANT]
+> Make `specfold-gate` a required check, and nothing merges that fails it.
+
+Blocking findings fail the check; warnings go into the job summary and one PR comment. `gate` settings in `specfold.yaml` turn some rules up or down. The full rule list: [Workflow](docs/workflow.md#5-the-gate).
 
 ## Guides
 
-- [Getting started](docs/getting-started.md): install, init, the first change.
-- [Workflow](docs/workflow.md): plan, apply, check, archive and sync; parallel work; the gate.
-- [Command reference](docs/commands.md): every CLI command, generated from its help.
-- [Upgrading](docs/upgrading.md): channels, sources, private mirrors, tokens, weekly upgrade PRs, conflicts.
-- [Releasing](docs/releasing.md): how the kit itself is released (maintainers).
+| Guide | What it covers |
+| --- | --- |
+| [Getting started](docs/getting-started.md) | install, init, the first change |
+| [Workflow](docs/workflow.md) | plan, apply, check, archive and sync; parallel work; the gate |
+| [Command reference](docs/commands.md) | every CLI command, generated from its help |
+| [Upgrading](docs/upgrading.md) | channels, sources, private mirrors, tokens, weekly upgrade PRs, conflicts |
+| [Releasing](docs/releasing.md) | how the kit itself is released (maintainers) |
 
 ## This repository
 
 Specfold is built with Specfold: the kit's own knowledge and specs live at the root, and what a repository receives lives in `template/`.
+
+<details>
+<summary><b>Repository layout</b></summary>
+
+<br>
 
 | Path | Content |
 | --- | --- |
@@ -138,6 +200,8 @@ Specfold is built with Specfold: the kit's own knowledge and specs live at the r
 | `examples/sample-app/` | a worked example, upgraded from each release |
 | `brand/` | logo, colour and type tokens, diagram style and sources, social preview |
 | `docs/` | the guides; `docs/plan.md` is the historical build brief |
+
+</details>
 
 ## Contributing
 
