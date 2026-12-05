@@ -150,6 +150,18 @@ describe("agents sync: omp roles", () => {
     expect((await syncJson(root, ["--check"])).code).toBe(0);
   });
 
+  // spec: specfold-agents-sync#change-runner-left-out-for-omp
+  it("skips the change runner (change runner left out for omp)", async () => {
+    const root = repo(OMP, {
+      scout: SCOUT,
+      "change-runner": "---\nname: change-runner\ndescription: c\n---\n\nRun.\n",
+    });
+    const { code } = await syncJson(root);
+    expect(code).toBe(0);
+    expect(existsSync(join(root, ".omp/agents/scout.md"))).toBe(true);
+    expect(existsSync(join(root, ".omp/agents/change-runner.md"))).toBe(false);
+  });
+
   // spec: specfold-agents-sync#not-listed
   it("creates no .omp folder when tools does not list omp (not listed)", async () => {
     const root = repo("[agents, claude]", { scout: SCOUT });

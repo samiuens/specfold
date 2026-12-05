@@ -107,7 +107,7 @@ scenarios: [specfold-agents-sync#change-runner-left-out-for-omp, specfold-agents
 agent: implementer
 ```
 
-- [ ] 7.1 Skip `change-runner` next to `planner` in `agents/omp.ts`
+- [x] 7.1 Skip `change-runner` next to `planner` in `agents/omp.ts`
   - Done when: `npx vitest run test/agents-omp.test.ts` in `tools/specfold` covers specfold-agents-sync#change-runner-left-out-for-omp and still passes specfold-agents-sync#roles-written, and `npm run check` passes
 
 ## 8. Hook probe
