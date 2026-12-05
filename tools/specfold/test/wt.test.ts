@@ -215,6 +215,63 @@ describe("specfold wt", () => {
     expect(existsSync(group)).toBe(false);
   });
 
+  // spec: specfold-wt#squash-merged-change-branch-removed
+  it("removes a change branch whose archive folder the base holds", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    await run(["wt", "new", "add-export"], root);
+    const path = join(root, ".claude/worktrees/add-export");
+    commit(path, { "src/export.ts": "export const csv = 1;\n" }, "feat: export");
+    git(root, "checkout", "-q", "main");
+    // a squash merge: one new commit, not the branch's own
+    commit(
+      root,
+      {
+        "src/export.ts": "export const csv = 1; // squashed\n",
+        "openspec/changes/archive/2026-12-05-add-export/tasks.md": tasks,
+      },
+      "feat: export (#1)",
+    );
+    const result = await run(["wt", "clean"], root);
+    expect(result).toMatchObject({
+      code: 0,
+      stdout: "removed .claude/worktrees/add-export and branch feat/add-export\n",
+    });
+    expect(existsSync(path)).toBe(false);
+  });
+
+  // spec: specfold-wt#merged-task-branch-deleted
+  it("deletes a merged task branch when no worktree exists", async () => {
+    const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n" });
+    git(root, "checkout", "-q", "-b", "feat/add-priorities");
+    git(root, "branch", "omp/task/AddPrioritiesGroup1");
+    const result = await run(["wt", "clean", "--base", "feat/add-priorities"], root);
+    expect(result).toMatchObject({ code: 0, stdout: "removed branch omp/task/AddPrioritiesGroup1\n" });
+    expect(git(root, "branch", "--list", "omp/task/*").trim()).toBe("");
+  });
+
+  // spec: specfold-wt#unmerged-task-branch-kept
+  it("keeps a task branch the default branch lacks and exits with 1", async () => {
+    const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n" });
+    git(root, "checkout", "-q", "-b", "omp/task/AddPrioritiesGroup2");
+    commit(root, { "src/p.ts": "export const p = 1;\n" }, "feat: priorities");
+    git(root, "checkout", "-q", "work");
+    const result = await run(["wt", "clean"], root);
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe("kept omp/task/AddPrioritiesGroup2: not merged into main\n");
+    expect(git(root, "branch", "--list", "omp/task/*").trim()).toBe("omp/task/AddPrioritiesGroup2");
+  });
+
+  // spec: specfold-wt#checked-out-task-branch-kept
+  it("keeps a merged task branch that is checked out elsewhere", async () => {
+    const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n" });
+    const elsewhere = join(tempDir(), "task");
+    git(root, "worktree", "add", "-q", "-b", "omp/task/AddPrioritiesGroup1", elsewhere, "main");
+    const result = await run(["wt", "clean"], root);
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe("kept omp/task/AddPrioritiesGroup1: checked out\n");
+    expect(git(root, "branch", "--list", "omp/task/*").trim()).toContain("omp/task/AddPrioritiesGroup1");
+  });
+
   // spec: specfold-wt#unknown-base
   it("exits with 2 on an unknown base and removes nothing", async () => {
     const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n" });
