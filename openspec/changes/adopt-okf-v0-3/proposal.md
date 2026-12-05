@@ -25,7 +25,7 @@ OKF development moved to `open-knowledge-format/open-knowledge-format`, and the 
   - `requires.okf` in `specfold.yaml` and `template/specfold.yaml` becomes `"0.3"`.
   - The acme_retail fixture becomes one unpatched copy from the v0.3 repository.
   - The sample app's root index moves to `okf_version: "0.3"`, so its CI step stays green.
-  - The release upgrade notes tell user repos to run `specfold index` and `specfold validate`.
+  - The upgrade regenerates the root index, and the release upgrade notes tell user repos to run `specfold validate`.
 - Knowledge:
   - The `/references/okf.md` reference concept is rewritten for v0.3.
   - A new Decision records why Specfold keeps its unprefixed keys.
@@ -49,5 +49,6 @@ OKF development moved to `open-knowledge-format/open-knowledge-format`, and the 
 - **Tests and fixtures:** `tools/specfold/` tests and the `acme_retail` fixture.
 - **Template:** `template/AGENTS.md`, `template/.specfold/profiles/knowledge/AGENTS.md`, `template/knowledge/index.md`.
 - **Kit files:** `AGENTS.md`, `specfold.yaml`, `openspec/config.yaml`, `openspec/schemas/specfold/schema.yaml`, `knowledge/index.md` (regenerated) and `examples/sample-app/knowledge/index.md`.
+- **Scripts:** `tools/specfold/upgrade-fixtures.mjs` allows the root `knowledge/index.md` among the paths an upgrade may change.
 - **Overlap:** `rework-knowledge-verification` reworks the same trust-tier code in lookup and audit; the two changes are independent, and whichever merges second reconciles it.
-- **Users:** after upgrading, `specfold index --check` reports the root index until `specfold index` runs once.
+- **Users:** the upgrade rewrites the root `knowledge/index.md` to `okf_version: "0.3"` through its `specfold index` follow-up.

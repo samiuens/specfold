@@ -57,6 +57,8 @@ The module has no imports from command folders; it keeps its own `isRecord` chec
 
 **D8 G9 reads `stale_after` with `parseInstant`.** The date-only form trips G9 the same way it trips A1 (brief Q19).
 
+**D9 The upgrade's own index run moves the root index.** `specfold upgrade` already runs `specfold index` as a follow-up (`upgrade/command.ts`, `followUps`), so an upgrade rewrites a user repo's root `knowledge/index.md` to `okf_version: "0.3"`. That is intended, so `tools/specfold/upgrade-fixtures.mjs` allows `knowledge/index.md` among the paths an upgrade may change. For the same reason the 0.9.0 upgrade notes drop the `specfold index` step: they say the upgrade moved the root index, ask for `specfold validate`, and name the new `unverified` flags (brief Q26, revising Q10).
+
 ## Risks / Trade-offs
 
 - **The other change rewrites the specs and code these deltas modify.** Mitigation: D6. Whichever change merges second is refreshed and reconciles the overlap.

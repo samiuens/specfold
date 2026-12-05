@@ -214,16 +214,30 @@ agent: knowledge-curator
 - [x] 9.7 Regenerate the indexes, so the kit's root index declares `okf_version: "0.3"`, and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0 and `head -3 knowledge/index.md` shows `okf_version: "0.3"`
 
-## 10. CI run
+## 10. Upgrade fixtures and notes
 
 ```yaml
-files: [.github/workflows/cli.yml]
-depends: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+files: [tools/specfold/upgrade-fixtures.mjs, upgrade/notes/0.9.0.md]
+depends: [8]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 10.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; when a step fails, return a split proposal naming the group that owns the failing file
+- [ ] 10.1 Add `"knowledge/index.md"` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`, with a short comment that the upgrade's own `specfold index` follow-up rewrites it (brief Q26)
+  - Done when: `node tools/specfold/upgrade-fixtures.mjs` exits 0
+- [ ] 10.2 Reword `upgrade/notes/0.9.0.md` (brief Q26): the upgrade moves the root index to OKF v0.3; run `specfold validate`; expect new `unverified` flags, which only a current `human:` verification clears; drop the step that runs `specfold index`
+  - Done when: `node tools/specfold/release.mjs notes 0.9.0` prints the points and no longer says to run `specfold index`
+
+## 11. CI run
+
+```yaml
+files: [.github/workflows/cli.yml]
+depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 11.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; when a step fails, return a split proposal naming the group that owns the failing file
   - Done when: every step exits 0, including `node tools/specfold/upgrade-fixtures.mjs` and `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## Workflow follow-up
