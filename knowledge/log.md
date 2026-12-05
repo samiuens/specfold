@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-05
+
+* **Change**: 2026-12-05-adopt-okf-v0-3: created 5, updated 8, deprecated 1
+
 ## 2026-12-04
 
 * **Update**: Moved the OKF reference to v0.3, added decisions on extension keys, shared value semantics, root index frontmatter and the unpatched acme_retail fixture, and a knowledge links convention.

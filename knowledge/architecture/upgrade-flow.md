@@ -26,6 +26,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-09T09:00:29+01:00 }
    - otherwise the plan is written on that new branch, the migrations run in version order, and `kit_version` and the manifest move to the new version.
 6. **Follow-ups:**
    - `openspec update` (where OpenSpec is set up), `agents sync`, `permissions sync`, `hooks install`, `index`, `validate` and `gate --base <start> --local` run with the upgraded CLI, where `<start>` is the commit the upgrade branch was created from, so the gate checks exactly the upgrade;
+     - the `index` follow-up also regenerates the root `knowledge/index.md`, so that file counts as an expected change of an upgrade; the upgrade never edits `specfold.yaml` values except `kit_version`, so the 0.9.0 notes ask the agent to have the user change `requires.okf` to "0.3";
    - each one's exit code and last line go into `.specfold/upgrade-report.md`;
    - a failure is reported, not fatal.
 7. **Commit and PR:**

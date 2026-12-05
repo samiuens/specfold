@@ -4,10 +4,11 @@ title: Unprefixed extension keys
 description: Specfold keeps its own frontmatter keys unprefixed although OKF v0.3 recommends x-<producer>-<name>, because renaming breaks every user bundle.
 status: draft
 decision: accepted
+change: 2026-12-05-adopt-okf-v0-3
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T22:45:00+01:00 }
 sources:
   - id: change
-    resource: ../../openspec/changes/adopt-okf-v0-3/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/design.md
     title: "adopt-okf-v0-3 design"
 ---
 

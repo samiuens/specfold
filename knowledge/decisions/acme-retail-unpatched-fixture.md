@@ -5,10 +5,11 @@ description: The tests vendor OKF's v0.3 acme_retail sample unpatched at a pinne
 status: draft
 decision: accepted
 supersedes: /decisions/acme-retail-patched-fixture.md
+change: 2026-12-05-adopt-okf-v0-3
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T22:50:00+01:00 }
 sources:
   - id: change
-    resource: ../../openspec/changes/adopt-okf-v0-3/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/design.md
     title: "adopt-okf-v0-3 design"
 ---
 

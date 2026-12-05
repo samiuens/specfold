@@ -3,7 +3,7 @@ type: Capability
 title: specfold validate
 description: Why the kit has its own OKF and profile validator, and where its contract lives.
 status: draft
-change: 2026-10-26-add-specfold-backlog
+change: 2026-12-05-adopt-okf-v0-3
 resource: ../../openspec/specs/specfold-validate/spec.md
 spec: openspec/specs/specfold-validate/spec.md
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T10:13:17+01:00 }
@@ -16,6 +16,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-backlog/proposal.md
   - id: design-2026-10-26-add-specfold-backlog
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-backlog/design.md
+  - id: proposal-2026-12-05-adopt-okf-v0-3
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/proposal.md
+  - id: design-2026-12-05-adopt-okf-v0-3
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/design.md
 ---
 
 # Why
