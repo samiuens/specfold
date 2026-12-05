@@ -181,7 +181,7 @@ agent: implementer
   - Done when: `grep -n` on the file finds each of `wt new`, `git worktree add`, `ExitWorktree`, `integrate lock`, `wt clean`, `next --release`, `force-push` and `sf-parallel`, and `node scripts/check-skills.mjs template/.agents/skills` exits 0
 - [x] 12.2 Update `template/.agents/skills/sf-apply/SKILL.md`: "Several changes at once" points to `sf-parallel`, the spawn rule reads "only the orchestrator and change runners spawn", a group with `agent: main-session` is worked by the orchestrator itself with the user, "In omp" unchanged
   - Done when: `grep -n` on the file finds `sf-parallel` and `main-session`, and the "In omp" section is byte-identical to before (`git diff` shows no line in it)
-- [ ] 12.3 Copy the two skills to the kit's `.agents/skills/`
+- [x] 12.3 Copy the two skills to the kit's `.agents/skills/`
   - Done when: `diff -r` of each of the two template skill folders with its kit copy prints nothing and `node scripts/check-skills.mjs .agents/skills template/.agents/skills` exits 0
 
 ## 13. Settings notes, docs and upgrade note
