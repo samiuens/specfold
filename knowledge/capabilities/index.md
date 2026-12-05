@@ -13,11 +13,14 @@
 * [specfold hooks](specfold-hooks.md) - Why Specfold ships its own git and Claude Code hook entry points, and where their contract lives.
 * [specfold index](specfold-index.md) - Why bundle indexes are generated instead of written, and where the contract for specfold index lives.
 * [specfold init](specfold-init.md) - Why a repository made from the template needs init, and how it fills detected values and sets up OpenSpec, markers and the manifest without prompts.
+* [specfold integrate](specfold-integrate.md) - Why the merge queue's order, states and lock live in the CLI while agents rebase, verify and merge.
 * [specfold log](specfold-log.md) - Why log entries are written by a command, and where the contract for specfold log add lives.
 * [specfold lookup](specfold-lookup.md) - Why agents search knowledge by frontmatter first, and where the contract for specfold lookup lives.
 * [specfold migrate](specfold-migrate.md) - Why the mechanical steps of a migration are CLI code, and how install brings in the kit without overwriting a repository's own files.
 * [specfold new](specfold-new.md) - Why concepts are created from templates, and where the contract for specfold new lives.
-* [specfold parallel](specfold-parallel.md) - Why the subagent limit is a personal setting in files git ignores, and how init and agents set it.
+* [specfold parallel](specfold-parallel.md) - Why the subagent limit and the change limit are personal settings in files git ignores, how slots follow from them, and how init and agents set them.
+  * Referenced from code: tools/specfold/src/integrate/lock.ts:1
+  * Referenced from code: tools/specfold/src/integrate/queue.ts:1
 * [specfold permissions sync](specfold-permissions.md) - Why permissions sync exists, its owned patterns, the push sub-action rule, the unattended profile and permissions show, and where its contract lives.
   * Referenced from code: tools/specfold/src/permissions/actions.ts:1
 * [specfold plan critic](specfold-plan-critic.md) - Why the plan_critic setting exists, why the CLI only checks and reports it, and where the critic's role and review steps live.
@@ -34,4 +37,4 @@
 * [specfold upgrade](specfold-upgrade.md) - Why upgrades run in two stages with the target release's own CLI, merge local edits three ways and refuse version skew.
 * [specfold validate](specfold-validate.md) - Why the kit has its own OKF and profile validator, and where its contract lives.
 * [specfold verify](specfold-verify.md) - Why specfold verify writes human verification for the person at the keyboard, and where its contract lives.
-* [specfold wt](specfold-wt.md) - Why worktrees get their own commands, how wt plan batches changes, and why wt clean never forces a removal.
+* [specfold wt](specfold-wt.md) - Why worktrees get their own commands, how wt plan batches changes, how change runners claim a worktree, and why wt clean never forces a removal.
