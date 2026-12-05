@@ -16,7 +16,7 @@
     ".agents/skills/sf-migrate/references/conversion.md": "sha256:3062e259c905628c1f6cd4ba2057cffac4734febf3ca6e300ee2b4f4b03e0647",
     ".agents/skills/sf-migrate/references/plan.md": "sha256:f4a4f609615608da1eaea02ddc20c00dbfd190441bcd613d74e6c6bbb543ed88",
     ".agents/skills/sf-migrate/references/report.md": "sha256:8c3ed5e1129943b09c837474ec1d59e798a9852d698a8a01fa2eaab1e857e6a4",
-    ".agents/skills/sf-parallel/SKILL.md": "sha256:70aa310939bd0e3160a2b519cbc99a54ec053b7b94d98eee98f4a5ea81618465",
+    ".agents/skills/sf-parallel/SKILL.md": "sha256:7fdedc8819dfa1c62d77fd2c95cd1dd1924f245865ddce488df1628a777fa70e",
     ".agents/skills/sf-plan/SKILL.md": "sha256:ed12508c9d807c2731e34b89d7340f9f0bc7e5e34017fcb906d830b91447df1b",
     ".agents/skills/sf-questions/SKILL.md": "sha256:f5b9815a64dcf24deeb2612699450a9a9fcdc8c1222e8fd25c2a7295ff18266d",
     ".agents/skills/sf-run/SKILL.md": "sha256:fca1fcbebe4ee3a6e21836cfae3b687eb36f103185b2f7654b98d58248a0b66e",
