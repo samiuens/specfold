@@ -52,6 +52,10 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q44 | Does `specfold next`'s worktree skip also use the main checkout's worktrees when run inside a linked worktree? | Yes: it looks for `.claude/worktrees/<change>/` in the main checkout (the parent of `git rev-parse --git-common-dir`), as `wt` does (Q43) | user |
 | Q45 | Commit scope for the tasks code (`tasks` is not in the commit convention)? | `cli` (asked live during apply, group 4) | user |
 | Q46 | May the task packet and its `--json` gain an `agent` field (default `implementer`) next to `base`? | Yes (asked live during apply, group 4) | user |
+| Q47 | Commit scope for CLI groups whose natural scope is not in the commit convention? | `cli` for all of them in this change (asked live during apply) | user |
+| Q48 | `parallel show --changes`? | Usage error, exit 2, "belongs to parallel set" (asked live, group 1) | user |
+| Q49 | Text output of `parallel set --changes <n>`? | The subagent-limit line stays, plus `change limit: <n>, written to <file>` or `, already set` (asked live, group 1) | user |
+| Q50 | JSON of `parallel set --changes <n>`? | Adds `maxChanges` (and `changed`) to the existing keys (asked live, group 1) | user |
 
 ## Out of scope
 
