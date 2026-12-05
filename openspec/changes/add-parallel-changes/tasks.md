@@ -227,7 +227,7 @@ agent: implementer
 
 - [x] 15.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`; where a listed test counts the template's skills or roles, update its expectation for `sf-parallel`, `sf-integrate` and `change-runner`, and nothing else
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
-- [ ] 15.2 Run `node scripts/specfold.mjs agents sync` in the kit and `cd template && node scripts/specfold.mjs agents sync` to link `sf-parallel` and `sf-integrate`, generating no `.omp/agents/change-runner.md`
+- [x] 15.2 Run `node scripts/specfold.mjs agents sync` in the kit and `cd template && node scripts/specfold.mjs agents sync` to link `sf-parallel` and `sf-integrate`, generating no `.omp/agents/change-runner.md`
   - Done when: `node scripts/specfold.mjs agents sync --check` in the kit and `cd template && node scripts/specfold.mjs agents sync --check` each exit 0, `git status --porcelain .omp/agents` prints nothing, and `node scripts/specfold.mjs parallel show` names spawn depth 2 from `.claude/settings.json`
 
 ## 16. Recorded run: setup and planning
