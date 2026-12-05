@@ -11,7 +11,7 @@ When the request, the knowledge or the specs leave a decision open, or something
 
 | Path | What it is |
 | --- | --- |
-| `knowledge/` | OKF v0.2 bundle: why and what. Start at `knowledge/index.md` |
+| `knowledge/` | OKF v0.3 bundle: why and what. Start at `knowledge/index.md` |
 | `openspec/specs/` | behavior contracts, one folder per capability |
 | `openspec/changes/` | changes in progress; `archive/` holds finished ones |
 | `specfold.yaml` | Specfold settings; `source_globs` says where the code lives |
