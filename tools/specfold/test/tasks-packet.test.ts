@@ -130,4 +130,17 @@ describe("specfold tasks packet", () => {
     expect(out).not.toContain("## Base");
     expect(out).not.toContain("merge-base");
   });
+
+  // spec: specfold-tasks#packet-for-a-main-session-group
+  it("says the orchestrator runs a main-session group", async () => {
+    const root = repo();
+    const tasks = join(root, C, "tasks.md");
+    writeFileSync(tasks, readFileSync(tasks, "utf8").replace(/agent: implementer/g, "agent: main-session"));
+    const out = (await run(["tasks", "packet", "add-guest-checkout", "2"], root)).stdout;
+    expect(out).toContain(
+      "The orchestrator runs group 2 in the main session with the user; no subagent takes it.",
+    );
+    const plain = (await run(["tasks", "packet", "add-guest-checkout", "2"], repo())).stdout;
+    expect(plain).not.toContain("main session");
+  });
 });
