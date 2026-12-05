@@ -149,7 +149,7 @@ agent: implementer
   - Done when: `grep -c "isolation" template/.claude/agents/change-runner.md` prints 0, `grep -nE "^tools:.*Agent\(implementer, verifier, knowledge-curator, spec-writer\)" template/.claude/agents/change-runner.md` prints a line, `grep -c "EnterWorktree"` prints at least 2, `grep -n` finds each of `claude-no-push`, `rebase --abort`, `open-pr`, `merge-pr` and `force-push`, and each of `DONE`, `PARKED`, `FAILED` and `TAKEN` is found by `grep -w` in the file
 - [x] 10.2 Check that every other role keeps `Agent` out of its tools (the planner keeps only `Agent(plan-critic)`), and fix any that does not
   - Done when: `grep -L "Agent" template/.claude/agents/{knowledge-curator,plan-critic,scout,spec-writer,verifier}.md` lists all five and `grep -n "disallowedTools: Agent" template/.claude/agents/implementer.md` prints a line
-- [ ] 10.3 Copy the roles to the kit's `.claude/agents/`
+- [x] 10.3 Copy the roles to the kit's `.claude/agents/`
   - Done when: `diff -r template/.claude/agents .claude/agents` prints nothing
 
 ## 11. Orchestrator and integrate skills
