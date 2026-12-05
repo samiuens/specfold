@@ -19081,6 +19081,54 @@ function newWorktree(root, change, log) {
   lines3.push(...setupWorktree(path, log).lines);
   return { lines: lines3, ok: true };
 }
+var inMainCheckout = (root) => same(
+  git(root, ["rev-parse", "--path-format=absolute", "--git-dir"]).trim(),
+  git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim()
+);
+function claimWorktree(root, change, resume, log) {
+  const refuse = (text3) => ({ lines: [text3], ok: false });
+  const top = git(root, ["rev-parse", "--show-toplevel"]).trim();
+  if (inMainCheckout(top)) return refuse("this is the main checkout; run wt claim in a linked worktree");
+  if (git(top, ["status", "--porcelain", "--untracked-files=all"]).trim() !== "")
+    return refuse("the worktree has uncommitted or untracked changes");
+  const main2 = mainCheckout2(top);
+  const branch = `feat/${change}`;
+  const start = localBase(top);
+  if (start === void 0)
+    throw new EnvError("no default branch to start from: neither origin/HEAD nor origin/main exists");
+  if (!listTree(top, start, "openspec/changes").includes(change) || change === "archive")
+    return refuse(`'${change}' is not an active change in ${start}; merge the plan PR of ${change} first`);
+  const current = git(top, ["branch", "--show-current"]).trim() || void 0;
+  if (resume) {
+    if (!gitSucceeds(top, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
+      return refuse(`no local branch '${branch}' to resume`);
+    const holder = listWorktrees(top).find((w) => w.branch === branch && !same(w.path, top));
+    if (holder) return refuse(`branch '${branch}' is checked out in ${posix4(relative24(main2, holder.path))}`);
+  } else {
+    const taken = takenBranch(top, branch);
+    if (taken) return refuse(`branch '${taken}' already exists`);
+  }
+  const lines3 = [];
+  if (resume) {
+    if (current !== branch) git(top, ["switch", "--quiet", branch]);
+    lines3.push(`switched to branch ${branch}`);
+    if (current !== void 0 && current !== branch) {
+      if (git(top, ["rev-list", "--count", `${start}..${current}`]).trim() === "0") {
+        git(top, ["branch", "-D", current]);
+        lines3.push(`removed empty branch ${current}`);
+      } else lines3.push(`kept branch ${current}: it has commits beyond ${start}`);
+    }
+  } else {
+    if (current === void 0) git(top, ["switch", "--quiet", "--no-track", "-c", branch]);
+    else git(top, ["branch", "-m", branch]);
+    git(top, ["reset", "--quiet", "--hard", start]);
+    lines3.push(`claimed ${posix4(relative24(main2, top))} on branch ${branch} at ${start}`);
+  }
+  writeClaim(top, { change, branch, started_at: isoWithOffset(/* @__PURE__ */ new Date()) });
+  for (const entry of copyIncluded(main2, top)) lines3.push(`copied ${entry}`);
+  lines3.push(...setupWorktree(top, log).lines);
+  return { lines: lines3, ok: true };
+}
 var unmerged = (root, base, branch) => git(root, ["cherry", base, branch]).split("\n").filter((l) => l.startsWith("+")).length;
 function archivedOn(root, base, change) {
   const name = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
@@ -19140,24 +19188,25 @@ function cleanWorktrees(root, ref) {
 }
 
 // src/wt/command.ts
-var SUBCOMMANDS2 = ["plan", "new", "setup", "clean"];
+var SUBCOMMANDS2 = ["plan", "new", "claim", "setup", "clean"];
 register({
   name: "wt",
   summary: "plan, create, set up and clean worktrees for parallel changes and task groups",
-  usage: "specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]",
-  options: { base: { type: "string" }, ready: { type: "boolean" }, json: { type: "boolean" } },
+  usage: "specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]",
+  options: { base: { type: "string" }, resume: { type: "boolean" }, ready: { type: "boolean" }, json: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     const [sub, ...args] = positionals;
     if (sub === void 0 || !SUBCOMMANDS2.includes(sub))
       throw new UsageError(
-        `${sub ? `unknown wt subcommand '${sub}'` : "missing subcommand"}: plan, new, setup or clean`
+        `${sub ? `unknown wt subcommand '${sub}'` : "missing subcommand"}: plan, new, claim, setup or clean`
       );
-    const wanted = sub === "new" ? 1 : 0;
+    const wanted = sub === "new" || sub === "claim" ? 1 : 0;
     if (args.length !== wanted)
       throw new UsageError(
-        sub === "new" ? "wt new takes one change name" : `unexpected argument '${args[0]}'`
+        wanted === 1 ? `wt ${sub} takes one change name` : `unexpected argument '${args[0]}'`
       );
     if (values.base !== void 0 && sub !== "clean") throw new UsageError("--base works only with wt clean");
+    if (values.resume && sub !== "claim") throw new UsageError("--resume works only with wt claim");
     if (values.ready && sub !== "plan") throw new UsageError("--ready works only with wt plan");
     const config = requireConfig(io.cwd);
     const root = config.root;
@@ -19186,11 +19235,14 @@ register({
       );
       return 0;
     }
-    const outcome = sub === "new" ? newWorktree(root, args[0], log) : sub === "setup" ? setupWorktree(io.cwd, log) : cleanWorktrees(root, values.base);
-    if (sub === "new" && !outcome.ok) {
+    const outcome = sub === "new" ? newWorktree(root, args[0], log) : sub === "claim" ? claimWorktree(root, args[0], values.resume === true, log) : sub === "setup" ? setupWorktree(io.cwd, log) : cleanWorktrees(root, values.base);
+    if ((sub === "new" || sub === "claim") && !outcome.ok) {
       if (values.json) print([], { ok: false, error: outcome.lines.join("; ") });
-      else io.stderr(`specfold: ${outcome.lines.join("; ")}; nothing was created
+      else {
+        const nothing = sub === "new" ? "nothing was created" : "nothing was changed";
+        io.stderr(`specfold: ${outcome.lines.join("; ")}; ${nothing}
 `);
+      }
       return 1;
     }
     print(outcome.lines, { ok: outcome.ok, lines: outcome.lines });
