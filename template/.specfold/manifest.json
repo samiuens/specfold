@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "kit_version": "0.8.0",
+  "kit_version": "0.9.0",
   "profile": "full",
   "files": {
     ".agents/skills/sf-apply/SKILL.md": "sha256:e1963ea46a03772c4da7d396ff85871bf1b57e853ce6741ae6edbe9565228652",
@@ -43,7 +43,7 @@
     "openspec/schemas/specfold/templates/proposal.md": "sha256:0dd70e35db5c696ba8ac3cc3a53e2d6561865c1e4e7d49db5a1eaa3e4a6ad86e",
     "openspec/schemas/specfold/templates/spec.md": "sha256:1cccfb573f031c6352bed2a879b7035ff710bc909112fc23d10bdcfcdd8d4318",
     "openspec/schemas/specfold/templates/tasks.md": "sha256:2ef32ccb374fd2470cfea280eb0dd247679d46ac569a719d7e1afc3cae9f3529",
-    "scripts/specfold.mjs": "sha256:8f85157e44c6e0b41fd677a9ba5e5305b9ba1f03e543cd5e9237edcc36a63e1e"
+    "scripts/specfold.mjs": "sha256:40be9e096b23b5ceb6bbe0fa1f7fdbe57d5771326682d23907d55b20111174f4"
   },
   "blocks": {
     ".gitattributes": "sha256:1bf32920694d48900b707f228d8b154e37439df8994b68e4a4badc87d98e1d58",
