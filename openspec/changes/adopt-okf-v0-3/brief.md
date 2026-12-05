@@ -32,6 +32,7 @@
 | Q24 | How are `superseded_by` edge cases handled (a list, a folder or asset target, a target without `type`, a path leaving the bundle, self-reference)? | All are P15 errors; only a single string resolving to another concept inside the bundle passes. | user |
 | Q25 | Keep the CI run group after the Knowledge group despite `tasks check` warning T8? | Yes, as earlier changes did, because the CI run's gate step needs the knowledge written. | user |
 | Q26 | `upgrade-fixtures.mjs` fails because `specfold upgrade` already runs `specfold index` as a follow-up and so changes the root `knowledge/index.md`; how is that handled? | Allow `knowledge/index.md` in the checker's allowed paths. Revises Q10's notes: since the upgrade regenerates the root index itself, `upgrade/notes/0.9.0.md` no longer says to run `specfold index`; it says the upgrade moves the root index to OKF v0.3, tells the agent to run `specfold validate`, and says to expect new `unverified` flags (only a current `human:` verification clears them). | user |
+| Q27 | `specfold upgrade` never edits `requires.okf` in a user repo's `specfold.yaml`; what do the 0.9.0 upgrade notes say about it? | The notes tell the agent to set `requires.okf: "0.3"` in `specfold.yaml` by hand; still no new upgrade code (Q10). | user |
 
 ## Out of scope
 
