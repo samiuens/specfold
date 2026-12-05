@@ -3,6 +3,7 @@
 ## 2026-12-05
 
 * **Change**: 2026-12-05-adopt-okf-v0-3: created 5, updated 8, deprecated 1
+* **Retro**: adopt-okf-v0-3: 0 answers
 
 ## 2026-12-04
 
