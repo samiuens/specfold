@@ -6,7 +6,7 @@ status: draft
 spec: openspec/specs/specfold-hooks/spec.md
 resource: ../../openspec/specs/specfold-hooks/spec.md
 change: 2026-11-15-add-omp-support
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-09T09:58:22+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:05+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-hooks
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-hooks/proposal.md
@@ -60,6 +60,7 @@ The gate in CI is the enforcement, but its feedback comes late. Hooks run the sa
 - **Manager files keep their text.** `hooks install` inserts its entries as text at parsed offsets, so flow lists, folded scalars and long lines elsewhere stay unchanged ([splice hook manager YAML](/decisions/splice-hook-manager-yaml.md)). The Claude stop hook still blocks; above 20 blocking findings it prints counts per rule and the first 10 findings instead of repeating all of them.
 - **A migration's conversion is relieved, the gate is not.** While `.specfold/migration/state.json` exists without `convert`, pre-commit and the Claude post-edit hook print broken links and findings in files still equal to the base commit as warnings, and the Claude stop hook does not block on such G1 and G10 findings but lists them. pre-push and the gate are unchanged ([a migration rewrites an existing OKF bundle](/decisions/existing-bundle-migration.md), [plan-aware link relief](/decisions/plan-aware-link-relief.md)).
 - **omp runs the same hooks through one adapter.** `.omp/hooks/pre/specfold.ts`, installed from the inactive `.specfold/tools/omp/hooks/pre/specfold.ts` only when `tools` lists `omp`, holds no check of its own. It runs `claude-session-start` once per main session, `claude-post-tool-use` after each `edit` or `write` with a Claude-shaped event, and `claude-stop` on omp's main-session `session_stop`, blocking the stop like Claude Code's Stop hook. In subagents only, it runs `claude-no-push` before every `bash` call. A subagent is recognized by `parentSession` in its session header. Inside omp, `process.execPath` is the omp binary, so the adapter sets `BUN_BE_BUN=1` to run the script, and any failure is swallowed ([omp](/references/omp.md), change `add-omp-support`).
+- **The root comes from the event's `cwd`.** Claude Code runs every hook command after `cd "$CLAUDE_PROJECT_DIR"`, which stays the main checkout inside a worktree entered with `EnterWorktree`; a probe found that a bad concept written in the worktree got no post-tool-use feedback and that the stop hook gated the main checkout. The `hook claude-*` commands therefore read the event's `cwd` field first and fall back to the current folder, so the settings' hook commands stay as they are. Git hooks read no event and keep using the current folder ([parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)).
 
 # Related
 

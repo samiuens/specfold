@@ -3,8 +3,8 @@ type: Reference
 title: Claude Code features Specfold relies on
 description: Skills, hooks, question tool, subagents, plan mode, worktrees, permission rules and claude --settings, as documented on 2026-10-26, 2026-11-04 and 2026-11-30.
 status: draft
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:00:00+01:00 }
-stale_after: 2026-12-30T00:00:00+01:00
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:41+01:00 }
+stale_after: 2027-03-05T20:25:28+01:00
 sources:
   - id: skills
     resource: https://code.claude.com/docs/en/skills.md
@@ -53,13 +53,20 @@ sources:
 
 - Frontmatter in `.claude/agents/*.md`: `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation` (`worktree`), `color`, `initialPrompt` and others. Unknown keys are silently ignored.[^subagents]
 - `claude --agent <name>` runs the main session with the agent's prompt, tools and model; a non-empty agent prompt replaces the default system prompt, and `CLAUDE.md` still loads. `"agent": "<name>"` in `.claude/settings.json` makes it the project default. `permissionMode` is documented only for subagents, so Specfold starts the planner with `--permission-mode plan` as well (checked 2026-10-26).
+- Nested subagents are possible: a subagent that has `Agent` in its tools can start others, up to the spawn depth below. Specfold lets only the orchestrator and `change-runner` do so ([agent layer](/architecture/agent-layer.md)).
 - `AskUserQuestion` is always removed from subagents, even when listed in `tools`; `ExitPlanMode` is removed unless the subagent's `permissionMode` is `plan`. That is why the planner runs as the main session.
 - Approving `ExitPlanMode` switches to auto mode or manual-approve (default) mode, chosen by the user.[^modes]
 
 # Worktrees and limits
 
-- `claude --worktree <name>` creates `.claude/worktrees/<name>/` on branch `worktree-<name>`. `worktree.baseRef` is `fresh` (default, remote default branch) or `head`. `.worktreeinclude` (gitignore syntax) copies ignored files into new worktrees. Subagent worktrees without changes are removed automatically.[^worktrees]
-- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default 20) and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (default 3) exist.[^env]
+- `claude --worktree <name>` creates `.claude/worktrees/<name>/` on branch `worktree-<name>`. `worktree.baseRef` is `fresh` (default, remote default branch) or `head`. `.worktreeinclude` (gitignore syntax) copies ignored files into new worktrees. Subagent worktrees without changes are removed automatically, unless they are locked as described below.[^worktrees]
+- `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` counts per session, nested subagents included; its default is at least 20. `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` sets how deep subagents nest: nested subagents are on by default, three layers deep, and `1` turns nesting off (checked 2026-12-05).[^env]
+- `SendMessage` resumes a subagent that has returned, with its context.
+- A subagent with `isolation: worktree` starts in a fresh worktree `.claude/worktrees/agent-<id>` on a branch of its own. Claude Code keeps that worktree locked while the session that started the subagent lives, also after the subagent returned (recorded run, second attempt), so `git worktree remove` and Specfold's `wt clean` refuse it until `git worktree unlock`.
+- `EnterWorktree` does not work from a subagent (recorded run, first attempt, 2026-12-05): a subagent without `isolation` starts in the repository root, where Claude Code refuses the switch, and one with `isolation: worktree` may not switch to another worktree. The main session can enter an existing worktree under `.claude/worktrees/` with a `path`.
+- In a worktree entered with `EnterWorktree`, hook commands still run `cd "$CLAUDE_PROJECT_DIR"` into the main checkout, for the main session and for a subagent alike; the hook event's `cwd` field carries the session's folder (hook probe, 2026-12-05). After a subagent's switch, the Bash guard still names the first worktree and refuses compound `cd ... && git ...` commands, while plain single commands work.
+- The docs do not state whether a nested subagent's `worktree.baseRef: "head"` follows the worktree its parent works in.
+- Orca lists Claude Code worktrees as an external worktree source, hidden until the user shows them, with no folder or branch scheme of its own (orca.dev docs, checked 2026-12-05). After the recorded run, with nobody watching, Orca showed only `main`.
 
 # Permissions
 

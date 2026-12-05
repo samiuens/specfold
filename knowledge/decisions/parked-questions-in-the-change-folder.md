@@ -5,7 +5,7 @@ description: Assumptions and open questions are files in the change folder, writ
 status: draft
 decision: accepted
 change: 2026-11-30-add-park-and-question-inbox
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T12:00:00+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:41+01:00 }
 sources:
   - id: brief-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/brief.md
@@ -18,6 +18,7 @@ sources:
 A change keeps the decisions agents took inside the autonomy frame in `openspec/changes/<change>/assumptions.md` and its open and answered questions in `openspec/changes/<change>/questions.md`. Both are archived with the change. Each entry is a level-2 section (`## A<n>`, `## Q<n>`, numbered without gaps) followed by a fenced `yaml` block. A change is parked while any question in `questions.md` is unanswered, or while the file is malformed; nothing else marks it, and an answer through `specfold questions answer` un-parks it ([specfold questions](/capabilities/specfold-questions.md)).
 
 During `sf-apply`, only the orchestrator writes the files, through `specfold assumptions add` and `specfold questions add`. Implementers check `specfold autonomy show <change>`, report the decisions they took in their `DONE` result and return `PARKED` with the question when a decision falls outside the frame; the orchestrator logs both and keeps dispatching groups that do not depend on the parked one. Decided by the maintainer on 2026-11-30 (change `add-park-and-question-inbox`).
+- **Parallel changes park on the active change.** A change runner parks in its own worktree, and the merge queue's turn parks before archive, because archiving now waits for the queue turn and an archived change can no longer park. In an attended run the orchestrator asks the parked question live after the runner returns ([parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)).
 
 # Why
 

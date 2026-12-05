@@ -6,7 +6,7 @@ status: draft
 spec: openspec/specs/specfold-queue/spec.md
 resource: ../../openspec/specs/specfold-queue/spec.md
 change: 2026-11-30-add-queue-runner
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:21:47+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:05+01:00 }
 sources:
   - id: proposal-2026-11-30-add-queue-runner
     resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/proposal.md
@@ -29,6 +29,7 @@ Ready changes pile up on the default branch once plans are marked ready and merg
 - **The JSON keeps the brief's shape.** `{ok, action, change, reason, queue: {ready, low, high, hint}}`: a claim adds no key, and a `park` carries its R7 paths in `reason`.
 - **Water marks count what is planned.** The queue count is the length of `status --ready`, including changes that wait for a dependency or are skipped for a branch. `queue.low` and `queue.high` default to 2 and 8 and are checked by the settings loader (`queueSetting` in `repo.ts`), so a broken value fails every command and `doctor` D2 ([specfold doctor](/capabilities/specfold-doctor.md)). The hint is `low`, `high` or null and never changes an exit code; `queue.low: 0` turns the low hint off.
 - **One computation for status and next.** The change states and the ready order live in `src/tasks/states.ts`, so both commands count the same queue ([specfold tasks](/capabilities/specfold-tasks.md)).
+- **A worktree folder counts as taken.** `next` also skips a ready change while `.claude/worktrees/<change>/` exists in the main checkout, found even when `next` runs inside a linked worktree, so `sf-parallel` and `next` never start the same change. A change worktree resumes its own change, and the fallback flow of one `sf-run` session per change runs `next` without `--claim` and lets `wt new` hold the claim ([specfold wt](/capabilities/specfold-wt.md)).
 
 # Related
 
