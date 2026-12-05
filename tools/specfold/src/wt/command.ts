@@ -4,15 +4,28 @@ import { plural } from "../findings.ts";
 import { readLimit, readMaxChanges, slots, TOOL_DEFAULT } from "../parallel/limit.ts";
 import { requireConfig } from "../repo.ts";
 import { planBatches, planReady } from "./plan.ts";
-import { claimWorktree, cleanWorktrees, mainCheckout, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
+import {
+  claimWorktree,
+  cleanWorktrees,
+  mainCheckout,
+  newWorktree,
+  type Outcome,
+  setupWorktree,
+} from "./worktrees.ts";
 
 const SUBCOMMANDS = ["plan", "new", "claim", "setup", "clean"];
 
 register({
   name: "wt",
   summary: "plan, create, set up and clean worktrees for parallel changes and task groups",
-  usage: "specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]",
-  options: { base: { type: "string" }, resume: { type: "boolean" }, ready: { type: "boolean" }, json: { type: "boolean" } },
+  usage:
+    "specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]",
+  options: {
+    base: { type: "string" },
+    resume: { type: "boolean" },
+    ready: { type: "boolean" },
+    json: { type: "boolean" },
+  },
   run: ({ io, values, positionals }) => {
     const [sub, ...args] = positionals;
     if (sub === undefined || !SUBCOMMANDS.includes(sub))
