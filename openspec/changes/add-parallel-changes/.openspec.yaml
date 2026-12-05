@@ -1,0 +1,5 @@
+schema: specfold
+created: 2026-12-05
+x-depends-on: []
+x-base: 57bba557cc34444b0cd27449f228e6e8e83cf013
+x-ready: { by: process:specfold-change, at: 2026-12-05T18:48:00+01:00 }
