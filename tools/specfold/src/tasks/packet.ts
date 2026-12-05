@@ -7,6 +7,7 @@ import type { Config } from "../repo.ts";
 import { parseSpecs, type Scenario } from "../trace/specs.ts";
 import { changeDir } from "./command.ts";
 import { parseTasks } from "./parse.ts";
+import { MAIN_SESSION } from "./rules.ts";
 
 export interface Packet {
   change: string;
@@ -15,6 +16,7 @@ export interface Packet {
   tasks: { id: string; text: string; doneWhen: string | null; done: boolean }[];
   files: string[];
   depends: number[];
+  agent: string;
   base: string | null;
   scenarios: { id: string; text: string | null }[];
   wish: string;
@@ -81,6 +83,7 @@ export function buildPacket(config: Config, change: string, groupNumber: number)
     tasks: group.tasks.map((t) => ({ id: t.id, text: t.text, doneWhen: t.doneWhen ?? null, done: t.done })),
     files: group.meta?.files ?? [],
     depends: group.meta?.depends ?? [],
+    agent: group.meta?.agent ?? "implementer",
     base: currentBase(config.root),
     scenarios: (group.meta?.scenarios ?? []).map((id) => {
       const found = known.find((s) => s.id === id);
@@ -105,6 +108,14 @@ export function renderPacket(p: Packet): string {
       `  - Done when: ${t.doneWhen ?? "(not stated)"}`,
     ]),
     "",
+    ...(p.agent === MAIN_SESSION
+      ? [
+          "## Main session",
+          "",
+          `The orchestrator runs group ${p.group} in the main session with the user; no subagent takes it.`,
+          "",
+        ]
+      : []),
     ...(p.base ? ["## Base", "", `\`${p.base}\``, ""] : []),
     "## Files you own",
     "",

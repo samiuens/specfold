@@ -189,6 +189,12 @@ describe("checkStatic", () => {
     expect(rules(text, { repoRoot })).toEqual([]);
   });
 
+  // spec: specfold-tasks#main-session-group-accepted
+  it("T7: accepts the reserved agent main-session without a role file", () => {
+    const text = VALID.replace("agent: implementer", "agent: main-session");
+    expect(rules(text, { repoRoot: tempDir() })).toEqual([]);
+  });
+
   // spec: specfold-tasks#knowledge-group-missing
   it("T8: warns when the last group is not Knowledge", () => {
     const text = VALID.replace("## 3. Knowledge", "## 3. Tests");
