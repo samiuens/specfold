@@ -69,7 +69,7 @@ When a symlink cannot be created, the command SHALL stop with an environment err
 - **THEN** the command exits with 2 and names the path it could not link
 
 ### Requirement: omp roles generated
-When `tools` lists `omp`, agents sync SHALL write `.omp/agents/<name>.md` for every `.claude/agents/<name>.md` except `planner.md`. The body SHALL be the source body after a first line naming the source file and that the file is generated. Without `omp`, it SHALL write no omp role.
+When `tools` lists `omp`, agents sync SHALL write `.omp/agents/<name>.md` for every `.claude/agents/<name>.md` except `planner.md` and `change-runner.md`. The body SHALL be the source body after a first line naming the source file and that the file is generated. Without `omp`, it SHALL write no omp role.
 
 #### Scenario: Roles written
 - **WHEN** `tools` is `[agents, claude, omp]`, `.claude/agents/` holds `scout.md` and `planner.md`, and agents sync runs
@@ -78,6 +78,10 @@ When `tools` lists `omp`, agents sync SHALL write `.omp/agents/<name>.md` for ev
 #### Scenario: Not listed
 - **WHEN** `tools` is `[agents, claude]` and agents sync runs
 - **THEN** no `.omp/` folder is created
+
+#### Scenario: Change runner left out for omp
+- **WHEN** `tools` is `[agents, claude, omp]`, `.claude/agents/` holds `scout.md` and `change-runner.md`, and agents sync runs
+- **THEN** `.omp/agents/scout.md` exists and `.omp/agents/change-runner.md` does not
 
 ### Requirement: omp role frontmatter
 A generated role SHALL keep `name` and `description`. It SHALL map `model` `haiku`, `sonnet` and `opus` to `@smol`, `@default` and `@slow`, `effort` to `thinking-level`, `skills` to `autoload-skills`, and `tools` to omp's tool names. A role whose `disallowedTools` names `Agent` SHALL get an empty `spawns`. Keys omp has no counterpart for SHALL be left out.
