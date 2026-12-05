@@ -3,7 +3,7 @@ import { UsageError } from "../errors.ts";
 import { plural } from "../findings.ts";
 import { readLimit, readMaxChanges, slots, TOOL_DEFAULT } from "../parallel/limit.ts";
 import { requireConfig } from "../repo.ts";
-import { planBatches } from "./plan.ts";
+import { planBatches, planReady } from "./plan.ts";
 import { cleanWorktrees, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
 
 const SUBCOMMANDS = ["plan", "new", "setup", "clean"];
@@ -11,8 +11,8 @@ const SUBCOMMANDS = ["plan", "new", "setup", "clean"];
 register({
   name: "wt",
   summary: "plan, create, set up and clean worktrees for parallel changes and task groups",
-  usage: "specfold wt plan | new <change> | setup | clean [--base <ref>] [--json]",
-  options: { base: { type: "string" }, json: { type: "boolean" } },
+  usage: "specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]",
+  options: { base: { type: "string" }, ready: { type: "boolean" }, json: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     const [sub, ...args] = positionals;
     if (sub === undefined || !SUBCOMMANDS.includes(sub))
@@ -25,7 +25,9 @@ register({
         sub === "new" ? "wt new takes one change name" : `unexpected argument '${args[0]}'`,
       );
     if (values.base !== undefined && sub !== "clean") throw new UsageError("--base works only with wt clean");
-    const root = requireConfig(io.cwd).root;
+    if (values.ready && sub !== "plan") throw new UsageError("--ready works only with wt plan");
+    const config = requireConfig(io.cwd);
+    const root = config.root;
     const print = (lines: string[], json: Record<string, unknown>) =>
       io.stdout(values.json ? `${JSON.stringify(json, null, 2)}\n` : `${lines.join("\n")}\n`);
     const log = (text: string) => {
@@ -36,15 +38,19 @@ register({
       const limit = readLimit(root).value ?? TOOL_DEFAULT;
       const maxChanges = readMaxChanges(root).value;
       const { slots: count } = slots(limit, maxChanges);
-      const { conflicts, batches } = planBatches(root, Math.max(1, count));
+      const size = Math.max(1, count);
+      const { conflicts, batches, skipped } = values.ready
+        ? planReady(config, io.cwd, size, root)
+        : { ...planBatches(root, size), skipped: [] };
       const changes = batches.reduce((n, b) => n + b.length, 0);
       print(
         [
           ...conflicts.map((c) => `conflict: ${c.first} and ${c.second}: ${c.reason}`),
           ...batches.map((b, i) => `batch ${i + 1}: ${b.join(", ")}`),
+          ...skipped.map((s) => `skipped ${s.change}: ${s.reason}`),
           `wt plan: ${plural(changes, "active change")} in ${batches.length} ${batches.length === 1 ? "batch" : "batches"}, ${plural(count, "slot")} (parallel.max_changes ${maxChanges}, subagent limit ${limit})`,
         ],
-        { ok: true, limit, maxChanges, slots: count, conflicts, batches, skipped: [] },
+        { ok: true, limit, maxChanges, slots: count, conflicts, batches, skipped },
       );
       return 0;
     }
