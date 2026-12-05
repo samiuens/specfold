@@ -7,7 +7,8 @@ Setup of the recorded run of `add-parallel-changes` (tasks 16.1 and 16.2), done 
 - **Copy:** `examples/sample-app` copied to `/home/smi/repos/specfold-parallel-run`, outside the kit, with `git init -b main`.
 - **Payload of this branch:** the template's `scripts/specfold.mjs`, `.agents/skills/` (with `sf-parallel` and `sf-integrate`) and `.claude/agents/` (with `change-runner`) copied over the sample app's kit 0.9.0 files; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to `2` in `.claude/settings.json`; `specfold agents sync` linked the two new skills into `.claude/skills/`.
 - **Remote:** a bare local repository, `/home/smi/repos/specfold-parallel-run.git`, as `origin`, with `git remote set-head origin main`. Rebase, push and fetch run for real; there is no GitHub, so pull requests and merges are local `--ff-only` merges into `main`, pushed to `origin`, and recorded as such (the user's choice).
-- **Ignore file:** the sample app has no `.gitignore` (see the omp run), so the template's `.gitignore` was added, plus `.specfold/hooks/`.
+- **Ignore file:** the sample app has no `.gitignore` (see the omp run), so the template's `.gitignore` was added, plus `.specfold/hooks/` and `node_modules/`.
+- **Toolchain:** the kit's `flake.nix`, `flake.lock` and `.envrc` (`use flake`, `layout node`) were copied in and committed, so a session started in the copy gets Node 22, git and gh from the devShell. The sample app expects OpenSpec two folders up in the kit, so `@fission-ai/openspec` 1.15.0 (the kit's pin) became a devDependency of the copy. In a clean environment the devShell gives Node 22.23.5 and OpenSpec 1.15.0 from `node_modules/.bin`, `doctor` reports D3 ok and `npm test` passes. The user runs `direnv allow` once in the copy.
 - **Checks:** `specfold hooks install`; `specfold doctor` reports no errors. `specfold parallel set --changes 2`, then `parallel show` (with the environment's depth override unset):
 
   ```
