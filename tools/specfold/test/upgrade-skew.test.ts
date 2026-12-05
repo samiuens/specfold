@@ -51,6 +51,25 @@ describe("version skew", () => {
     expect(writes("next", [], { json: true })).toBe(false);
     expect(writes("next", [], { claim: true })).toBe(true);
     expect(writes("next", [], { release: true })).toBe(true);
+    expect(writes("integrate", ["list"], {})).toBe(false);
+    expect(writes("integrate", ["lock"], {})).toBe(true);
+    expect(writes("integrate", ["unlock"], {})).toBe(true);
+  });
+
+  // spec: specfold-integrate#old-cli-refuses-to-lock
+  it("refuses integrate lock and unlock and keeps integrate list working", async () => {
+    const root = repo("999.0.0");
+    for (const argv of [
+      ["integrate", "lock", "a"],
+      ["integrate", "unlock", "a"],
+      ["integrate", "unlock", "--stale"],
+    ]) {
+      const r = await run(argv, root);
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.stderr, argv.join(" ")).toContain("specfold upgrade");
+    }
+    // not a git repository: list fails on git, not on the skew check
+    expect((await run(["integrate", "list"], root)).stderr).not.toContain("specfold upgrade");
   });
 
   it("refuses the frame, assumption and question writes and keeps their reads working", async () => {
