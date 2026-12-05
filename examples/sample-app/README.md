@@ -212,3 +212,16 @@ The sample app gets its kit files only by upgrading from each release, with the 
   - `validate` reports no errors.
   - `audit` reports the same 9 A2 findings as with the 0.8.0 CLI, so the new current-verification rule flags no extra concepts here.
 - **Expected follow-up failures:** `hooks install` exited with 2, the same as before.
+
+### 0.9.0 to 0.10.0 (2026-12-05)
+
+- **How:** the sample app's own 0.9.0 CLI: `upgrade --check`, then the plan, then `upgrade --yes`. No release was skipped.
+- **Result:** no conflicts, exit 0, 12 files changed. The release adds parallel changes and the merge queue. The upgrade:
+  - added the `sf-parallel` and `sf-integrate` skills with their links, and the `change-runner` role;
+  - replaced `sf-apply`, `sf-run` and the CLI bundle;
+  - merged `.claude/settings.json`, which now sets the spawn depth to 2;
+  - moved `kit_version` and the manifest to 0.10.0.
+
+  The follow-ups `openspec update`, `agents sync`, `permissions sync`, `index` and `validate` exited with 0, and the gate follow-up passed with 9 warnings. `npm test`, `validate`, `index --check`, `openspec validate --all --strict` and `agents sync --check` pass.
+- **Manual steps from the 0.10.0 upgrade notes:** none. The note says `wt new` now names branches `feat/<change>`, and the sample app has no worktrees or old change branches.
+- **Expected follow-up failures:** `hooks install` exited with 2, the same as before.
