@@ -4,10 +4,11 @@ title: Root index frontmatter is edited in place
 description: specfold index sets okf_version through the YAML document model, keeping other root keys, order and comments, instead of line edits.
 status: draft
 decision: accepted
+change: 2026-12-05-adopt-okf-v0-3
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T22:45:00+01:00 }
 sources:
   - id: change
-    resource: ../../openspec/changes/adopt-okf-v0-3/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/design.md
     title: "adopt-okf-v0-3 design"
 ---
 

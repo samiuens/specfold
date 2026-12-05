@@ -5,7 +5,7 @@ description: Why specfold gate gives one merge verdict, and where the contract f
 status: draft
 spec: openspec/specs/specfold-gate/spec.md
 resource: ../../openspec/specs/specfold-gate/spec.md
-change: 2026-11-30-add-park-and-question-inbox
+change: 2026-12-05-adopt-okf-v0-3
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-09T09:00:29+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-gate
@@ -56,6 +56,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/proposal.md
   - id: design-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/design.md
+  - id: proposal-2026-12-05-adopt-okf-v0-3
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/proposal.md
+  - id: design-2026-12-05-adopt-okf-v0-3
+    resource: ../../openspec/changes/archive/2026-12-05-adopt-okf-v0-3/design.md
 ---
 
 # Why
