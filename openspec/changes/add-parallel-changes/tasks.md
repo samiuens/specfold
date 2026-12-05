@@ -193,11 +193,11 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 13.1 Add a commented note after the `queue` block of `template/specfold.yaml` and the kit's `specfold.yaml` that `parallel.max_changes` is personal, lives in `.specfold/local.yaml` and is set with `specfold parallel set --changes <n>`, with `# parallel:` and `#   max_changes: 1` commented out
+- [x] 13.1 Add a commented note after the `queue` block of `template/specfold.yaml` and the kit's `specfold.yaml` that `parallel.max_changes` is personal, lives in `.specfold/local.yaml` and is set with `specfold parallel set --changes <n>`, with `# parallel:` and `#   max_changes: 1` commented out
   - Done when: `grep -n "max_changes" template/specfold.yaml specfold.yaml` prints a commented line for each, and `npx vitest run test/repo.test.ts` passes in `tools/specfold`
-- [ ] 13.2 Name `parallel set --changes <n>` and `sf-parallel` in `template/README.md` and rewrite "Working in parallel" in `docs/workflow.md` for `sf-parallel`, the merge queue, `sf-integrate` and the `sf-run` fallback
+- [x] 13.2 Name `parallel set --changes <n>` and `sf-parallel` in `template/README.md` and rewrite "Working in parallel" in `docs/workflow.md` for `sf-parallel`, the merge queue, `sf-integrate` and the `sf-run` fallback
   - Done when: `grep -n "sf-parallel" template/README.md docs/workflow.md` prints a line for each
-- [ ] 13.3 Write `upgrade/notes/<version>.md` for the next minor version after the latest release in `.release-please-manifest.json` at apply time (0.10.0 when it still reads 0.9.0; add to an existing file): `wt new` now creates `feat/<change>` from the default branch and writes the claim into the worktree; old `<change>` branches keep working with `wt clean`, nothing to migrate
+- [x] 13.3 Write `upgrade/notes/<version>.md` for the next minor version after the latest release in `.release-please-manifest.json` at apply time (0.10.0 when it still reads 0.9.0; add to an existing file): `wt new` now creates `feat/<change>` from the default branch and writes the claim into the worktree; old `<change>` branches keep working with `wt clean`, nothing to migrate
   - Done when: the notes file holds that line and `node tools/specfold/release.mjs check` passes
 
 ## 14. Hooks follow the session's worktree
