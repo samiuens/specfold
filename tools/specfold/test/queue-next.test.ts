@@ -188,6 +188,35 @@ describe("next: the pick", () => {
     expect(inFlight(root, "x")).toBe("branch feat/x");
   });
 
+  /** A linked worktree `.claude/worktrees/<name>` of `root` on a new branch. */
+  function linked(root: string, name: string): string {
+    const dir = join(root, ".claude/worktrees", name);
+    git(root, "worktree", "add", "-q", "-b", `wt/${name}`, dir, "HEAD");
+    return dir;
+  }
+
+  // spec: specfold-queue#claim-in-a-change-worktree
+  it("resumes the claim written into a linked worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    const dir = linked(root, "a");
+    writeClaim(dir, CLAIM);
+    expect(pickNext(requireConfig(dir), dir, readClaim(dir))).toMatchObject({
+      action: "resume",
+      change: "a",
+    });
+  });
+
+  // spec: specfold-queue#main-checkout-holds-no-claim
+  it("runs b in the main checkout while a's claim lives in its worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    writeClaim(linked(root, "a"), CLAIM);
+    expect(readClaim(root)).toBeUndefined();
+    expect(pickNext(requireConfig(root), root, readClaim(root))).toMatchObject({
+      action: "run",
+      change: "b",
+    });
+  });
+
   it("gives none with no ready changes", () => {
     const root = repo(() => changeAs("p"));
     expect(pick(root)).toEqual({

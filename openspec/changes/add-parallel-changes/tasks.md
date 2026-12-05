@@ -25,7 +25,7 @@ agent: implementer
 
 - [x] 2.1 Add an exported `inFlight(root, change)` to `queue/next.ts` returning the local branch, else the remote branch, else the worktree folder `.claude/worktrees/<change>`, and use it in `pickNext` for the skip and the `none` reason
   - Done when: `npx vitest run test/queue-next.test.ts` in `tools/specfold` covers specfold-queue#change-worktree-exists and specfold-queue#only-change-in-a-worktree and still passes the existing branch scenarios, and `npm run check` passes
-- [ ] 2.2 Make `next` read `.specfold/run.json` only from the checkout it runs in, a linked worktree counting as its own, with tests that write the claim into a linked worktree by hand
+- [x] 2.2 Make `next` read `.specfold/run.json` only from the checkout it runs in, a linked worktree counting as its own, with tests that write the claim into a linked worktree by hand
   - Done when: `npx vitest run test/queue-next.test.ts` covers specfold-queue#claim-in-a-change-worktree and specfold-queue#main-checkout-holds-no-claim
 - [ ] 2.3 Make `inFlight` look for `.claude/worktrees/<change>` in the main checkout, the parent of the absolute `git rev-parse --git-common-dir`, with its own helper in `queue/next.ts` (Q44), as openspec/changes/add-parallel-changes/design.md "Worktrees of the main checkout (Q43, Q44)" describes
   - Done when: `npx vitest run test/queue-next.test.ts` covers specfold-queue#next-inside-a-linked-worktree and still passes every other `next` scenario, and `npm run check` passes
