@@ -53,7 +53,7 @@ agent: implementer
   - Done when: `npx vitest run test/wt.test.ts test/wt-plan.test.ts` covers specfold-wt#wt-new-inside-a-linked-worktree and still passes every other `wt` scenario, and `npm run check` passes
 - [x] 3.7 Make `wt clean` keep, with its reason, the worktree whose branch is the base ref (`--base <ref>`, else the default branch) and the worktree it runs from, and delete neither branch, without the guard alone making the exit 1, in `wt/worktrees.ts` (Q55, Q56), as openspec/changes/add-parallel-changes/design.md "`wt clean`, merged branches and `omp/task/*`" describes
   - Done when: `npx vitest run test/wt.test.ts` in `tools/specfold` covers specfold-wt#worktree-of-the-base-branch-kept, specfold-wt#current-worktree-kept and specfold-wt#only-guarded-worktrees-kept and still passes every other `wt clean` scenario, and `npm run check` passes
-- [ ] 3.8 Make `wt clean` without `--base` compare against `origin/HEAD`, else `origin/main`, as `wt new` resolves its start point, falling back to the local default branch when neither exists, in `wt/worktrees.ts` (Q58)
+- [x] 3.8 Make `wt clean` without `--base` compare against `origin/HEAD`, else `origin/main`, as `wt new` resolves its start point, falling back to the local default branch when neither exists, in `wt/worktrees.ts` (Q58)
   - Done when: `npx vitest run test/wt.test.ts` in `tools/specfold` covers specfold-wt#merged-into-the-origin-default-branch and still passes every other `wt clean` scenario, and `npm run check` passes
 
 ## 4. Packet base check and main-session groups

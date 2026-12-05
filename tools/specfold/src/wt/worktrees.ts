@@ -164,7 +164,7 @@ function notMerged(root: string, base: string, branch: string): string | undefin
   return `not merged into ${base}`;
 }
 
-/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (default branch by default), keeping the base's and the current worktree and lists the others. */
+/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (origin's default branch by default), keeping the base's and the current worktree and lists the others. */
 export function cleanWorktrees(root: string, ref?: string): Outcome {
   if (ref !== undefined && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
@@ -177,7 +177,7 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
     return rel !== "" && !rel.startsWith("..") && !rel.includes(sep);
   };
   const candidates = listWorktrees(root).filter(isCandidate);
-  const base = ref ?? defaultBranch(root, undefined);
+  const base = ref ?? localBase(root) ?? defaultBranch(root, undefined);
   const here = realpathSync(git(root, ["rev-parse", "--show-toplevel"]).trim());
   const lines: string[] = [];
   let ok = true;

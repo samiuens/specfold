@@ -261,6 +261,7 @@ describe("specfold wt", () => {
       },
       "feat: export (#1)",
     );
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
     const result = await run(["wt", "clean"], root);
     expect(result).toMatchObject({
       code: 0,
@@ -354,5 +355,20 @@ describe("specfold wt", () => {
       code: 0,
       stdout: "kept .claude/worktrees/add-export: current worktree\n",
     });
+  });
+
+  // spec: specfold-wt#merged-into-the-origin-default-branch
+  it("compares with origin/main when the local default branch lags", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    await run(["wt", "new", "add-export"], root);
+    const path = join(root, ".claude/worktrees/add-export");
+    commit(path, { "src/export.ts": "export const csv = 1;\n" }, "feat: export");
+    git(root, "update-ref", "refs/remotes/origin/main", "feat/add-export");
+    const result = await run(["wt", "clean"], root);
+    expect(result).toMatchObject({
+      code: 0,
+      stdout: "removed .claude/worktrees/add-export and branch feat/add-export\n",
+    });
+    expect(existsSync(path)).toBe(false);
   });
 });
