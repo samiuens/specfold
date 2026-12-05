@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { lockPath } from "../src/integrate/lock.ts";
 import { integrationBase, readQueue } from "../src/integrate/queue.ts";
 import { run, tempDir } from "./helpers.ts";
 
@@ -241,5 +242,98 @@ describe("integrate queue states", () => {
     const root = repo();
     finish(root, "a", "2026-02-01T00:00:00Z", { deps: ["b", "c"] });
     expect(queue(root)).toEqual(["a:waits:waits for b, c"]);
+  });
+});
+
+const lockText = (change: string, startedAt: string) =>
+  JSON.stringify({ host: "box", change, started_at: startedAt });
+const lastLine = (stdout: string) => stdout.trimEnd().split("\n").at(-1);
+
+describe("specfold integrate list", () => {
+  // spec: specfold-integrate#unknown-integrate-subcommand
+  it("names the three subcommands for an unknown one", async () => {
+    const result = await run(["integrate", "merge"], repo());
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/list.*lock.*unlock/);
+  });
+
+  // spec: specfold-integrate#outside-git
+  it("exits with 2 outside a git repository", async () => {
+    const root = tempDir();
+    writeFileSync(join(root, "specfold.yaml"), "types: [Decision]\n");
+    expect((await run(["integrate", "list"], root)).code).toBe(2);
+  });
+
+  // spec: specfold-integrate#no-base-to-compare-with
+  it("exits with 2 naming both bases when none exists", async () => {
+    const root = repo();
+    git(root, ["update-ref", "-d", "refs/remotes/origin/main"]);
+    const result = await run(["integrate", "list"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("origin/HEAD");
+    expect(result.stderr).toContain("origin/main");
+  });
+
+  // spec: specfold-integrate#empty-queue
+  it("prints an empty queue and a free lock", async () => {
+    expect(await run(["integrate", "list"], repo())).toEqual({
+      code: 0,
+      stdout: "no changes to integrate\nlock: free\n",
+      stderr: "",
+    });
+  });
+
+  // spec: specfold-integrate#lock-held-line
+  it("ends with the line of the lock holder", async () => {
+    const root = repo();
+    const at = new Date(Date.now() - 3600_000).toISOString();
+    writeFileSync(lockPath(root), lockText("a", at));
+    const result = await run(["integrate", "list"], root);
+    expect(result.code).toBe(0);
+    expect(lastLine(result.stdout)).toBe(`lock: held by a since ${at} on box`);
+  });
+
+  // spec: specfold-integrate#old-lock
+  it("marks an old lock stale in the lock line", async () => {
+    const root = repo();
+    writeFileSync(lockPath(root), lockText("a", new Date(Date.now() - 7 * 3600_000).toISOString()));
+    expect(lastLine((await run(["integrate", "list"], root)).stdout)).toMatch(/, stale$/);
+  });
+
+  // spec: specfold-integrate#malformed-lock-line
+  it("reports a malformed lock and still exits with 0", async () => {
+    const root = repo();
+    writeFileSync(lockPath(root), "not json");
+    const result = await run(["integrate", "list"], root);
+    expect(result.code).toBe(0);
+    expect(lastLine(result.stdout)).toBe("lock: malformed, stale");
+  });
+
+  // spec: specfold-integrate#start-time-not-a-date
+  it("reports a start time that is not a date as malformed", async () => {
+    const root = repo();
+    writeFileSync(lockPath(root), '{"host": "box", "change": "a", "started_at": "yesterday"}');
+    const result = await run(["integrate", "list"], root);
+    expect(result.code).toBe(0);
+    expect(lastLine(result.stdout)).toBe("lock: malformed, stale");
+  });
+
+  // spec: specfold-integrate#queue-as-json
+  it("prints the queue as JSON", async () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z");
+    const data = JSON.parse((await run(["integrate", "list", "--json"], root)).stdout);
+    expect(data.queue).toMatchObject([
+      { change: "a", branch: "feat/a", state: "ready", reason: "ready to integrate" },
+    ]);
+    expect(data.lock).toBeNull();
+  });
+
+  // spec: specfold-integrate#malformed-lock-as-json
+  it("prints a malformed lock as JSON", async () => {
+    const root = repo();
+    writeFileSync(lockPath(root), "not json");
+    const data = JSON.parse((await run(["integrate", "list", "--json"], root)).stdout);
+    expect(data.lock).toEqual({ change: null, host: null, started_at: null, stale: true, malformed: true });
   });
 });
