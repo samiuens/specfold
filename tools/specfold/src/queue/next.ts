@@ -1,8 +1,8 @@
 // The pick of `specfold next`: resume the claim, park a stale plan, or run the first ready change that can start.
 
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { gitSucceeds } from "../git.ts";
+import { dirname, join } from "node:path";
+import { git, gitSucceeds } from "../git.ts";
 import type { Config } from "../repo.ts";
 import { changeRows, readyOrder } from "../tasks/states.ts";
 import type { Claim } from "./claim.ts";
@@ -23,6 +23,15 @@ export function takenBranch(root: string, name: string): string | undefined {
   return undefined;
 }
 
+/** The main checkout: the parent of the absolute git common dir; `root` itself outside git. */
+function mainCheckout(root: string): string {
+  try {
+    return dirname(git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim());
+  } catch {
+    return root;
+  }
+}
+
 /**
  * What holds `change` in flight: its local branch, else its remote branch, else the folder
  * `.claude/worktrees/<change>` of the main checkout; undefined when none exists.
@@ -31,7 +40,7 @@ export function inFlight(root: string, change: string): string | undefined {
   const branch = takenBranch(root, `feat/${change}`);
   if (branch) return `branch ${branch}`;
   const folder = join(".claude", "worktrees", change);
-  return existsSync(join(root, folder)) ? `worktree ${folder}` : undefined;
+  return existsSync(join(mainCheckout(root), folder)) ? `worktree ${folder}` : undefined;
 }
 
 /**
