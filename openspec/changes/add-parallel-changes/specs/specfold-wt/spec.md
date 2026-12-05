@@ -60,7 +60,7 @@ The CLI SHALL provide `specfold wt plan [--ready] | new <change> | setup | clean
 - **THEN** the command exits with 1, and no branch or worktree is created
 
 ### Requirement: Worktree clean
-`wt clean` SHALL remove each worktree under `.claude/worktrees/` that has no uncommitted or untracked changes and whose branch is merged into the default branch, or into `<ref>` when `--base <ref>` is given, delete that branch, and list every other worktree there with the reason it was kept. An unknown `<ref>` SHALL exit with 2 and remove nothing. It SHALL never force a removal.
+`wt clean` SHALL remove each worktree under `.claude/worktrees/` that has no uncommitted or untracked changes and whose branch is merged into the default branch (`origin/HEAD`, else `origin/main`, else the local default branch), or into `<ref>` when `--base <ref>` is given, delete that branch, and list every other worktree there with the reason it was kept. An unknown `<ref>` SHALL exit with 2 and remove nothing. It SHALL never force a removal.
 
 #### Scenario: Merged and unmerged
 - **WHEN** `.claude/worktrees/` holds a clean worktree whose branch is merged and one with uncommitted changes
@@ -69,6 +69,10 @@ The CLI SHALL provide `specfold wt plan [--ready] | new <change> | setup | clean
 #### Scenario: Merged into the change branch
 - **WHEN** `wt clean --base add-exports` runs and a clean worktree's branch is merged into `add-exports` but not into the default branch
 - **THEN** that worktree is removed with its branch
+
+#### Scenario: Merged into the origin default branch
+- **WHEN** `origin/HEAD` does not exist, `.claude/worktrees/add-export/` is clean on `feat/add-export`, which is merged into `origin/main` but not into the local `main`, and `wt clean` runs
+- **THEN** that worktree is removed with branch `feat/add-export`
 
 #### Scenario: Unknown base
 - **WHEN** `wt clean --base no-such-branch` runs
