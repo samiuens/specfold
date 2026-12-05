@@ -311,7 +311,7 @@ scenarios: []
 agent: main-session
 ```
 
-- [ ] 21.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
+- [x] 21.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
   - Done when: the copy's default branch holds the three archived changes in order, `git worktree list` shows only the main checkout, and `integrate list` prints `no changes to integrate` and `lock: free`
 - [ ] 21.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
   - Done when: the README holds those sections and `grep -n "runs/parallel" examples/README.md` prints a line
