@@ -188,6 +188,16 @@ describe("lookup: command", () => {
     expect(result.stdout).toBe(`${OLD_LINE} superseded by knowledge/decisions/new-checkout.md\n`);
   });
 
+  it("drops a #fragment from the replacement path", async () => {
+    const repo = tempDir("valid");
+    concept(repo, "decisions/old-checkout.md", `${OLD}\nsuperseded_by: /decisions/new-checkout.md#why`);
+    concept(repo, "decisions/new-checkout.md", NEW);
+    const text = await run(["lookup", "old", "checkout"], repo);
+    expect(text.stdout).toBe(`${OLD_LINE} superseded by knowledge/decisions/new-checkout.md\n`);
+    const json = JSON.parse((await run(["lookup", "old", "checkout", "--json"], repo)).stdout);
+    expect(json.results[0].superseded_by).toBe("knowledge/decisions/new-checkout.md");
+  });
+
   // spec: specfold-lookup#unresolvable-replacement
   it("omits a replacement that does not exist", async () => {
     const repo = tempDir("valid");
