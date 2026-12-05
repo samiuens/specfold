@@ -337,7 +337,7 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 23.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
+- [x] 23.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0
 - [ ] 23.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
   - Done when: `node scripts/specfold.mjs validate` exits 0
