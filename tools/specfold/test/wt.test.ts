@@ -30,10 +30,20 @@ afterEach(() => {
 
 describe("specfold wt", () => {
   // spec: specfold-wt#unknown-subcommand
-  it("names the four subcommands for an unknown one", async () => {
+  it("names the five subcommands for an unknown one", async () => {
     const result = await run(["wt", "merge"], gateRepo());
     expect(result.code).toBe(2);
-    expect(result.stderr).toContain("unknown wt subcommand 'merge': plan, new, setup or clean");
+    expect(result.stderr).toContain("unknown wt subcommand 'merge': plan, new, claim, setup or clean");
+  });
+
+  // spec: specfold-wt#resume-outside-claim
+  it("exits with 2 for --resume outside claim and creates nothing", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    const result = await run(["wt", "new", "add-export", "--resume"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--resume works only with wt claim");
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
   });
 
   // spec: specfold-wt#ready-outside-plan
