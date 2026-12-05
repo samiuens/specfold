@@ -145,11 +145,11 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 10.1 Write `template/.claude/agents/change-runner.md` after openspec/changes/add-parallel-changes/design.md "Agent layer" and "Change runner contract": `model: opus`, `effort: high`, `maxTurns: 200`, a description naming the input prompt and the four final words, `skills: [sf-apply]`, no `isolation`, tools `Agent(implementer, verifier, knowledge-curator, spec-writer)`, `EnterWorktree` and the rest, the implementer's `claude-no-push` PreToolUse hook, `EnterWorktree` first, sf-run's unattended rules, verify without archive, integrate mode (rebase, regeneration, re-verify, one fix round then park, the outward checks of `push`, `open-pr`, the merge method and force-push before archive (Q34), archive, sync), parks through `questions add`, final messages with the contract's fields
+- [x] 10.1 Write `template/.claude/agents/change-runner.md` after openspec/changes/add-parallel-changes/design.md "Agent layer" and "Change runner contract": `model: opus`, `effort: high`, `maxTurns: 200`, a description naming the input prompt and the four final words, `skills: [sf-apply]`, no `isolation`, tools `Agent(implementer, verifier, knowledge-curator, spec-writer)`, `EnterWorktree` and the rest, the implementer's `claude-no-push` PreToolUse hook, `EnterWorktree` first, sf-run's unattended rules, verify without archive, integrate mode (rebase, regeneration, re-verify, one fix round then park, the outward checks of `push`, `open-pr`, the merge method and force-push before archive (Q34), archive, sync), parks through `questions add`, final messages with the contract's fields
   - Done when: `grep -c "isolation" template/.claude/agents/change-runner.md` prints 0, `grep -nE "^tools:.*Agent\(implementer, verifier, knowledge-curator, spec-writer\)" template/.claude/agents/change-runner.md` prints a line, `grep -c "EnterWorktree"` prints at least 2, `grep -n` finds each of `claude-no-push`, `rebase --abort`, `open-pr`, `merge-pr` and `force-push`, and each of `DONE`, `PARKED`, `FAILED` and `TAKEN` is found by `grep -w` in the file
-- [ ] 10.2 Check that every other role keeps `Agent` out of its tools (the planner keeps only `Agent(plan-critic)`), and fix any that does not
+- [x] 10.2 Check that every other role keeps `Agent` out of its tools (the planner keeps only `Agent(plan-critic)`), and fix any that does not
   - Done when: `grep -L "Agent" template/.claude/agents/{knowledge-curator,plan-critic,scout,spec-writer,verifier}.md` lists all five and `grep -n "disallowedTools: Agent" template/.claude/agents/implementer.md` prints a line
-- [ ] 10.3 Copy the roles to the kit's `.claude/agents/`
+- [x] 10.3 Copy the roles to the kit's `.claude/agents/`
   - Done when: `diff -r template/.claude/agents .claude/agents` prints nothing
 
 ## 11. Orchestrator and integrate skills
