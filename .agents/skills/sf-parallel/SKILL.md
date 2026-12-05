@@ -5,7 +5,7 @@ description: Run several ready changes at once, each in its own git worktree und
 
 # sf-parallel
 
-Use this to work several ready changes at once. One orchestrator session (this one) drives the slots; each change gets its own worktree and a background `change-runner`. Finished changes go through the merge queue one after another. This skill never edits files itself.
+Use this to work several ready changes at once. One orchestrator session (this one) drives the slots; each change gets a background `change-runner` that claims its own agent worktree. Finished changes go through the merge queue one after another. This skill never edits files itself.
 
 Contract fields (input prompt, final messages) are in the change `add-parallel-changes`, design.md, "Change runner contract". Runners always work under `sf-run`'s unattended rules: they park, never ask.
 
@@ -22,14 +22,14 @@ Once at the start:
 
 1. `git fetch origin`.
 2. `node scripts/specfold.mjs wt plan --ready --json` lists changes in queue order: dependencies first, then the order they finished. The slot count is `parallel show`'s, which keeps one implementer for each runner.
-3. For each free slot and next change: `node scripts/specfold.mjs wt new <change>`. When it refuses because the branch or folder is taken, take the next change; any other refusal stops the run.
-4. Start a `change-runner` in the background with exactly these lines:
+3. For each free slot and next change, create no worktree: the runner claims its own. When `feat/<change>` already exists (a restart), find the stale agent worktree holding it with `git worktree list` and remove it with `git worktree remove`, never forced. A dirty one is kept untouched: report the change like `FAILED` with the dirty path, start no runner for it and take the next change.
+4. Start a `change-runner` in the background with exactly these lines, adding `resume: yes` only after such a restart:
 
 ```
 change: <change>
 mode: apply
-worktree: .claude/worktrees/<change>
 base: origin/<default>
+resume: yes
 ```
 
 5. Refill free slots after every return.
@@ -40,8 +40,9 @@ Read each final message (first line `DONE`, `PARKED`, `FAILED` or `TAKEN`):
 
 - `DONE` in apply mode: the change is verified and waits for the merge queue.
 - `PARKED`: unattended, leave it parked. Attended, ask its questions live with `sf-questions`, then resume the runner with `SendMessage` and `answered: <question ids>`.
-- `FAILED` or `TAKEN`: report it and keep its worktree; never force anything.
-- A runner that hit its turn limit is resumed with `SendMessage`. After an orchestrator restart a fresh `change-runner` gets the prompt and enters the existing worktree.
+- `TAKEN`: the branch was taken; report it, free the slot and take the next change.
+- `FAILED`: report it and keep its worktree; never force anything.
+- A runner that hit its turn limit is resumed with `SendMessage`. After an orchestrator restart a fresh `change-runner` gets the prompt with `resume: yes`, as in Slots step 3.
 
 Attended, run `sf-sync`'s retro yourself for each change that merged. Unattended, log it as skipped: `node scripts/specfold.mjs log add --kind Retro "<change>: retro skipped (unattended)"`.
 
@@ -51,7 +52,7 @@ One change at a time:
 
 1. `node scripts/specfold.mjs integrate list --json`; take the first `ready`. None: wait for runners, or finish.
 2. `node scripts/specfold.mjs integrate lock <change>`, then `git fetch origin`.
-3. Resume the change's runner with `SendMessage` and the same four lines with `mode: integrate`. It rebases, regenerates, re-verifies (one fix round), runs the outward checks before archive, archives and syncs.
+3. Resume the change's runner with `SendMessage` and the same three lines with `mode: integrate`. It rebases, regenerates, re-verifies (one fix round), runs the outward checks before archive, archives and syncs.
 4. `PARKED` with category `permissions`: a check of `push`, `open-pr`, the merge method or force-push failed. Attended, ask live per the permission the question names, then resume. Unattended, it stays parked. Then `integrate unlock <change>` and the next `ready` change.
 5. `DONE`: push only now, `git push -u origin feat/<change>`, with `--force-with-lease` only when it reported `force_push: needed`. Then `gh pr create --base <default> --head feat/<change>` as `sf-run` does.
 6. `merge-pr` `allow`: `gh pr checks <pr> --watch --fail-fast`, then `gh pr merge <pr>` with the reported `merge_method`, adding `--delete-branch` only when `delete-remote-branch` is `allow`. Otherwise leave the PR open: the change stays `integrated`, and `sf-integrate` merges it later.
