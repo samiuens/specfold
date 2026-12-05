@@ -5,7 +5,7 @@ description: Why worktrees get their own commands, how wt plan batches changes, 
 status: draft
 spec: openspec/specs/specfold-wt/spec.md
 resource: ../../openspec/specs/specfold-wt/spec.md
-change: 2026-10-28-fix-parallel-run-findings
+change: 2026-12-05-add-parallel-changes
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:05+01:00 }
 sources:
   - id: proposal-2026-10-28-add-specfold-wt
@@ -14,6 +14,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-10-28-add-specfold-wt/design.md
   - id: proposal-2026-10-28-fix-parallel-run-findings
     resource: ../../openspec/changes/archive/2026-10-28-fix-parallel-run-findings/proposal.md
+  - id: proposal-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/proposal.md
+  - id: design-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
 ---
 
 # Why

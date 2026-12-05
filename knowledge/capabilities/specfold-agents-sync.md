@@ -5,7 +5,7 @@ description: Why skills live once in .agents/skills and are linked into tool fol
 status: draft
 spec: openspec/specs/specfold-agents-sync/spec.md
 resource: ../../openspec/specs/specfold-agents-sync/spec.md
-change: 2026-11-15-add-omp-support
+change: 2026-12-05-add-parallel-changes
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:05+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-agents-sync
@@ -16,6 +16,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-15-add-omp-support/proposal.md
   - id: design-2026-11-15-add-omp-support
     resource: ../../openspec/changes/archive/2026-11-15-add-omp-support/design.md
+  - id: proposal-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/proposal.md
+  - id: design-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
 ---
 
 # Why
