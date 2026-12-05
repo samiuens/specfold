@@ -51,9 +51,9 @@ var require_identity = __commonJS({
     var NODE_TYPE = /* @__PURE__ */ Symbol.for("yaml.node.type");
     var isAlias = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === ALIAS;
     var isDocument = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === DOC;
-    var isMap10 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === MAP;
+    var isMap11 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === MAP;
     var isPair = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === PAIR;
-    var isScalar4 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SCALAR;
+    var isScalar5 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SCALAR;
     var isSeq4 = (node) => !!node && typeof node === "object" && node[NODE_TYPE] === SEQ;
     function isCollection2(node) {
       if (node && typeof node === "object")
@@ -75,7 +75,7 @@ var require_identity = __commonJS({
         }
       return false;
     }
-    var hasAnchor = (node) => (isScalar4(node) || isCollection2(node)) && !!node.anchor;
+    var hasAnchor = (node) => (isScalar5(node) || isCollection2(node)) && !!node.anchor;
     exports.ALIAS = ALIAS;
     exports.DOC = DOC;
     exports.MAP = MAP;
@@ -87,10 +87,10 @@ var require_identity = __commonJS({
     exports.isAlias = isAlias;
     exports.isCollection = isCollection2;
     exports.isDocument = isDocument;
-    exports.isMap = isMap10;
+    exports.isMap = isMap11;
     exports.isNode = isNode;
     exports.isPair = isPair;
-    exports.isScalar = isScalar4;
+    exports.isScalar = isScalar5;
     exports.isSeq = isSeq4;
   }
 });
@@ -4001,10 +4001,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep: sep24, value } = collItem;
+        const { start, key, sep: sep25, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep24?.[0],
+          next: key ?? sep25?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -4018,7 +4018,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep24) {
+          if (!keyProps.anchor && !keyProps.tag && !sep25) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map.comment)
@@ -4042,7 +4042,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep24 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep25 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -4058,7 +4058,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep24, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep25, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -4149,7 +4149,7 @@ var require_resolve_end = __commonJS({
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep24 = "";
+        let sep25 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -4163,13 +4163,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep24 + cb;
-              sep24 = "";
+                comment += sep25 + cb;
+              sep25 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep24 += source;
+                sep25 += source;
               hasSpace = true;
               break;
             default:
@@ -4199,9 +4199,9 @@ var require_resolve_flow_collection = __commonJS({
     var blockMsg = "Block collections are not allowed within flow collections";
     var isBlock = (token) => token && (token.type === "block-map" || token.type === "block-seq");
     function resolveFlowCollection({ composeNode, composeEmptyNode }, ctx, fc, onError, tag) {
-      const isMap10 = fc.start.source === "{";
-      const fcName = isMap10 ? "flow map" : "flow sequence";
-      const NodeClass = tag?.nodeClass ?? (isMap10 ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
+      const isMap11 = fc.start.source === "{";
+      const fcName = isMap11 ? "flow map" : "flow sequence";
+      const NodeClass = tag?.nodeClass ?? (isMap11 ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
       const coll = new NodeClass(ctx.schema);
       coll.flow = true;
       const atRoot = ctx.atRoot;
@@ -4212,18 +4212,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep: sep24, value } = collItem;
+        const { start, key, sep: sep25, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep24?.[0],
+          next: key ?? sep25?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep24 && !value) {
+          if (!props.anchor && !props.tag && !sep25 && !value) {
             if (i === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i < fc.items.length - 1)
@@ -4237,7 +4237,7 @@ var require_resolve_flow_collection = __commonJS({
             offset = props.end;
             continue;
           }
-          if (!isMap10 && ctx.options.strict && utilContainsNewline.containsNewline(key))
+          if (!isMap11 && ctx.options.strict && utilContainsNewline.containsNewline(key))
             onError(
               key,
               // checked by containsNewline()
@@ -4277,8 +4277,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap10 && !sep24 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep24, null, props, onError);
+        if (!isMap11 && !sep25 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep25, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -4290,7 +4290,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep24 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep25 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -4300,9 +4300,9 @@ var require_resolve_flow_collection = __commonJS({
             startOnNewline: false
           });
           if (valueProps.found) {
-            if (!isMap10 && !props.found && ctx.options.strict) {
-              if (sep24)
-                for (const st of sep24) {
+            if (!isMap11 && !props.found && ctx.options.strict) {
+              if (sep25)
+                for (const st of sep25) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -4319,7 +4319,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep24, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep25, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -4332,7 +4332,7 @@ var require_resolve_flow_collection = __commonJS({
           const pair = new Pair.Pair(keyNode, valueNode);
           if (ctx.options.keepSourceTokens)
             pair.srcToken = collItem;
-          if (isMap10) {
+          if (isMap11) {
             const map = coll;
             if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
               onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
@@ -4348,7 +4348,7 @@ var require_resolve_flow_collection = __commonJS({
           offset = valueNode ? valueNode.range[2] : valueProps.end;
         }
       }
-      const expectedEnd = isMap10 ? "}" : "]";
+      const expectedEnd = isMap11 ? "}" : "]";
       const [ce, ...ee] = fc.end;
       let cePos = offset;
       if (ce?.source === expectedEnd)
@@ -4499,7 +4499,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i + 1;
       }
       let value = "";
-      let sep24 = "";
+      let sep25 = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
         value += lines3[i][0].slice(trimIndent) + "\n";
@@ -4516,24 +4516,24 @@ var require_resolve_block_scalar = __commonJS({
           indent = "";
         }
         if (type === Scalar4.Scalar.BLOCK_LITERAL) {
-          value += sep24 + indent.slice(trimIndent) + content;
-          sep24 = "\n";
+          value += sep25 + indent.slice(trimIndent) + content;
+          sep25 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
-          if (sep24 === " ")
-            sep24 = "\n";
-          else if (!prevMoreIndented && sep24 === "\n")
-            sep24 = "\n\n";
-          value += sep24 + indent.slice(trimIndent) + content;
-          sep24 = "\n";
+          if (sep25 === " ")
+            sep25 = "\n";
+          else if (!prevMoreIndented && sep25 === "\n")
+            sep25 = "\n\n";
+          value += sep25 + indent.slice(trimIndent) + content;
+          sep25 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep24 === "\n")
+          if (sep25 === "\n")
             value += "\n";
           else
-            sep24 = "\n";
+            sep25 = "\n";
         } else {
-          value += sep24 + content;
-          sep24 = " ";
+          value += sep25 + content;
+          sep25 = " ";
           prevMoreIndented = false;
         }
       }
@@ -4716,25 +4716,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match[1].replace(trimEnd, "");
-      let sep24 = " ";
+      let sep25 = " ";
       let pos = line2.lastIndex;
       while (match = line2.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep24 === "\n")
-            res += sep24;
+          if (sep25 === "\n")
+            res += sep25;
           else
-            sep24 = "\n";
+            sep25 = "\n";
         } else {
-          res += sep24 + lm;
-          sep24 = " ";
+          res += sep25 + lm;
+          sep25 = " ";
         }
         pos = line2.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match = last.exec(source);
-      return res + sep24 + (match?.[1] ?? "");
+      return res + sep25 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -5544,14 +5544,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep: sep24, value }) {
+    function stringifyItem({ start, key, sep: sep25, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep24)
-        for (const st of sep24)
+      if (sep25)
+        for (const st of sep25)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -5635,7 +5635,7 @@ var require_cst = __commonJS({
     var FLOW_END = "";
     var SCALAR = "";
     var isCollection2 = (token) => !!token && "items" in token;
-    var isScalar4 = (token) => !!token && (token.type === "scalar" || token.type === "single-quoted-scalar" || token.type === "double-quoted-scalar" || token.type === "block-scalar");
+    var isScalar5 = (token) => !!token && (token.type === "scalar" || token.type === "single-quoted-scalar" || token.type === "double-quoted-scalar" || token.type === "block-scalar");
     function prettyToken(token) {
       switch (token) {
         case BOM:
@@ -5719,7 +5719,7 @@ var require_cst = __commonJS({
     exports.FLOW_END = FLOW_END;
     exports.SCALAR = SCALAR;
     exports.isCollection = isCollection2;
-    exports.isScalar = isScalar4;
+    exports.isScalar = isScalar5;
     exports.prettyToken = prettyToken;
     exports.tokenType = tokenType;
   }
@@ -6718,18 +6718,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep24;
+          let sep25;
           if (scalar2.end) {
-            sep24 = scalar2.end;
-            sep24.push(this.sourceToken);
+            sep25 = scalar2.end;
+            sep25.push(this.sourceToken);
             delete scalar2.end;
           } else
-            sep24 = [this.sourceToken];
+            sep25 = [this.sourceToken];
           const map = {
             type: "block-map",
             offset: scalar2.offset,
             indent: scalar2.indent,
-            items: [{ start, key: scalar2, sep: sep24 }]
+            items: [{ start, key: scalar2, sep: sep25 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
@@ -6882,15 +6882,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep24 = it.sep;
-                  sep24.push(this.sourceToken);
+                  const sep25 = it.sep;
+                  sep25.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep: sep24 }]
+                    items: [{ start: start2, key, sep: sep25 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -7084,13 +7084,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep24 = fc.end.splice(1, fc.end.length);
-            sep24.push(this.sourceToken);
+            const sep25 = fc.end.splice(1, fc.end.length);
+            sep25.push(this.sourceToken);
             const map = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep: sep24 }]
+              items: [{ start, key: fc, sep: sep25 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map;
@@ -7249,7 +7249,7 @@ var require_public_api = __commonJS({
         return docs;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument12(source, options = {}) {
+    function parseDocument13(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
@@ -7275,7 +7275,7 @@ var require_public_api = __commonJS({
       } else if (options === void 0 && reviver && typeof reviver === "object") {
         options = reviver;
       }
-      const doc = parseDocument12(src, options);
+      const doc = parseDocument13(src, options);
       if (!doc)
         return null;
       doc.warnings.forEach((warning) => log.warn(doc.options.logLevel, warning));
@@ -7311,7 +7311,7 @@ var require_public_api = __commonJS({
     }
     exports.parse = parse18;
     exports.parseAllDocuments = parseAllDocuments;
-    exports.parseDocument = parseDocument12;
+    exports.parseDocument = parseDocument13;
     exports.stringify = stringify2;
   }
 });
@@ -8322,19 +8322,19 @@ import { dirname as dirname2, join as join6, resolve as resolve2 } from "node:pa
 var isRecord2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var baseName = (rel) => rel.slice(rel.lastIndexOf("/") + 1);
 var isConcept = (rel) => !RESERVED.has(baseName(rel));
-var okf1 = (file) => {
+var okf1 = (file, ctx) => {
   if (!isConcept(file.rel)) return [];
-  const finding3 = (message, line2) => [
+  const finding3 = (message, line2, severity = "error") => [
     {
       rule: "OKF-1",
-      severity: "error",
+      severity,
       path: file.rel,
       line: line2,
       message,
       fix: "start the file with a YAML frontmatter block between --- lines"
     }
   ];
-  if (!file.hasFrontmatter) return finding3("missing YAML frontmatter", 1);
+  if (!file.hasFrontmatter) return finding3("missing YAML frontmatter", 1, ctx.okfOnly ? "warning" : "error");
   if (file.frontmatterError) {
     return finding3(
       `frontmatter is not valid YAML: ${file.frontmatterError.message}`,
@@ -8344,14 +8344,14 @@ var okf1 = (file) => {
   if (!isRecord2(file.frontmatter?.data)) return finding3("frontmatter is not a mapping", 1);
   return [];
 };
-var okf2 = (file) => {
+var okf2 = (file, ctx) => {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord2(data)) return [];
   if (typeof data.type === "string" && data.type.trim() !== "") return [];
   return [
     {
       rule: "OKF-2",
-      severity: "error",
+      severity: ctx.okfOnly ? "warning" : "error",
       path: file.rel,
       line: file.frontmatter?.lineOf("type") ?? 1,
       message: "frontmatter has no non-empty 'type'",
@@ -8371,6 +8371,8 @@ function isCalendarDate(text3) {
   const date = /* @__PURE__ */ new Date(`${text3}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text3;
 }
+var ROOT_INDEX_KEYS = ["okf_version", "title", "description", "license"];
+var ROOT_KEYS = `${ROOT_INDEX_KEYS.join(", ")} and keys starting with 'x-'`;
 var okf3Index = (file) => {
   if (baseName(file.rel) !== "index.md" || !file.hasFrontmatter) return [];
   if (file.rel !== "index.md") {
@@ -8379,7 +8381,7 @@ var okf3Index = (file) => {
         file,
         1,
         "folder index has frontmatter",
-        "remove the frontmatter; only the bundle-root index may carry okf_version"
+        "remove the frontmatter; only the bundle-root index may carry bundle metadata"
       )
     ];
   }
@@ -8390,16 +8392,16 @@ var okf3Index = (file) => {
         file,
         1,
         "root index frontmatter is not a mapping",
-        `keep only 'okf_version: "0.2"' in the frontmatter`
+        `make the frontmatter a mapping of ${ROOT_KEYS}`
       )
     ];
   }
-  return Object.keys(data).filter((key) => key !== "okf_version").map(
+  return Object.keys(data).filter((key) => !ROOT_INDEX_KEYS.includes(key) && !key.startsWith("x-")).map(
     (key) => okf3(
       file,
       file.frontmatter?.lineOf(key) ?? 1,
       `root index frontmatter has '${key}'`,
-      `remove '${key}'; only okf_version is allowed`
+      `remove '${key}'; allowed are ${ROOT_KEYS}`
     )
   );
 };
@@ -9670,7 +9672,7 @@ async function main(argv, io) {
       return name === void 0 ? 2 : 0;
     }
     if (name === "--version" || name === "-v") {
-      io.stdout(`${"0.8.0"}
+      io.stdout(`${"0.9.0"}
 `);
       return 0;
     }
@@ -9688,7 +9690,7 @@ async function main(argv, io) {
       throw new UsageError(error.message);
     }
     const values = parsed.values;
-    if (writes(name, parsed.positionals, values)) refuseSkew(io.cwd, "0.8.0");
+    if (writes(name, parsed.positionals, values)) refuseSkew(io.cwd, "0.9.0");
     return await command.run({ io, values, positionals: parsed.positionals });
   } catch (error) {
     if (error instanceof UsageError) {
@@ -9832,12 +9834,62 @@ function parseLatitude(section2) {
 }
 
 // src/validate/profile.ts
-import { existsSync as existsSync9 } from "node:fs";
+import { existsSync as existsSync9, statSync as statSync4 } from "node:fs";
 import { dirname as dirname5, join as join11, relative as relative2, sep as sep2 } from "node:path";
+
+// src/okf-values.ts
+function isRecord5(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isAbsent(value) {
+  return value === null || value === "" || Array.isArray(value) && value.length === 0;
+}
+function withoutAbsent(data) {
+  return Object.fromEntries(Object.entries(data).filter(([, value]) => !isAbsent(value)));
+}
+function isActor(by) {
+  if (typeof by !== "string") return false;
+  return /^[^/\s:]+\/\S+$/.test(by) || /^[a-z]+:\S+$/.test(by);
+}
+var DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+var DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function validDate(y, m, d) {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+function parseInstant(value, options = {}) {
+  if (typeof value !== "string") return void 0;
+  const date = DATE.exec(value);
+  if (date) {
+    const [y2, mo2, d2] = date.slice(1).map(Number);
+    return options.dateOnly && validDate(y2, mo2, d2) ? Date.UTC(y2, mo2 - 1, d2) : void 0;
+  }
+  const m = DATE_TIME.exec(value);
+  if (!m) return void 0;
+  const [y, mo, d, h, mi, s] = m.slice(1, 7).map((part) => part === void 0 ? 0 : Number(part));
+  if (!validDate(y, mo, d) || h > 23 || mi > 59 || s > 59) return void 0;
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? void 0 : ms;
+}
+function currentHumanVerification(data) {
+  const generated = isRecord5(data.generated) ? data.generated : void 0;
+  const generatedAt = parseInstant(generated?.at);
+  const raw = data.verified;
+  const events = Array.isArray(raw) ? raw : raw === void 0 ? [] : [raw];
+  return events.some((event) => {
+    if (!isRecord5(event)) return false;
+    if (typeof event.by !== "string" || !event.by.startsWith("human:")) return false;
+    const at = parseInstant(event.at);
+    if (at === void 0) return false;
+    return generatedAt === void 0 || at >= generatedAt;
+  });
+}
+
+// src/validate/profile.ts
 function conceptData(file) {
   const data = file.frontmatter?.data;
   if (!isConcept(file.rel) || !isRecord2(data)) return void 0;
-  return typeof data.type === "string" && data.type.trim() !== "" ? data : void 0;
+  return typeof data.type === "string" && data.type.trim() !== "" ? withoutAbsent(data) : void 0;
 }
 function finding(rule, file, key, message, fix) {
   return {
@@ -9914,7 +9966,6 @@ var p3 = (file) => {
     )
   ];
 };
-var ACTOR = /^(?:human:\S+|process:\S+|[^\s/:]+\/\S+)$/;
 var p4 = (file) => {
   const data = conceptData(file);
   if (!data) return [];
@@ -9943,14 +9994,14 @@ var p4 = (file) => {
       );
       return;
     }
-    if (typeof value.by !== "string" || !ACTOR.test(value.by)) {
+    if (typeof value.by !== "string" || !isActor(value.by)) {
       findings.push(
         finding(
           "P4",
           file,
           key,
           `actor '${String(value.by)}' in '${key}' is malformed`,
-          "use '<producer>/<version>', 'human:<id>' or 'process:<id>'"
+          "use '<producer>/<version>' or '<scheme>:<id>', for example 'human:ada'"
         )
       );
     }
@@ -9962,37 +10013,42 @@ var p4 = (file) => {
   }
   return findings;
 };
-var TIMESTAMP = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 function isTimestamp(value) {
-  if (typeof value !== "string") return false;
-  const match = TIMESTAMP.exec(value);
-  return match !== null && !Number.isNaN(Date.parse(value)) && (/* @__PURE__ */ new Date(`${match[1]}T00:00:00Z`)).toISOString().startsWith(match[1] ?? "");
+  return parseInstant(value) !== void 0;
 }
+var DATE_TIME_FORM = "an ISO 8601 date-time with offset, like 2026-10-26T10:00:00Z";
+var DATE_OR_TIME_FORM = "an ISO 8601 date-time with offset or a date (YYYY-MM-DD)";
 var p5 = (file) => {
   const data = conceptData(file);
   if (!data) return [];
   const checks = [];
-  if (isRecord2(data.generated))
-    checks.push({ key: "generated", label: "generated.at", value: data.generated.at });
+  const add2 = (key, label2, value, dateOnly) => {
+    if (value !== void 0) checks.push({ key, label: label2, value, dateOnly });
+  };
+  if (isRecord2(data.generated)) add2("generated", "generated.at", data.generated.at, false);
   const verified = Array.isArray(data.verified) ? data.verified : data.verified === void 0 ? [] : [data.verified];
-  for (const v of verified)
-    if (isRecord2(v)) checks.push({ key: "verified", label: "verified.at", value: v.at });
-  if (data.stale_after !== void 0)
-    checks.push({ key: "stale_after", label: "stale_after", value: data.stale_after });
+  for (const v of verified) if (isRecord2(v)) add2("verified", "verified[].at", v.at, false);
+  add2("stale_after", "stale_after", data.stale_after, true);
+  const window = (key, label2, value) => {
+    if (!isRecord2(value)) return;
+    add2(key, `${label2}.from`, value.from, true);
+    add2(key, `${label2}.to`, value.to, true);
+  };
+  window("usage_window", "usage_window", data.usage_window);
   if (Array.isArray(data.sources)) {
     for (const s of data.sources) {
-      if (isRecord2(s) && s.last_modified !== void 0) {
-        checks.push({ key: "sources", label: "sources.last_modified", value: s.last_modified });
-      }
+      if (!isRecord2(s)) continue;
+      add2("sources", "sources[].last_modified", s.last_modified, true);
+      window("sources", "sources[].usage_window", s.usage_window);
     }
   }
-  return checks.filter((c) => c.value !== void 0 && !isTimestamp(c.value)).map(
+  return checks.filter((c) => parseInstant(c.value, { dateOnly: c.dateOnly }) === void 0).map(
     (c) => finding(
       "P5",
       file,
       c.key,
-      `${c.label} '${String(c.value)}' is not an ISO 8601 date-time with offset`,
-      "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00"
+      `${c.label} '${String(c.value)}' is not ${c.dateOnly ? DATE_OR_TIME_FORM : DATE_TIME_FORM}`,
+      c.dateOnly ? "write it like 2026-10-26, 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00" : "write it like 2026-10-26T10:00:00Z or 2026-10-26T10:00:00+01:00; a plain date is not enough here"
     )
   );
 };
@@ -10000,11 +10056,12 @@ var p6 = (file) => {
   const data = conceptData(file);
   if (!data) return [];
   if (data.sources === void 0) {
+    const raw = file.frontmatter?.data;
     return data.type === "Decision" ? [
       finding(
         "P6",
         file,
-        null,
+        isRecord2(raw) && raw.sources !== void 0 ? "sources" : null,
         "a Decision needs 'sources'",
         "add 'sources' with at least one { id, resource } entry"
       )
@@ -10256,6 +10313,43 @@ function resolveInBundle(bundleRoot, fromRel, target) {
   const rel = relative2(bundleRoot, abs);
   return rel.startsWith("..") ? void 0 : abs;
 }
+var p15 = (file, ctx) => {
+  const data = conceptData(file);
+  if (!data || data.superseded_by === void 0) return [];
+  const fail = (message, fix) => [finding("P15", file, "superseded_by", message, fix)];
+  const value = data.superseded_by;
+  const pathFix = "point 'superseded_by' at one replacement concept, e.g. /decisions/new.md";
+  if (typeof value !== "string") {
+    return fail("'superseded_by' must be a single path, not a list or mapping", pathFix);
+  }
+  const abs = resolveInBundle(ctx.bundleRoot, file.rel, value);
+  if (!abs) return fail(`superseded_by '${value}' is not a path inside the bundle`, pathFix);
+  if (abs === join11(ctx.bundleRoot, file.rel)) {
+    return fail("a concept cannot be superseded by itself", "name the replacement concept instead");
+  }
+  if (!existsSync9(abs)) return fail(`superseded_by '${value}' does not exist`, pathFix);
+  if (!statSync4(abs).isFile()) {
+    return fail(
+      `superseded_by '${value}' is not a file`,
+      "name the replacement concept's file, not a folder"
+    );
+  }
+  const target = parseFile(ctx.bundleRoot, relative2(ctx.bundleRoot, abs).split(sep2).join("/"));
+  const targetData = target.frontmatter?.data;
+  if (!isRecord2(targetData) || !nonEmptyString(targetData.type)) {
+    return fail(
+      `superseded_by '${value}' is not a concept (no frontmatter with a 'type')`,
+      "point at a concept file with a non-empty 'type'"
+    );
+  }
+  if (data.status !== "deprecated") {
+    return fail(
+      "'superseded_by' is set but the status is not 'deprecated'",
+      "set 'status: deprecated' or remove 'superseded_by'"
+    );
+  }
+  return [];
+};
 
 // src/change/brief.ts
 var BRIEF_SECTIONS = ["Wish", "Decisions", "Out of scope", "Open questions", "Confirmation"];
@@ -10518,7 +10612,7 @@ function overrideTemplate(repoRoot, type, values) {
 
 // src/new/command.ts
 var KEBAB2 = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-var ACTOR2 = /^(?:process:\S+|[^\s/:]+\/\S+)$/;
+var ACTOR = /^(?:process:\S+|[^\s/:]+\/\S+)$/;
 var RESERVED_WORDS = /^(?:true|false|null|yes|no|on|off|~)$/i;
 var DAY_MS = 24 * 60 * 60 * 1e3;
 function scalar(value) {
@@ -10602,7 +10696,7 @@ register({
     const by = values.by ?? (model ? agentBy(config, model) : "process:specfold-new");
     if (by.startsWith("human:"))
       throw new UsageError("human actors are added by 'specfold verify', never by 'new'");
-    if (!ACTOR2.test(by))
+    if (!ACTOR.test(by))
       throw new UsageError(`actor '${by}' must look like '<producer>/<version>' or 'process:<id>'`);
     const bundleRoot = resolveBundleRoot(io.cwd, void 0, config);
     const abs = join17(bundleRoot, rel);
@@ -10636,7 +10730,7 @@ register({
 });
 
 // src/tasks/command.ts
-import { existsSync as existsSync20, readFileSync as readFileSync18, statSync as statSync4 } from "node:fs";
+import { existsSync as existsSync20, readFileSync as readFileSync18, statSync as statSync5 } from "node:fs";
 import { join as join23 } from "node:path";
 
 // src/glob.ts
@@ -10892,7 +10986,7 @@ var GROUP = /^## (\d+)\. (.+?)\s*$/;
 var H2 = /^## (.*?)\s*$/;
 var TASK = /^- \[([ xX])\] (\d+)\.(\d+)(?: (.*))?$/;
 var DONE = /^\s+- Done when:(.*)$/;
-var isRecord5 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord6 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function parseMeta(source) {
   let data;
   try {
@@ -10900,7 +10994,7 @@ function parseMeta(source) {
   } catch (error) {
     return { error: `metadata is not valid YAML: ${error.message.split("\n")[0]}` };
   }
-  if (!isRecord5(data)) return { error: "metadata must be a mapping" };
+  if (!isRecord6(data)) return { error: "metadata must be a mapping" };
   const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
   if (data.files === void 0) return { error: "metadata has no 'files'" };
   if (!strings(data.files)) return { error: "'files' must be a list of globs" };
@@ -11362,7 +11456,7 @@ function changeDir(config, change) {
   if (!CHANGE_NAME.test(change) || change === "archive")
     throw new UsageError(`'${change}' is not a change name (kebab-case)`);
   const dir = join23(config.root, "openspec", "changes", change);
-  if (!existsSync20(dir) || !statSync4(dir).isDirectory())
+  if (!existsSync20(dir) || !statSync5(dir).isDirectory())
     throw new EnvError(`unknown change '${change}': no folder openspec/changes/${change}/`);
   return dir;
 }
@@ -11842,7 +11936,7 @@ import { existsSync as existsSync23 } from "node:fs";
 import { dirname as dirname8, join as join27, relative as relative4, sep as sep4 } from "node:path";
 
 // src/indexes/refs.ts
-import { readFileSync as readFileSync20, statSync as statSync5 } from "node:fs";
+import { readFileSync as readFileSync20, statSync as statSync6 } from "node:fs";
 import { join as join25 } from "node:path";
 var MAX_BYTES = 1024 * 1024;
 var PATH = String.raw`\/[^\s"'\`),]+\.md(?![\w-])`;
@@ -11854,7 +11948,7 @@ function scanReferences(repoRoot, sourceGlobs) {
   for (const file of walkFiles(repoRoot)) {
     if (!patterns2.some((p) => p.test(file))) continue;
     const abs = join25(repoRoot, file);
-    if (statSync5(abs).size > MAX_BYTES) continue;
+    if (statSync6(abs).size > MAX_BYTES) continue;
     const text3 = readFileSync20(abs, "utf8");
     if (text3.includes("\0")) continue;
     text3.split("\n").forEach((content, i) => {
@@ -12174,7 +12268,8 @@ function auditBundle(config, bundleRoot, now) {
   const incoming = /* @__PURE__ */ new Set();
   for (const [rel, c] of all) {
     const stale = c.data.stale_after;
-    if (isTimestamp(stale) && Date.parse(stale) < now.getTime())
+    const staleAt = parseInstant(stale, { dateOnly: true });
+    if (staleAt !== void 0 && staleAt < now.getTime())
       findings.push(
         finding2(
           "A1",
@@ -12185,7 +12280,7 @@ function auditBundle(config, bundleRoot, now) {
         )
       );
     const at = isRecord2(c.data.generated) ? c.data.generated.at : void 0;
-    if (c.data.verified === void 0 && isTimestamp(at)) {
+    if (!currentHumanVerification(c.data) && isTimestamp(at)) {
       const days = Math.floor((now.getTime() - Date.parse(at)) / DAY_MS2);
       if (days > config.unverifiedAfterDays)
         findings.push(
@@ -12423,18 +12518,55 @@ max_assumptions: ${frame.maxAssumptions}
 
 // src/backlog/command.ts
 import { execFileSync as execFileSync4 } from "node:child_process";
-import { existsSync as existsSync26, mkdirSync as mkdirSync6, writeFileSync as writeFileSync10 } from "node:fs";
-import { dirname as dirname9, join as join32, relative as relative9, sep as sep9 } from "node:path";
+import { existsSync as existsSync27, mkdirSync as mkdirSync6, writeFileSync as writeFileSync10 } from "node:fs";
+import { dirname as dirname9, join as join33, relative as relative9, sep as sep9 } from "node:path";
 
 // src/indexes/command.ts
-import { existsSync as existsSync25, readFileSync as readFileSync24, writeFileSync as writeFileSync9 } from "node:fs";
-import { join as join31, relative as relative8, sep as sep8 } from "node:path";
+import { existsSync as existsSync26, readFileSync as readFileSync25, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join32, relative as relative8, sep as sep8 } from "node:path";
 
 // src/indexes/generate.ts
-import { basename, relative as relative7, sep as sep7 } from "node:path";
+var import_yaml23 = __toESM(require_dist(), 1);
+import { existsSync as existsSync25, readFileSync as readFileSync24 } from "node:fs";
+import { basename, join as join31, relative as relative7, sep as sep7 } from "node:path";
+var OKF_VERSION = "0.3";
+function keepCommentGaps(text3, source) {
+  const gaps = /* @__PURE__ */ new Map();
+  for (const line2 of source.split("\n")) {
+    const m = /^(\s*[^\s#:][^:]*:)\s.*?\S( +)#/.exec(line2);
+    if (m) gaps.set(m[1] ?? "", m[2] ?? " ");
+  }
+  return text3.split("\n").map((line2) => {
+    const m = /^(\s*[^\s#:][^:]*:)(\s.*?\S) #(.*)$/.exec(line2);
+    const gap = m && gaps.get(m[1] ?? "");
+    return m && gap ? `${m[1]}${m[2]}${gap}#${m[3]}` : line2;
+  }).join("\n");
+}
+function rootFrontmatter(bundleRoot) {
+  const path = join31(bundleRoot, "index.md");
+  const raw = existsSync25(path) ? readFileSync24(path, "utf8").replace(/\r\n/g, "\n") : "";
+  const match = /^---\n(?:([\s\S]*?)\n)?---(?:\n|$)/.exec(raw);
+  const doc = match ? (0, import_yaml23.parseDocument)(match[1] ?? "") : void 0;
+  if (doc && doc.errors.length === 0 && (0, import_yaml23.isMap)(doc.contents)) {
+    const version = doc.createNode(OKF_VERSION);
+    version.type = "QUOTE_DOUBLE";
+    const pair = doc.contents.items.find((p) => (0, import_yaml23.isScalar)(p.key) && p.key.value === "okf_version");
+    if (!pair) doc.contents.items.unshift(doc.createPair("okf_version", version));
+    else if ((0, import_yaml23.isScalar)(pair.value)) {
+      pair.value.value = OKF_VERSION;
+      pair.value.type = "QUOTE_DOUBLE";
+    } else doc.set("okf_version", version);
+    return `---
+${keepCommentGaps(yamlText(doc).trimEnd(), match?.[1] ?? "")}
+---`;
+  }
+  return `---
+okf_version: "${OKF_VERSION}"
+---`;
+}
 var LOG_ENTRY = "* [Log](log.md) - Dated record of changes to this bundle";
 var byCodeUnit = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-var isRecord6 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord7 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var oneLine = (v) => typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/g, " ").trim() : void 0;
 function folderTitle(config, folder, fallbackName) {
   const configured = config.folders[folder]?.title;
@@ -12465,8 +12597,8 @@ function generateIndexes(bundleRoot, config, refs = /* @__PURE__ */ new Map()) {
       if (child.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
       const parsed = parseFile(bundleRoot, child.rel);
       const data = parsed.frontmatter?.data;
-      const type = isRecord6(data) ? oneLine(data.type) : void 0;
-      if (!isRecord6(data) || type === void 0) {
+      const type = isRecord7(data) ? oneLine(data.type) : void 0;
+      if (!isRecord7(data) || type === void 0) {
         const why = parsed.frontmatterError ? `invalid frontmatter: ${parsed.frontmatterError.message}` : "no frontmatter or no 'type'";
         findings.push({
           rule: "I1",
@@ -12519,7 +12651,7 @@ No concepts yet.`);
     if (hasLog) blocks.push(`# Log
 
 ${LOG_ENTRY}`);
-    if (folder === "") blocks.unshift('---\nokf_version: "0.2"\n---');
+    if (folder === "") blocks.unshift(rootFrontmatter(bundleRoot));
     indexes.set(`${prefix}index.md`, `${blocks.join("\n\n")}
 `);
   }
@@ -12530,8 +12662,8 @@ ${LOG_ENTRY}`);
 function syncIndexes(repoRoot, bundleRoot, generated, check2) {
   const changed = [];
   for (const [rel, content] of [...generated].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
-    const abs = join31(bundleRoot, rel);
-    if (existsSync25(abs) && readFileSync24(abs, "utf8") === content) continue;
+    const abs = join32(bundleRoot, rel);
+    if (existsSync26(abs) && readFileSync25(abs, "utf8") === content) continue;
     if (!check2) writeFileSync9(abs, content);
     changed.push(relative8(repoRoot, abs).split(sep8).join("/"));
   }
@@ -12654,8 +12786,8 @@ register({
         if (description === void 0)
           checkDescription(title, "the title, used as the description,", "pass a shorter --description");
         else checkDescription(description);
-        const abs = join32(bundleRoot, "backlog", `${slug}.md`);
-        if (existsSync26(abs)) {
+        const abs = join33(bundleRoot, "backlog", `${slug}.md`);
+        if (existsSync27(abs)) {
           io.stderr(`specfold: ${shown(abs)} already exists
 `);
           return 1;
@@ -12720,8 +12852,8 @@ register({
           throw new UsageError(`'${name}' is not a change name (kebab-case)`);
         if (item.data.state !== "open")
           return refuse(item, `state is '${str(item.data.state)}'; only open items are promoted`);
-        const changeDir2 = join32(config.root, "openspec", "changes", name);
-        if (existsSync26(changeDir2)) return refuse(item, `change '${name}' already exists`);
+        const changeDir2 = join33(config.root, "openspec", "changes", name);
+        if (existsSync27(changeDir2)) return refuse(item, `change '${name}' already exists`);
         newChange(config.root, name);
         setKeys(item.abs, { state: "promoted", change: name });
         const next = `run the planning interview (sf-interview) for ${name}, seeded with ${shown(item.abs)}`;
@@ -12759,9 +12891,9 @@ register({
 });
 
 // src/change/command.ts
-var import_yaml26 = __toESM(require_dist(), 1);
-import { existsSync as existsSync30, readFileSync as readFileSync28 } from "node:fs";
-import { join as join36 } from "node:path";
+var import_yaml28 = __toESM(require_dist(), 1);
+import { existsSync as existsSync31, readFileSync as readFileSync29 } from "node:fs";
+import { join as join37 } from "node:path";
 
 // src/hooks/base.ts
 function localBase(root) {
@@ -12774,15 +12906,15 @@ function localBase(root) {
 }
 
 // src/change/knowledge.ts
-var import_yaml23 = __toESM(require_dist(), 1);
-import { existsSync as existsSync27, readFileSync as readFileSync25 } from "node:fs";
-import { join as join33 } from "node:path";
+var import_yaml25 = __toESM(require_dist(), 1);
+import { existsSync as existsSync28, readFileSync as readFileSync26 } from "node:fs";
+import { join as join34 } from "node:path";
 var OPS = /* @__PURE__ */ new Set(["create", "update", "deprecate"]);
 var BUNDLE_PATH = /^(?!\/)(?!(?:.*\/)?\.\.(?:\/|$))\S+\.md$/;
 var MAX_SUMMARY = 160;
 function deltaCapabilities(dir) {
-  const specs = join33(dir, "specs");
-  if (!existsSync27(specs)) return [];
+  const specs = join34(dir, "specs");
+  if (!existsSync28(specs)) return [];
   return walkFiles(specs).filter((rel) => rel.endsWith("/spec.md")).map((rel) => rel.slice(0, -"/spec.md".length));
 }
 function conceptType(bundleRoot, path) {
@@ -12794,12 +12926,12 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   const file = `${options.relDir}/knowledge.md`;
   const findings = [];
   const add2 = (rule, line2, message, fix) => findings.push({ rule, severity: "error", file, group: null, task: null, line: line2, message, fix });
-  const path = join33(dir, "knowledge.md");
-  if (!existsSync27(path)) {
+  const path = join34(dir, "knowledge.md");
+  if (!existsSync28(path)) {
     add2("K0", null, "the change has no knowledge.md", "write knowledge.md from the schema template");
     return { findings, ops: [] };
   }
-  const lines3 = readFileSync25(path, "utf8").split(/\r?\n/);
+  const lines3 = readFileSync26(path, "utf8").split(/\r?\n/);
   const start = lines3.findIndex((l) => /^## Delta\s*$/.test(l));
   if (start === -1) {
     add2(
@@ -12829,8 +12961,8 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     return { findings, ops: [] };
   }
   const block = blocks[0];
-  const counter = new import_yaml23.LineCounter();
-  const doc = (0, import_yaml23.parseDocument)(block.source, { lineCounter: counter });
+  const counter = new import_yaml25.LineCounter();
+  const doc = (0, import_yaml25.parseDocument)(block.source, { lineCounter: counter });
   const lineAt = (offset) => offset === void 0 ? block.fence : block.fence + counter.linePos(offset).line;
   if (doc.errors.length > 0) {
     const error = doc.errors[0];
@@ -12843,8 +12975,8 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     return { findings, ops: [] };
   }
   const root = doc.contents;
-  const opsNode = (0, import_yaml23.isMap)(root) ? root.get("ops", true) : void 0;
-  if (!(0, import_yaml23.isSeq)(opsNode)) {
+  const opsNode = (0, import_yaml25.isMap)(root) ? root.get("ops", true) : void 0;
+  if (!(0, import_yaml25.isSeq)(opsNode)) {
     add2(
       "K1",
       block.fence,
@@ -12857,7 +12989,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   for (const item of opsNode.items) {
     const line2 = lineAt(item.range?.[0]);
     const value = item.toJSON?.();
-    if (!(0, import_yaml23.isMap)(item) || !value) {
+    if (!(0, import_yaml25.isMap)(item) || !value) {
       add2("K2", line2, "op is not a mapping", "write op, path, type and summary keys");
       continue;
     }
@@ -12888,7 +13020,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
         line: line2
       });
   }
-  const reason = (0, import_yaml23.isMap)(root) ? root.get("empty_reason") : void 0;
+  const reason = (0, import_yaml25.isMap)(root) ? root.get("empty_reason") : void 0;
   if (opsNode.items.length === 0 && (typeof reason !== "string" || reason.trim() === "")) {
     add2(
       "K3",
@@ -12904,7 +13036,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
     seen.add(op.path);
   }
   for (const op of ops) {
-    const exists = existsSync27(join33(bundleRoot, op.path));
+    const exists = existsSync28(join34(bundleRoot, op.path));
     if (!exists) {
       if (op.op !== "create")
         add2("K4", op.line, `${op.op} names missing concept ${op.path}`, "fix the path or use op: create");
@@ -12921,7 +13053,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
   }
   for (const cap of deltaCapabilities(dir)) {
     const card = `capabilities/${cap}.md`;
-    const exists = existsSync27(join33(config.root, "openspec", "specs", cap, "spec.md"));
+    const exists = existsSync28(join34(config.root, "openspec", "specs", cap, "spec.md"));
     const expected2 = options.archived && exists ? ["create", "update"] : [exists ? "update" : "create"];
     const op = ops.find((o) => o.path === card && o.type === "Capability");
     if (!op || !expected2.includes(op.op)) {
@@ -12937,9 +13069,9 @@ function checkKnowledge(config, bundleRoot, dir, options) {
 }
 
 // src/change/ready.ts
-var import_yaml24 = __toESM(require_dist(), 1);
-import { existsSync as existsSync29, readdirSync as readdirSync5, readFileSync as readFileSync27, writeFileSync as writeFileSync11 } from "node:fs";
-import { join as join35 } from "node:path";
+var import_yaml26 = __toESM(require_dist(), 1);
+import { existsSync as existsSync30, readdirSync as readdirSync5, readFileSync as readFileSync28, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join36 } from "node:path";
 
 // src/gate/openspec.ts
 import { spawnSync } from "node:child_process";
@@ -13010,8 +13142,8 @@ ${result.stdout}`.trim().split("\n")[0] || `exit code ${result.status}`;
 }
 
 // src/change/refresh.ts
-import { existsSync as existsSync28, readFileSync as readFileSync26 } from "node:fs";
-import { join as join34 } from "node:path";
+import { existsSync as existsSync29, readFileSync as readFileSync27 } from "node:fs";
+import { join as join35 } from "node:path";
 var BUNDLE = "knowledge";
 var DEFAULT_REFRESH_IGNORE = ["knowledge/**/index.md", "knowledge/log.md"];
 var ARCHIVE = "openspec/changes/archive/";
@@ -13038,11 +13170,11 @@ function commitsTouching(root, range) {
   return readCommits(root, range, false).map((c) => ({ ...c, files: files.get(c.sha) ?? [] }));
 }
 function checkRefresh(config, change, opts) {
-  const dir = join34(config.root, "openspec", "changes", change);
+  const dir = join35(config.root, "openspec", "changes", change);
   const meta = readChangeMeta(config, change);
   if (meta.ready === void 0 && !opts.marking) return [];
-  const tasksPath = join34(dir, "tasks.md");
-  const tasks = existsSync28(tasksPath) ? parseTasks(readFileSync26(tasksPath, "utf8")) : void 0;
+  const tasksPath = join35(dir, "tasks.md");
+  const tasks = existsSync29(tasksPath) ? parseTasks(readFileSync27(tasksPath, "utf8")) : void 0;
   if (tasks && [...tasks.groups.flatMap((g) => g.tasks), ...tasks.orphanTasks].some((t) => t.done)) return [];
   const base = opts.base;
   if (base === void 0 || !gitSucceeds(config.root, ["cat-file", "-e", `${base}^{commit}`])) return [];
@@ -13064,7 +13196,7 @@ function checkRefresh(config, change, opts) {
   const commits = commitsTouching(config.root, `${base}..${ref}`).filter((c) => !expected(c, change, deps));
   const specs = new Map(deltaCapabilities(dir).map((cap) => [`openspec/specs/${cap}/spec.md`, cap]));
   const concepts2 = new Set(
-    checkKnowledge(config, join34(config.root, BUNDLE), dir, { relDir: `openspec/changes/${change}` }).ops.map(
+    checkKnowledge(config, join35(config.root, BUNDLE), dir, { relDir: `openspec/changes/${change}` }).ops.map(
       (op) => `${BUNDLE}/${op.path}`
     )
   );
@@ -13103,12 +13235,12 @@ function checkRefresh(config, change, opts) {
 
 // src/change/ready.ts
 var META_FILE = ".openspec.yaml";
-var changesDir = (config) => join35(config.root, "openspec", "changes");
+var changesDir = (config) => join36(config.root, "openspec", "changes");
 function readChangeMeta(config, change) {
-  const path = join35(changesDir(config), change, META_FILE);
+  const path = join36(changesDir(config), change, META_FILE);
   let data;
   try {
-    data = existsSync29(path) ? (0, import_yaml24.parse)(readFileSync27(path, "utf8")) : void 0;
+    data = existsSync30(path) ? (0, import_yaml26.parse)(readFileSync28(path, "utf8")) : void 0;
   } catch {
     data = void 0;
   }
@@ -13121,12 +13253,12 @@ function dependsOn(meta) {
 }
 function activeChangeNames(config) {
   const dir = changesDir(config);
-  if (!existsSync29(dir)) return [];
+  if (!existsSync30(dir)) return [];
   return readdirSync5(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort();
 }
 function isArchived(config, change) {
-  const dir = join35(changesDir(config), "archive");
-  if (!existsSync29(dir)) return false;
+  const dir = join36(changesDir(config), "archive");
+  if (!existsSync30(dir)) return false;
   return readdirSync5(dir).some(
     (name) => name === change || new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change}$`).test(name)
   );
@@ -13137,7 +13269,7 @@ function inCycle(config, change) {
   while (stack.length > 0) {
     const next = stack.pop();
     if (next === change) return true;
-    if (seen.has(next) || !existsSync29(join35(changesDir(config), next))) continue;
+    if (seen.has(next) || !existsSync30(join36(changesDir(config), next))) continue;
     seen.add(next);
     stack.push(...dependsOn(readChangeMeta(config, next)) ?? []);
   }
@@ -13146,7 +13278,7 @@ function inCycle(config, change) {
 var CODE_SPAN = /`[^`]+`/;
 var SCENARIO_ID = /[a-z0-9][a-z0-9/-]*#[a-z0-9][a-z0-9-]*/g;
 function checkReady(config, change, opts = {}) {
-  const dir = join35(changesDir(config), change);
+  const dir = join36(changesDir(config), change);
   const rel = `openspec/changes/${change}`;
   const out = [];
   const add2 = (rule, file, message, fix, extra = {}) => out.push({ rule, severity: "error", file, group: null, task: null, line: null, message, fix, ...extra });
@@ -13160,10 +13292,10 @@ function checkReady(config, change, opts = {}) {
       `openspec validate --strict: ${issue.message}`,
       `run openspec validate ${change} --strict`
     );
-  const tasksPath = join35(dir, "tasks.md");
-  if (existsSync29(tasksPath)) {
+  const tasksPath = join36(dir, "tasks.md");
+  if (existsSync30(tasksPath)) {
     const known = knownScenarioIds(config.root, dir);
-    for (const group of parseTasks(readFileSync27(tasksPath, "utf8")).groups)
+    for (const group of parseTasks(readFileSync28(tasksPath, "utf8")).groups)
       for (const task of group.tasks) {
         const done = task.doneWhen ?? "";
         const checkable = CODE_SPAN.test(done) || [...done.matchAll(SCENARIO_ID)].some((m) => known.has(m[0]));
@@ -13189,7 +13321,7 @@ function checkReady(config, change, opts = {}) {
     );
   else {
     for (const dep of deps)
-      if (!existsSync29(join35(changesDir(config), dep)) && !isArchived(config, dep))
+      if (!existsSync30(join36(changesDir(config), dep)) && !isArchived(config, dep))
         add2(
           "R3",
           metaFile,
@@ -13246,8 +13378,8 @@ function plannedBase(config) {
   return git(config.root, ["merge-base", ref, "HEAD"]).trim();
 }
 function writeReadyMarker(config, change, marker2) {
-  const path = join35(changesDir(config), change, META_FILE);
-  const doc = (0, import_yaml24.parseDocument)(existsSync29(path) ? readFileSync27(path, "utf8") : "");
+  const path = join36(changesDir(config), change, META_FILE);
+  const doc = (0, import_yaml26.parseDocument)(existsSync30(path) ? readFileSync28(path, "utf8") : "");
   if (doc.errors[0]) throw new EnvError(`${change}/${META_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
   if (marker2.base !== void 0) doc.set("x-base", marker2.base);
   doc.set("x-ready", doc.createNode({ by: marker2.by, at: marker2.at }, { flow: true }));
@@ -13256,10 +13388,10 @@ function writeReadyMarker(config, change, marker2) {
 
 // src/change/command.ts
 function skipsSpecs(dir) {
-  const path = join36(dir, ".openspec.yaml");
-  if (!existsSync30(path)) return false;
+  const path = join37(dir, ".openspec.yaml");
+  if (!existsSync31(path)) return false;
   try {
-    return (0, import_yaml26.parse)(readFileSync28(path, "utf8"))?.skip_specs === true;
+    return (0, import_yaml28.parse)(readFileSync29(path, "utf8"))?.skip_specs === true;
   } catch {
     return false;
   }
@@ -13280,7 +13412,7 @@ function checkChange(config, bundleRoot, change) {
 }
 function checkPlannedChange(config, bundleRoot, change) {
   const findings = checkChange(config, bundleRoot, change);
-  return existsSync30(join36(changeDir(config, change), "tasks.md")) ? findings : findings.filter((f) => f.rule.startsWith("B"));
+  return existsSync31(join37(changeDir(config, change), "tasks.md")) ? findings : findings.filter((f) => f.rule.startsWith("B"));
 }
 function checkChangeReady(config, bundleRoot, change, opts = {}) {
   return [...checkChange(config, bundleRoot, change), ...checkReady(config, change, opts)].sort(
@@ -13358,12 +13490,12 @@ register({
 });
 
 // src/commitments/command.ts
-import { readFileSync as readFileSync30, writeFileSync as writeFileSync13 } from "node:fs";
+import { readFileSync as readFileSync31, writeFileSync as writeFileSync13 } from "node:fs";
 import { relative as relative11, sep as sep11 } from "node:path";
 
 // src/log/command.ts
-import { existsSync as existsSync31, readFileSync as readFileSync29, writeFileSync as writeFileSync12 } from "node:fs";
-import { join as join37, relative as relative10, sep as sep10 } from "node:path";
+import { existsSync as existsSync32, readFileSync as readFileSync30, writeFileSync as writeFileSync12 } from "node:fs";
+import { join as join38, relative as relative10, sep as sep10 } from "node:path";
 
 // src/log/insert.ts
 var DATE_HEADING = /^## (\d{4}-\d{2}-\d{2})\s*$/;
@@ -13419,10 +13551,10 @@ register({
     const date = values.date ?? localDate();
     if (!isCalendarDate2(date)) throw new UsageError(`date '${date}' is not a valid YYYY-MM-DD date`);
     const bundleRoot = resolveBundleRoot(io.cwd, values.bundle, void 0);
-    const path = join37(bundleRoot, "log.md");
+    const path = join38(bundleRoot, "log.md");
     const entry = `* **${kind}**: ${message}`;
-    const created = !existsSync31(path);
-    writeFileSync12(path, insertEntry(created ? void 0 : readFileSync29(path, "utf8"), date, entry));
+    const created = !existsSync32(path);
+    writeFileSync12(path, insertEntry(created ? void 0 : readFileSync30(path, "utf8"), date, entry));
     io.stdout(`${entry}
 `);
     const repoRoot = findRepoRoot(io.cwd);
@@ -13563,7 +13695,7 @@ register({
         setKeys(item.abs, { state: "withdrawn", reason });
         writeFileSync13(
           item.abs,
-          verifyText(readFileSync30(item.abs, "utf8"), login, isoWithOffset(/* @__PURE__ */ new Date()), true)
+          verifyText(readFileSync31(item.abs, "utf8"), login, isoWithOffset(/* @__PURE__ */ new Date()), true)
         );
         print([`${shown(item.abs)}: state withdrawn, verified by human:${login}`], {
           ok: true,
@@ -13585,8 +13717,8 @@ register({
 import { execFileSync as execFileSync5 } from "node:child_process";
 
 // src/doctor/checks.ts
-import { existsSync as existsSync32, readdirSync as readdirSync6, readFileSync as readFileSync31, statSync as statSync6 } from "node:fs";
-import { join as join38 } from "node:path";
+import { existsSync as existsSync33, readdirSync as readdirSync6, readFileSync as readFileSync32, statSync as statSync7 } from "node:fs";
+import { join as join39 } from "node:path";
 var DEFAULT_OPENSPEC_RANGE = ">=1.15 <2";
 var MIN_NODE = "20.19.0";
 var parts = (v) => v.split(".").map((n) => Number.parseInt(n, 10) || 0);
@@ -13621,14 +13753,14 @@ var firstVersion = (text3) => text3 ? /\d+\.\d+\.\d+/.exec(text3)?.[0] : void 0;
 var ok = (id, message) => ({ id, status: "ok", message, fix: null });
 function hookManagerMentions(root) {
   const files = ["lefthook.yml", "lefthook.yaml", ".lefthook.yml", ".pre-commit-config.yaml"].map(
-    (f) => join38(root, f)
+    (f) => join39(root, f)
   );
-  const husky = join38(root, ".husky");
-  if (existsSync32(husky) && statSync6(husky).isDirectory()) {
-    for (const f of readdirSync6(husky)) files.push(join38(husky, f));
+  const husky = join39(root, ".husky");
+  if (existsSync33(husky) && statSync7(husky).isDirectory()) {
+    for (const f of readdirSync6(husky)) files.push(join39(husky, f));
   }
   return files.some(
-    (f) => existsSync32(f) && statSync6(f).isFile() && /specfold(\.mjs)? hook/.test(readFileSync31(f, "utf8"))
+    (f) => existsSync33(f) && statSync7(f).isFile() && /specfold(\.mjs)? hook/.test(readFileSync32(f, "utf8"))
   );
 }
 function openspecCheck(env, root, config) {
@@ -13708,14 +13840,14 @@ function runChecks(env) {
       fix: "specfold hooks install"
     });
   }
-  if (!root || !existsSync32(join38(root, "knowledge"))) {
+  if (!root || !existsSync33(join39(root, "knowledge"))) {
     checks.push({
       id: "D5",
       status: "fail",
       message: "no knowledge/ bundle",
       fix: "create knowledge/ with a root index.md, or run 'specfold init'"
     });
-  } else if (!existsSync32(join38(root, "knowledge", "index.md"))) {
+  } else if (!existsSync33(join39(root, "knowledge", "index.md"))) {
     checks.push({
       id: "D5",
       status: "fail",
@@ -13768,8 +13900,8 @@ function requiredGate(env) {
 function agentPermissions(config) {
   if (!config) return ok("D8", "agent permissions not checked: no readable specfold.yaml");
   const read = (target) => {
-    const file = join38(config.root, target);
-    return existsSync32(file) ? readFileSync31(file, "utf8") : void 0;
+    const file = join39(config.root, target);
+    return existsSync33(file) ? readFileSync32(file, "utf8") : void 0;
   };
   const setting = readPermissionsSetting(config.root);
   const plan = planPermissions(setting, config.agentTargets, read(SETTINGS_FILE));
@@ -13846,10 +13978,10 @@ register({
 });
 
 // src/drift/command.ts
-import { existsSync as existsSync33, statSync as statSync7 } from "node:fs";
-import { join as join39, relative as relative12, resolve as resolve3, sep as sep12 } from "node:path";
+import { existsSync as existsSync34, statSync as statSync8 } from "node:fs";
+import { join as join40, relative as relative12, resolve as resolve3, sep as sep12 } from "node:path";
 function conceptRel(arg, root, bundleRoot, known) {
-  const rel = [resolve3(root, arg), resolve3(bundleRoot, arg)].map((abs) => relative12(bundleRoot, abs).split(sep12).join("/")).find((r) => known.has(r) && existsSync33(join39(bundleRoot, r)) && statSync7(join39(bundleRoot, r)).isFile());
+  const rel = [resolve3(root, arg), resolve3(bundleRoot, arg)].map((abs) => relative12(bundleRoot, abs).split(sep12).join("/")).find((r) => known.has(r) && existsSync34(join40(bundleRoot, r)) && statSync8(join40(bundleRoot, r)).isFile());
   if (!rel) throw new UsageError(`'${arg}' is not a concept in the bundle`);
   return rel;
 }
@@ -13889,8 +14021,8 @@ register({
 
 // src/graphify/setup.ts
 import { execFileSync as execFileSync6 } from "node:child_process";
-import { existsSync as existsSync34, readFileSync as readFileSync32, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join40 } from "node:path";
+import { existsSync as existsSync35, readFileSync as readFileSync33, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join41 } from "node:path";
 var SKILL_FILE = ".agents/skills/graphify/SKILL.md";
 var IGNORE_FILE = ".graphifyignore";
 var GRAPH_FILE = "graphify-out/graph.json";
@@ -13934,7 +14066,7 @@ function graphify(root, args) {
 }
 function setupGraphify(config) {
   const root = config.root;
-  const abs = (p) => join40(root, p);
+  const abs = (p) => join41(root, p);
   try {
     execFileSync6("graphify", ["--version"], { stdio: "ignore" });
   } catch {
@@ -13943,13 +14075,13 @@ function setupGraphify(config) {
     );
   }
   const claude = config.agentTargets.includes(".claude/skills");
-  const current = existsSync34(abs(SETTINGS_FILE2)) ? readFileSync32(abs(SETTINGS_FILE2), "utf8") : void 0;
+  const current = existsSync35(abs(SETTINGS_FILE2)) ? readFileSync33(abs(SETTINGS_FILE2), "utf8") : void 0;
   const settings = claude ? mergeSettings(current, GUARD) : void 0;
   if (settings && "conflict" in settings)
     throw new EnvError(`${SETTINGS_FILE2} ${settings.conflict}; nothing was written`);
   const result = { actions: [] };
   const act = (path, action) => result.actions.push({ path, action });
-  if (!existsSync34(abs(SKILL_FILE))) {
+  if (!existsSync35(abs(SKILL_FILE))) {
     graphify(root, ["install", "--project", "--platform", "agents"]);
     act(".agents/skills/graphify/", "run graphify install --project --platform agents");
   }
@@ -13959,7 +14091,7 @@ function setupGraphify(config) {
     applyLinks(root, links);
     for (const l of links) act(l.path, l.action);
   }
-  if (!existsSync34(abs(IGNORE_FILE))) {
+  if (!existsSync35(abs(IGNORE_FILE))) {
     writeFileSync14(abs(IGNORE_FILE), IGNORE);
     act(IGNORE_FILE, "write");
   }
@@ -13967,7 +14099,7 @@ function setupGraphify(config) {
     writeFileSync14(abs(SETTINGS_FILE2), settings.text);
     act(SETTINGS_FILE2, current === void 0 ? "write" : "merge");
   }
-  if (!existsSync34(abs(GRAPH_FILE))) {
+  if (!existsSync35(abs(GRAPH_FILE))) {
     graphify(root, ["extract", ".", "--code-only"]);
     graphify(root, ["cluster-only", ".", "--no-label"]);
     act("graphify-out/", "run graphify extract --code-only");
@@ -14004,16 +14136,16 @@ register({
 });
 
 // src/gate/command.ts
-import { existsSync as existsSync47, readFileSync as readFileSync44, writeFileSync as writeFileSync19 } from "node:fs";
+import { existsSync as existsSync48, readFileSync as readFileSync45, writeFileSync as writeFileSync19 } from "node:fs";
 import { resolve as resolve8 } from "node:path";
 
 // src/gate/diff.ts
-import { existsSync as existsSync35, statSync as statSync8 } from "node:fs";
-import { join as join41 } from "node:path";
+import { existsSync as existsSync36, statSync as statSync9 } from "node:fs";
+import { join as join42 } from "node:path";
 var ACTIVE = /^openspec\/changes\/([^/]+)\//;
 var ARCHIVED = /^openspec\/changes\/archive\/([^/]+)\//;
 var lines = (text3) => text3.split("\n").filter((l) => l !== "");
-var isDir = (path) => existsSync35(path) && statSync8(path).isDirectory();
+var isDir = (path) => existsSync36(path) && statSync9(path).isDirectory();
 function computeDiff(root, ref, local) {
   if (!gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}': not a git ref`);
@@ -14042,9 +14174,9 @@ function computeDiff(root, ref, local) {
     ref,
     mergeBase,
     files: sorted,
-    activeChanges: [...active].filter((n) => isDir(join41(root, "openspec", "changes", n))),
+    activeChanges: [...active].filter((n) => isDir(join42(root, "openspec", "changes", n))),
     archivedChanges: [...archived].filter(
-      (id) => isDir(join41(root, "openspec", "changes", "archive", id)) && !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./openspec/changes/archive/${id}`])
+      (id) => isDir(join42(root, "openspec", "changes", "archive", id)) && !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./openspec/changes/archive/${id}`])
     ),
     adoption: !gitSucceeds(root, ["cat-file", "-e", `${mergeBase}:./specfold.yaml`])
   };
@@ -14219,25 +14351,25 @@ function describeResult(r) {
 }
 
 // src/gate/rules.ts
-import { existsSync as existsSync46, readFileSync as readFileSync43 } from "node:fs";
-import { join as join53, relative as relative19, sep as sep19 } from "node:path";
+import { existsSync as existsSync47, readFileSync as readFileSync44 } from "node:fs";
+import { join as join54, relative as relative19, sep as sep19 } from "node:path";
 
 // src/stats/stats.ts
-var import_yaml27 = __toESM(require_dist(), 1);
-import { existsSync as existsSync41, readdirSync as readdirSync9, readFileSync as readFileSync38, statSync as statSync10 } from "node:fs";
-import { dirname as dirname12, join as join47, relative as relative15, resolve as resolve7, sep as sep15 } from "node:path";
+var import_yaml29 = __toESM(require_dist(), 1);
+import { existsSync as existsSync42, readdirSync as readdirSync9, readFileSync as readFileSync39, statSync as statSync11 } from "node:fs";
+import { dirname as dirname12, join as join48, relative as relative15, resolve as resolve7, sep as sep15 } from "node:path";
 
 // src/hooks/claude.ts
-import { existsSync as existsSync40, readdirSync as readdirSync8, readFileSync as readFileSync37, statSync as statSync9 } from "node:fs";
-import { isAbsolute, join as join46, relative as relative14, resolve as resolve6, sep as sep14 } from "node:path";
+import { existsSync as existsSync41, readdirSync as readdirSync8, readFileSync as readFileSync38, statSync as statSync10 } from "node:fs";
+import { isAbsolute, join as join47, relative as relative14, resolve as resolve6, sep as sep14 } from "node:path";
 
 // src/migrate/relief.ts
-import { readFileSync as readFileSync34 } from "node:fs";
-import { join as join43 } from "node:path";
+import { readFileSync as readFileSync35 } from "node:fs";
+import { join as join44 } from "node:path";
 
 // src/migrate/state.ts
-import { existsSync as existsSync36, mkdirSync as mkdirSync7, readFileSync as readFileSync33, writeFileSync as writeFileSync15 } from "node:fs";
-import { dirname as dirname10, join as join42 } from "node:path";
+import { existsSync as existsSync37, mkdirSync as mkdirSync7, readFileSync as readFileSync34, writeFileSync as writeFileSync15 } from "node:fs";
+import { dirname as dirname10, join as join43 } from "node:path";
 
 // src/migrate/repo.ts
 var MIGRATION_BRANCH = "specfold/migration";
@@ -14280,18 +14412,18 @@ function dirtyPaths(root) {
 var STEPS = ["start", "inventory", "plan", "install", "convert", "seed", "report"];
 var MARKABLE = ["plan", "convert", "seed", "report"];
 function readState(root) {
-  const path = join42(root, STATE_PATH);
-  if (!existsSync36(path)) return { state_version: 1, default_branch: null, base: null, steps: {} };
+  const path = join43(root, STATE_PATH);
+  if (!existsSync37(path)) return { state_version: 1, default_branch: null, base: null, steps: {} };
   try {
-    return JSON.parse(readFileSync33(path, "utf8"));
+    return JSON.parse(readFileSync34(path, "utf8"));
   } catch (error) {
     throw new EnvError(`${STATE_PATH}: ${error.message}`);
   }
 }
 function writeState(root, state) {
-  const path = join42(root, STATE_PATH);
+  const path = join43(root, STATE_PATH);
   mkdirSync7(dirname10(path), { recursive: true });
-  writeFileSync15(join42(root, STATE_IGNORE_PATH), "state.json\n");
+  writeFileSync15(join43(root, STATE_IGNORE_PATH), "state.json\n");
   writeFileSync15(path, `${JSON.stringify(state, null, 2)}
 `);
 }
@@ -14315,7 +14447,7 @@ function migrationRelief(root) {
       if (known !== void 0) return known;
       let same2 = false;
       try {
-        same2 = git(root, ["show", `${base}:${path}`]) === readFileSync34(join43(root, path), "utf8");
+        same2 = git(root, ["show", `${base}:${path}`]) === readFileSync35(join44(root, path), "utf8");
       } catch {
       }
       cache.set(path, same2);
@@ -14326,14 +14458,14 @@ function migrationRelief(root) {
 var relieved = (relief, f, path) => relief.active && (f.rule === "L1" || f.rule === "L2" || relief.isOriginal(path));
 
 // src/upgrade/reminder.ts
-import { existsSync as existsSync38, mkdirSync as mkdirSync9, readFileSync as readFileSync36, writeFileSync as writeFileSync17 } from "node:fs";
-import { dirname as dirname11, join as join45 } from "node:path";
+import { existsSync as existsSync39, mkdirSync as mkdirSync9, readFileSync as readFileSync37, writeFileSync as writeFileSync17 } from "node:fs";
+import { dirname as dirname11, join as join46 } from "node:path";
 
 // src/upgrade/source.ts
 import { execFileSync as execFileSync8 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { copyFileSync, existsSync as existsSync37, mkdirSync as mkdirSync8, readdirSync as readdirSync7, readFileSync as readFileSync35, writeFileSync as writeFileSync16 } from "node:fs";
-import { join as join44, resolve as resolve4 } from "node:path";
+import { copyFileSync, existsSync as existsSync38, mkdirSync as mkdirSync8, readdirSync as readdirSync7, readFileSync as readFileSync36, writeFileSync as writeFileSync16 } from "node:fs";
+import { join as join45, resolve as resolve4 } from "node:path";
 var tarballName = (version) => `specfold-template-v${version}.tar.gz`;
 function ghLoggedIn(timeoutMs) {
   try {
@@ -14378,12 +14510,12 @@ async function getJson(url, headers = {}, timeoutMs) {
   }
 }
 function pathSource(dir) {
-  const indexFile = join44(dir, "releases.json");
-  const index = () => existsSync37(indexFile) ? fromIndex(JSON.parse(readFileSync35(indexFile, "utf8")), indexFile) : void 0;
+  const indexFile = join45(dir, "releases.json");
+  const index = () => existsSync38(indexFile) ? fromIndex(JSON.parse(readFileSync36(indexFile, "utf8")), indexFile) : void 0;
   return {
     label: `path ${dir}`,
     versions: async () => {
-      if (!existsSync37(dir)) throw new EnvError(`source.path ${dir} does not exist`);
+      if (!existsSync38(dir)) throw new EnvError(`source.path ${dir} does not exist`);
       const listed = index();
       if (listed) return [...listed.keys()];
       return readdirSync7(dir).map((f) => /^specfold-template-v(.+)\.tar\.gz$/.exec(f)?.[1]).filter((v) => v !== void 0 && isVersion(v));
@@ -14391,10 +14523,10 @@ function pathSource(dir) {
     notes: async (version) => index()?.get(version) ?? "",
     download: async (version, to) => {
       for (const name of [tarballName(version), `${tarballName(version)}.sha256`]) {
-        if (!existsSync37(join44(dir, name))) throw new EnvError(`${join44(dir, name)} does not exist`);
-        copyFileSync(join44(dir, name), join44(to, name));
+        if (!existsSync38(join45(dir, name))) throw new EnvError(`${join45(dir, name)} does not exist`);
+        copyFileSync(join45(dir, name), join45(to, name));
       }
-      return join44(to, tarballName(version));
+      return join45(to, tarballName(version));
     },
     tag: () => void 0
   };
@@ -14412,8 +14544,8 @@ function urlSource(base, timeoutMs) {
     notes: async (version) => (await index()).get(version) ?? "",
     download: async (version, to) => {
       for (const name of [tarballName(version), `${tarballName(version)}.sha256`])
-        await save(`${root}/${name}`, join44(to, name));
-      return join44(to, tarballName(version));
+        await save(`${root}/${name}`, join45(to, name));
+      return join45(to, tarballName(version));
     },
     tag: () => void 0
   };
@@ -14465,10 +14597,10 @@ function githubSource(repo, o) {
         for (const name of names2) {
           const asset = assets.find((a) => a.name === name);
           if (!asset) throw new EnvError(`release v${version} of ${repo} has no ${name}`);
-          await save(asset.url, join44(to, name), headers("application/octet-stream"));
+          await save(asset.url, join45(to, name), headers("application/octet-stream"));
         }
       }
-      return join44(to, tarballName(version));
+      return join45(to, tarballName(version));
     },
     tag: (version) => `v${version}`
   };
@@ -14480,9 +14612,9 @@ function openSource(source, root, o = {}) {
 }
 function verifyChecksum(tarball) {
   const file = `${tarball}.sha256`;
-  if (!existsSync37(file)) throw new EnvError(`${file} is missing; the tarball can't be checked`);
-  const expected2 = readFileSync35(file, "utf8").trim().split(/\s+/)[0];
-  const actual = createHash2("sha256").update(readFileSync35(tarball)).digest("hex");
+  if (!existsSync38(file)) throw new EnvError(`${file} is missing; the tarball can't be checked`);
+  const expected2 = readFileSync36(file, "utf8").trim().split(/\s+/)[0];
+  const actual = createHash2("sha256").update(readFileSync36(tarball)).digest("hex");
   if (actual !== expected2) throw new EnvError(`${tarball} does not match its .sha256; nothing was changed`);
 }
 function unpack(tarball, dir) {
@@ -14496,11 +14628,11 @@ function unpack(tarball, dir) {
   }
 }
 async function fetchRelease(source, version, work) {
-  const downloads = join44(work, "downloads");
+  const downloads = join45(work, "downloads");
   mkdirSync8(downloads, { recursive: true });
   const tarball = await source.download(version, downloads);
   verifyChecksum(tarball);
-  const dir = join44(work, version);
+  const dir = join45(work, version);
   unpack(tarball, dir);
   return dir;
 }
@@ -14511,7 +14643,7 @@ var LIMIT_MS = 2e3;
 var localDate2 = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function readState2(root) {
   try {
-    const data = JSON.parse(readFileSync36(join45(root, STATE_FILE), "utf8"));
+    const data = JSON.parse(readFileSync37(join46(root, STATE_FILE), "utf8"));
     return typeof data === "object" && data !== null && !Array.isArray(data) ? data : {};
   } catch {
     return {};
@@ -14543,8 +14675,8 @@ async function upgradeReminder(config, o = {}) {
       versions = null;
     }
     try {
-      const file = join45(config.root, STATE_FILE);
-      if (!existsSync38(dirname11(file))) mkdirSync9(dirname11(file), { recursive: true });
+      const file = join46(config.root, STATE_FILE);
+      if (!existsSync39(dirname11(file))) mkdirSync9(dirname11(file), { recursive: true });
       writeFileSync17(
         file,
         `${JSON.stringify({ ...state, upgrade_check: { date: today, versions } }, null, 2)}
@@ -14559,10 +14691,10 @@ async function upgradeReminder(config, o = {}) {
 }
 
 // src/validate/index.ts
-import { existsSync as existsSync39 } from "node:fs";
+import { existsSync as existsSync40 } from "node:fs";
 import { relative as relative13, resolve as resolve5, sep as sep13 } from "node:path";
 var okfRules = [okf1, okf2, okf3Index, okf3Log];
-var profileRules = [p1, p2, p3, p4, p5, p6, p7, p9, p10, p11, p12, p13, p14, l1, l2];
+var profileRules = [p1, p2, p3, p4, p5, p6, p7, p9, p10, p11, p12, p13, p14, p15, l1, l2];
 var profileBundleRules = [p8];
 var toRel = (root, abs) => relative13(root, abs).split(sep13).join("/");
 function validate(input) {
@@ -14575,6 +14707,7 @@ function validate(input) {
   const ctx = {
     bundleRoot: input.bundleRoot,
     entries,
+    okfOnly: input.okfOnly,
     ...input.config ? { config: input.config } : {}
   };
   const rules = input.okfOnly ? okfRules : [...okfRules, ...profileRules];
@@ -14601,7 +14734,7 @@ register({
       if (rel.startsWith("..") || resolve5(bundleRoot, rel) !== abs) {
         throw new UsageError(`path is outside the bundle ${bundleRoot}: ${p}`);
       }
-      if (!existsSync39(abs)) throw new UsageError(`path not found: ${p}`);
+      if (!existsSync40(abs)) throw new UsageError(`path not found: ${p}`);
       return abs;
     });
     const { findings, checked } = validate({ bundleRoot, paths, okfOnly, ...config ? { config } : {} });
@@ -14617,9 +14750,9 @@ var MANY_FINDINGS = 20;
 var SHOWN_FINDINGS = 10;
 var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write"]);
 var activeChanges = (root) => {
-  const dir = join46(root, "openspec", "changes");
-  if (!existsSync40(dir)) return [];
-  return readdirSync8(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync9(join46(dir, d)).isDirectory()).sort();
+  const dir = join47(root, "openspec", "changes");
+  if (!existsSync41(dir)) return [];
+  return readdirSync8(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync10(join47(dir, d)).isDirectory()).sort();
 };
 var dueSoon = (bundleRoot, now = Date.now()) => listItems(bundleRoot, "commitments").filter((c) => {
   const due = dueDate(c.data.trigger);
@@ -14627,8 +14760,8 @@ var dueSoon = (bundleRoot, now = Date.now()) => listItems(bundleRoot, "commitmen
 }).length;
 function sessionStart({ config, io }) {
   const bundleRoot = resolveBundleRoot(config.root, void 0, config);
-  const index = join46(bundleRoot, "index.md");
-  const sections = existsSync40(index) ? readFileSync37(index, "utf8").split("\n").filter((l) => /^\* \[/.test(l)) : [];
+  const index = join47(bundleRoot, "index.md");
+  const sections = existsSync41(index) ? readFileSync38(index, "utf8").split("\n").filter((l) => /^\* \[/.test(l)) : [];
   const changes = activeChanges(config.root);
   const due = dueSoon(bundleRoot);
   const out = [
@@ -14665,11 +14798,11 @@ async function postToolUse({ config, io }) {
   const prefix = relative14(config.root, bundleRoot).split(sep14).join("/");
   let errors = [];
   if (rel.startsWith(`${prefix}/`) && rel.endsWith(".md") && isConcept(rel.slice(prefix.length + 1))) {
-    if (!existsSync40(join46(config.root, rel))) return 0;
+    if (!existsSync41(join47(config.root, rel))) return 0;
     const relief = migrationRelief(config.root);
     const findings = validate({
       bundleRoot,
-      paths: [join46(config.root, rel)],
+      paths: [join47(config.root, rel)],
       okfOnly: false,
       config
     }).findings.filter((f) => f.severity === "error");
@@ -14681,7 +14814,7 @@ async function postToolUse({ config, io }) {
     errors = findings.filter((f) => !warn.includes(f)).map(line2);
   } else {
     const change = /^openspec\/changes\/([^/]+)\//.exec(rel)?.[1];
-    if (!change || change === "archive" || !existsSync40(join46(config.root, "openspec", "changes", change)))
+    if (!change || change === "archive" || !existsSync41(join47(config.root, "openspec", "changes", change)))
       return 0;
     errors = checkPlannedChange(config, bundleRoot, change).filter((f) => f.severity === "error").map(taskFindingLine);
   }
@@ -14770,11 +14903,11 @@ function loadedFiles(root) {
   const seen = /* @__PURE__ */ new Map();
   const visit = (path) => {
     if (seen.has(path)) return;
-    const abs = join47(root, path);
-    const exists = existsSync41(abs) && statSync10(abs).isFile();
+    const abs = join48(root, path);
+    const exists = existsSync42(abs) && statSync11(abs).isFile();
     seen.set(path, !exists);
     if (!exists) return;
-    for (const target of importsOf(readFileSync38(abs, "utf8"))) {
+    for (const target of importsOf(readFileSync39(abs, "utf8"))) {
       const resolved = resolve7(dirname12(abs), target);
       const rel = posix2(relative15(root, resolved));
       if (rel.startsWith("..") || rel === "") continue;
@@ -14785,11 +14918,11 @@ function loadedFiles(root) {
   return [...seen].map(([path, missing]) => ({ path, missing }));
 }
 function contextItem(root) {
-  const abs = join47(root, OPENSPEC_CONFIG);
-  if (!existsSync41(abs)) return { kind: "context", path: OPENSPEC_CONFIG, tokens: 0, missing: true };
+  const abs = join48(root, OPENSPEC_CONFIG);
+  if (!existsSync42(abs)) return { kind: "context", path: OPENSPEC_CONFIG, tokens: 0, missing: true };
   let context;
   try {
-    context = (0, import_yaml27.parse)(readFileSync38(abs, "utf8"))?.context;
+    context = (0, import_yaml29.parse)(readFileSync39(abs, "utf8"))?.context;
   } catch {
     context = void 0;
   }
@@ -14800,11 +14933,11 @@ function contextItem(root) {
   };
 }
 function skillItems(root) {
-  const dir = join47(root, SKILLS_DIR2);
-  if (!existsSync41(dir)) return [];
-  return readdirSync9(dir).filter((name) => !name.startsWith(".") && existsSync41(join47(dir, name, "SKILL.md"))).sort().map((name) => {
+  const dir = join48(root, SKILLS_DIR2);
+  if (!existsSync42(dir)) return [];
+  return readdirSync9(dir).filter((name) => !name.startsWith(".") && existsSync42(join48(dir, name, "SKILL.md"))).sort().map((name) => {
     const path = `${SKILLS_DIR2}/${name}/SKILL.md`;
-    const data = parseText(path, readFileSync38(join47(root, path), "utf8")).frontmatter?.data;
+    const data = parseText(path, readFileSync39(join48(root, path), "utf8")).frontmatter?.data;
     const text3 = `${String(data?.name ?? "")}${String(data?.description ?? "")}`;
     return { kind: "skill", name, path, tokens: estimate(text3) };
   });
@@ -14820,7 +14953,7 @@ function hookItem(config) {
 }
 function alwaysLoaded(config) {
   const files = loadedFiles(config.root).map(
-    ({ path, missing }) => missing ? { kind: "file", path, tokens: 0, missing: true } : { kind: "file", path, tokens: estimate(readFileSync38(join47(config.root, path), "utf8")) }
+    ({ path, missing }) => missing ? { kind: "file", path, tokens: 0, missing: true } : { kind: "file", path, tokens: estimate(readFileSync39(join48(config.root, path), "utf8")) }
   );
   return [...files, contextItem(config.root), ...skillItems(config.root), hookItem(config)];
 }
@@ -14843,28 +14976,28 @@ function knowledgeFolders(bundleRoot) {
   for (const e of walk(bundleRoot)) {
     if (e.isDir) continue;
     const folder = e.rel.includes("/") ? e.rel.split("/")[0] : "(root)";
-    sums.set(folder, (sums.get(folder) ?? 0) + estimate(readFileSync38(join47(bundleRoot, e.rel), "utf8")));
+    sums.set(folder, (sums.get(folder) ?? 0) + estimate(readFileSync39(join48(bundleRoot, e.rel), "utf8")));
   }
   return [...sums].sort(([a], [b]) => a === "(root)" ? -1 : b === "(root)" ? 1 : a < b ? -1 : 1).map(([folder, tokens]) => ({ folder, tokens }));
 }
 function estimateFiles(root, paths) {
   const files = /* @__PURE__ */ new Set();
   const add2 = (abs) => {
-    if (statSync10(abs).isDirectory()) {
-      for (const name of readdirSync9(abs)) add2(join47(abs, name));
+    if (statSync11(abs).isDirectory()) {
+      for (const name of readdirSync9(abs)) add2(join48(abs, name));
     } else files.add(abs);
   };
   for (const p of paths) add2(resolve7(root, p));
-  return [...files].map((abs) => ({ path: posix2(relative15(root, abs)), tokens: estimate(readFileSync38(abs, "utf8")) })).sort((a, b) => a.path < b.path ? -1 : 1);
+  return [...files].map((abs) => ({ path: posix2(relative15(root, abs)), tokens: estimate(readFileSync39(abs, "utf8")) })).sort((a, b) => a.path < b.path ? -1 : 1);
 }
 
 // src/sync/plan.ts
-import { existsSync as existsSync43, readFileSync as readFileSync40 } from "node:fs";
-import { join as join49, relative as relative17, sep as sep17 } from "node:path";
+import { existsSync as existsSync44, readFileSync as readFileSync41 } from "node:fs";
+import { join as join50, relative as relative17, sep as sep17 } from "node:path";
 
 // src/sync/apply.ts
-import { existsSync as existsSync42, mkdirSync as mkdirSync10, readFileSync as readFileSync39, writeFileSync as writeFileSync18 } from "node:fs";
-import { dirname as dirname13, join as join48, relative as relative16, sep as sep16 } from "node:path";
+import { existsSync as existsSync43, mkdirSync as mkdirSync10, readFileSync as readFileSync40, writeFileSync as writeFileSync18 } from "node:fs";
+import { dirname as dirname13, join as join49, relative as relative16, sep as sep16 } from "node:path";
 var posix3 = (p) => p.split(sep16).join("/");
 var CAPABILITY = /^capabilities\/(.+)\.md$/;
 function editsFor(op, abs, ctx) {
@@ -14872,16 +15005,16 @@ function editsFor(op, abs, ctx) {
   const addSources = [];
   if (op.op === "deprecate") set.status = "deprecated";
   const cap = op.type === "Capability" ? CAPABILITY.exec(op.path)?.[1] : void 0;
-  const archive = join48(ctx.repoRoot, "openspec", "changes", "archive", ctx.archivedId);
+  const archive = join49(ctx.repoRoot, "openspec", "changes", "archive", ctx.archivedId);
   const fromCard = (target) => posix3(relative16(dirname13(abs), target));
   if (cap) {
-    const spec = join48(ctx.repoRoot, "openspec", "specs", cap, "spec.md");
+    const spec = join49(ctx.repoRoot, "openspec", "specs", cap, "spec.md");
     set.spec = posix3(relative16(ctx.repoRoot, spec));
     set.resource = fromCard(spec);
     set.change = ctx.archivedId;
     for (const artifact of ["proposal", "design"]) {
-      const file = join48(archive, `${artifact}.md`);
-      if (existsSync42(file))
+      const file = join49(archive, `${artifact}.md`);
+      if (existsSync43(file))
         addSources.push({ id: `${artifact}-${ctx.archivedId}`, resource: fromCard(file) });
     }
   }
@@ -14891,12 +15024,12 @@ function editsFor(op, abs, ctx) {
 function planOps(ops, ctx) {
   const plan = { actions: [], writes: /* @__PURE__ */ new Map() };
   for (const op of ops) {
-    const abs = join48(ctx.bundleRoot, op.path);
+    const abs = join49(ctx.bundleRoot, op.path);
     const shown = posix3(relative16(ctx.repoRoot, abs));
     let original;
     let text3;
-    if (existsSync42(abs)) {
-      original = readFileSync39(abs, "utf8");
+    if (existsSync43(abs)) {
+      original = readFileSync40(abs, "utf8");
       text3 = original;
     } else if (op.op === "create") {
       text3 = renderConcept(ctx.repoRoot, {
@@ -14927,13 +15060,13 @@ function applyWrites(plan) {
 // src/sync/plan.ts
 function planSync(config, bundleRoot, id, now = /* @__PURE__ */ new Date()) {
   const relDir = `openspec/changes/archive/${id}`;
-  const { findings, ops } = checkKnowledge(config, bundleRoot, join49(config.root, relDir), {
+  const { findings, ops } = checkKnowledge(config, bundleRoot, join50(config.root, relDir), {
     relDir,
     archived: true
   });
-  const logPath = join49(bundleRoot, "log.md");
+  const logPath = join50(bundleRoot, "log.md");
   const logRel = relative17(config.root, logPath).split(sep17).join("/");
-  const logText = existsSync43(logPath) ? readFileSync40(logPath, "utf8") : void 0;
+  const logText = existsSync44(logPath) ? readFileSync41(logPath, "utf8") : void 0;
   if (findings.length > 0)
     return { findings, ops, plan: void 0, logPath, logRel, logText, needsLog: false };
   const model = process.env.SPECFOLD_MODEL;
@@ -14943,12 +15076,12 @@ function planSync(config, bundleRoot, id, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/trace/trace.ts
-import { existsSync as existsSync44, readdirSync as readdirSync10 } from "node:fs";
-import { join as join51 } from "node:path";
+import { existsSync as existsSync45, readdirSync as readdirSync10 } from "node:fs";
+import { join as join52 } from "node:path";
 
 // src/trace/refs.ts
-import { readFileSync as readFileSync41, statSync as statSync11 } from "node:fs";
-import { join as join50 } from "node:path";
+import { readFileSync as readFileSync42, statSync as statSync12 } from "node:fs";
+import { join as join51 } from "node:path";
 var MAX_BYTES2 = 1024 * 1024;
 var REFERENCE2 = /(?<![\w-])spec:\s*([a-z0-9][a-z0-9/-]*#[a-z0-9-]+)/g;
 var NEVER = /^(?:knowledge|openspec)\//;
@@ -14957,9 +15090,9 @@ function scanTestReferences(repoRoot, testGlobs) {
   const refs = [];
   for (const file of walkFiles(repoRoot)) {
     if (NEVER.test(file) || !patterns2.some((p) => p.test(file))) continue;
-    const abs = join50(repoRoot, file);
-    if (statSync11(abs).size > MAX_BYTES2) continue;
-    const text3 = readFileSync41(abs, "utf8");
+    const abs = join51(repoRoot, file);
+    if (statSync12(abs).size > MAX_BYTES2) continue;
+    const text3 = readFileSync42(abs, "utf8");
     if (text3.includes("\0")) continue;
     text3.split("\n").forEach((content, i) => {
       for (const match of content.matchAll(REFERENCE2))
@@ -14970,8 +15103,8 @@ function scanTestReferences(repoRoot, testGlobs) {
 }
 
 // src/trace/trace.ts
-var CHANGES = join51("openspec", "changes");
-var activeChangeNames2 = (root) => existsSync44(join51(root, CHANGES)) ? readdirSync10(join51(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
+var CHANGES = join52("openspec", "changes");
+var activeChangeNames2 = (root) => existsSync45(join52(root, CHANGES)) ? readdirSync10(join52(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
 var changeSpecs = (root, changeRel) => parseSpecs(root, `${changeRel}/specs`, true);
 function buildTraceIndex(config) {
   const root = config.root;
@@ -15001,8 +15134,8 @@ function traceReport(index, scope) {
 }
 
 // src/gate/claims.ts
-import { existsSync as existsSync45, readFileSync as readFileSync42 } from "node:fs";
-import { join as join52, relative as relative18, sep as sep18 } from "node:path";
+import { existsSync as existsSync46, readFileSync as readFileSync43 } from "node:fs";
+import { join as join53, relative as relative18, sep as sep18 } from "node:path";
 var BRIEF = /^openspec\/changes\/(?:archive\/)?[^/]+\/brief\.md$/;
 var ARCHIVED_BRIEF = /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\/brief\.md$/;
 var CONFIRMED_BY = /^confirmed_by:[ \t]*(\S+)/;
@@ -15042,8 +15175,8 @@ function addedClaims(root, bundleRoot, diff) {
   const bundlePrefix = `${relative18(root, bundleRoot).split(sep18).join("/")}/`;
   const out = [];
   for (const file of diff.files) {
-    const abs = join52(root, file);
-    if (!existsSync45(abs)) continue;
+    const abs = join53(root, file);
+    if (!existsSync46(abs)) continue;
     let extract;
     if (BRIEF.test(file)) extract = briefClaims;
     else if (file.startsWith(bundlePrefix) && file.endsWith(".md") && isConcept(file.slice(bundlePrefix.length)))
@@ -15057,7 +15190,7 @@ function addedClaims(root, bundleRoot, diff) {
         return base === void 0 ? [] : extract(file, base).map((c) => c.login.toLowerCase());
       })
     );
-    for (const claim of extract(file, readFileSync42(abs, "utf8")))
+    for (const claim of extract(file, readFileSync43(abs, "utf8")))
       if (!before.has(claim.login.toLowerCase())) out.push(claim);
   }
   return out;
@@ -15072,7 +15205,7 @@ function inRepo(ctx, bundleRel) {
 }
 function changedConcepts(ctx) {
   const prefix = `${relative19(ctx.config.root, ctx.bundleRoot).split(sep19).join("/")}/`;
-  return ctx.diff.files.filter((f) => f.startsWith(prefix) && f.endsWith(".md")).map((f) => f.slice(prefix.length)).filter((rel) => isConcept(rel) && existsSync46(join53(ctx.bundleRoot, rel)));
+  return ctx.diff.files.filter((f) => f.startsWith(prefix) && f.endsWith(".md")).map((f) => f.slice(prefix.length)).filter((rel) => isConcept(rel) && existsSync47(join54(ctx.bundleRoot, rel)));
 }
 var fromBundle = (ctx, rule, effect, f) => ({
   rule,
@@ -15180,7 +15313,7 @@ var g19 = (ctx) => {
   });
 };
 var plannedChanges = (ctx) => ctx.diff.activeChanges.filter(
-  (change) => existsSync46(join53(ctx.config.root, "openspec", "changes", change, "tasks.md"))
+  (change) => existsSync47(join54(ctx.config.root, "openspec", "changes", change, "tasks.md"))
 );
 var touchedChanges = (ctx, changes = ctx.diff.activeChanges) => changes.map((change) => checkChange(ctx.config, ctx.bundleRoot, change));
 var g5 = (ctx) => touchedChanges(ctx, plannedChanges(ctx)).flatMap(
@@ -15232,7 +15365,7 @@ var g15 = (ctx) => {
   const covered = new Set(index.refs.map((r) => r.id));
   const checked = /* @__PURE__ */ new Set();
   const findings = [];
-  const archived = ctx.diff.archivedChanges.map((id) => `openspec/changes/archive/${id}`).filter((rel) => existsSync46(join53(root, rel, "tasks.md")));
+  const archived = ctx.diff.archivedChanges.map((id) => `openspec/changes/archive/${id}`).filter((rel) => existsSync47(join54(root, rel, "tasks.md")));
   const changes = [
     ...plannedChanges(ctx).map(
       (name) => index.active.get(name) ?? changeSpecs(root, `openspec/changes/${name}`)
@@ -15326,8 +15459,8 @@ var g17 = (ctx) => {
   const designs = ctx.config.profile === "knowledge" ? [] : ctx.diff.activeChanges;
   for (const change of designs) {
     const rel = `openspec/changes/${change}/design.md`;
-    if (!existsSync46(join53(root, rel))) continue;
-    const entries = commitmentEntries(readFileSync43(join53(root, rel), "utf8"));
+    if (!existsSync47(join54(root, rel))) continue;
+    const entries = commitmentEntries(readFileSync44(join54(root, rel), "utf8"));
     if (entries === void 0) {
       if (open.length > 0)
         warn(
@@ -15350,7 +15483,7 @@ var g17 = (ctx) => {
         continue;
       }
       const target = link[1].slice(1);
-      const data = existsSync46(join53(ctx.bundleRoot, target)) ? parseFile(ctx.bundleRoot, target).frontmatter?.data : void 0;
+      const data = existsSync47(join54(ctx.bundleRoot, target)) ? parseFile(ctx.bundleRoot, target).frontmatter?.data : void 0;
       if (!isRecord2(data) || data.type !== "Deferred Commitment" || data.state !== "open")
         warn(
           rel,
@@ -15460,7 +15593,8 @@ var g8 = (ctx) => changedData(ctx).flatMap(({ rel, data, lineOf }) => {
 });
 var g9 = (ctx) => changedData(ctx).flatMap(({ rel, data, lineOf }) => {
   const stale = data.stale_after;
-  if (!isTimestamp(stale) || Date.parse(stale) >= ctx.now.getTime()) return [];
+  const staleAt = parseInstant(stale, { dateOnly: true });
+  if (staleAt === void 0 || staleAt >= ctx.now.getTime()) return [];
   return [
     {
       rule: "G9",
@@ -15477,8 +15611,8 @@ var g12 = (ctx) => auditBundle(ctx.config, ctx.bundleRoot, ctx.now).filter((f) =
 var g14 = (ctx) => {
   const changed = new Set(ctx.diff.files);
   return scanReferences(ctx.config.root, ctx.config.sourceGlobs).flatMap((ref) => {
-    const abs = join53(ctx.bundleRoot, ref.concept);
-    if (!existsSync46(abs))
+    const abs = join54(ctx.bundleRoot, ref.concept);
+    if (!existsSync47(abs))
       return [
         {
           rule: "G14",
@@ -15638,7 +15772,7 @@ register({
     const base = values.base;
     if (!base) throw new UsageError("missing --base <ref>");
     const bodyFile = values["pr-body"];
-    if (bodyFile !== void 0 && !existsSync47(resolve8(io.cwd, bodyFile)))
+    if (bodyFile !== void 0 && !existsSync48(resolve8(io.cwd, bodyFile)))
       throw new UsageError(`PR body file not found: ${bodyFile}`);
     const prArg = values.pr;
     if (prArg !== void 0 && !/^[1-9]\d*$/.test(prArg))
@@ -15649,7 +15783,7 @@ register({
     const ctx = gateContext(config, io.cwd, base, {
       local,
       labels: values.label ?? [],
-      prBody: bodyFile === void 0 ? void 0 : readFileSync44(resolve8(io.cwd, bodyFile), "utf8"),
+      prBody: bodyFile === void 0 ? void 0 : readFileSync45(resolve8(io.cwd, bodyFile), "utf8"),
       pr
     });
     const findings = runGate(ctx);
@@ -15673,8 +15807,8 @@ register({
 
 // src/hooks/run.ts
 import { spawnSync as spawnSync2 } from "node:child_process";
-import { existsSync as existsSync48, statSync as statSync12 } from "node:fs";
-import { join as join54, relative as relative20, sep as sep20 } from "node:path";
+import { existsSync as existsSync49, statSync as statSync13 } from "node:fs";
+import { join as join55, relative as relative20, sep as sep20 } from "node:path";
 var ACTIVE_CHANGE = /^openspec\/changes\/([^/]+)\//;
 var lines2 = (text3) => text3.split("\n").filter((l) => l !== "");
 function preCommit({ config, io }) {
@@ -15686,7 +15820,7 @@ function preCommit({ config, io }) {
   const errors = [];
   const warnings = [];
   const relief = migrationRelief(config.root);
-  const concepts2 = staged.filter((f) => f.startsWith(`${prefix}/`) && f.endsWith(".md") && isConcept(f.slice(prefix.length + 1))).map((f) => join54(config.root, f));
+  const concepts2 = staged.filter((f) => f.startsWith(`${prefix}/`) && f.endsWith(".md") && isConcept(f.slice(prefix.length + 1))).map((f) => join55(config.root, f));
   if (concepts2.length > 0) {
     const { findings } = validate({ bundleRoot, paths: concepts2, okfOnly: false, config });
     for (const f of findings.filter((x) => x.severity === "error")) {
@@ -15699,8 +15833,8 @@ function preCommit({ config, io }) {
   const changes = new Set(
     staged.flatMap((f) => {
       const name = ACTIVE_CHANGE.exec(f)?.[1];
-      const dir = name ? join54(config.root, "openspec", "changes", name) : "";
-      return name && name !== "archive" && existsSync48(dir) && statSync12(dir).isDirectory() ? [name] : [];
+      const dir = name ? join55(config.root, "openspec", "changes", name) : "";
+      return name && name !== "archive" && existsSync49(dir) && statSync13(dir).isDirectory() ? [name] : [];
     })
   );
   for (const change of changes)
@@ -15732,7 +15866,7 @@ function prePush({ config, io }) {
   return 1;
 }
 function refreshGraph({ config }) {
-  if (!existsSync48(join54(config.root, "graphify-out", "graph.json"))) return 0;
+  if (!existsSync49(join55(config.root, "graphify-out", "graph.json"))) return 0;
   spawnSync2("graphify", ["update", "."], {
     cwd: config.root,
     env: { ...process.env, GRAPHIFY_BACKEND: "none" },
@@ -15817,76 +15951,76 @@ register({
 });
 
 // src/init/command.ts
-import { existsSync as existsSync51, readFileSync as readFileSync47 } from "node:fs";
-import { join as join57 } from "node:path";
+import { existsSync as existsSync52, readFileSync as readFileSync48 } from "node:fs";
+import { join as join58 } from "node:path";
 
 // src/parallel/limit.ts
-var import_yaml28 = __toESM(require_dist(), 1);
-import { existsSync as existsSync49, mkdirSync as mkdirSync11, readFileSync as readFileSync45, writeFileSync as writeFileSync20 } from "node:fs";
-import { dirname as dirname14, join as join55 } from "node:path";
+var import_yaml30 = __toESM(require_dist(), 1);
+import { existsSync as existsSync50, mkdirSync as mkdirSync11, readFileSync as readFileSync46, writeFileSync as writeFileSync20 } from "node:fs";
+import { dirname as dirname14, join as join56 } from "node:path";
 var LIMIT_VARIABLE = "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS";
 var LOCAL_SETTINGS = ".claude/settings.local.json";
 var TOOL_DEFAULT = 20;
-var isRecord7 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord8 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var positive = (v) => {
   const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
   return Number.isInteger(n) && n > 0 ? n : void 0;
 };
 function readJson2(path) {
-  if (!existsSync49(path)) return {};
+  if (!existsSync50(path)) return {};
   let data;
   try {
-    data = JSON.parse(readFileSync45(path, "utf8"));
+    data = JSON.parse(readFileSync46(path, "utf8"));
   } catch {
     throw new EnvError(`${LOCAL_SETTINGS} is not valid JSON`);
   }
-  if (!isRecord7(data)) throw new EnvError(`${LOCAL_SETTINGS} is not a JSON object`);
+  if (!isRecord8(data)) throw new EnvError(`${LOCAL_SETTINGS} is not a JSON object`);
   return data;
 }
 function readYaml(path) {
-  const doc = (0, import_yaml28.parseDocument)(existsSync49(path) ? readFileSync45(path, "utf8") : "");
+  const doc = (0, import_yaml30.parseDocument)(existsSync50(path) ? readFileSync46(path, "utf8") : "");
   if (doc.errors[0]) throw new EnvError(`${LOCAL_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
-  if (doc.contents !== null && !(0, import_yaml28.isMap)(doc.contents))
+  if (doc.contents !== null && !(0, import_yaml30.isMap)(doc.contents))
     throw new EnvError(`${LOCAL_FILE} is not a YAML mapping`);
   return doc;
 }
 function readLimit(root, env = process.env) {
   const fromEnv = positive(env[LIMIT_VARIABLE]);
   if (fromEnv !== void 0) return { value: fromEnv, source: `${LIMIT_VARIABLE} in the environment` };
-  const settings = readJson2(join55(root, LOCAL_SETTINGS));
-  const fromSettings = positive(isRecord7(settings.env) ? settings.env[LIMIT_VARIABLE] : void 0);
+  const settings = readJson2(join56(root, LOCAL_SETTINGS));
+  const fromSettings = positive(isRecord8(settings.env) ? settings.env[LIMIT_VARIABLE] : void 0);
   if (fromSettings !== void 0) return { value: fromSettings, source: LOCAL_SETTINGS };
-  const fromLocal = positive(readYaml(join55(root, LOCAL_FILE)).getIn(["parallel", "max_subagents"]));
+  const fromLocal = positive(readYaml(join56(root, LOCAL_FILE)).getIn(["parallel", "max_subagents"]));
   if (fromLocal !== void 0) return { value: fromLocal, source: LOCAL_FILE };
   return { value: void 0, source: "tool default" };
 }
 function writeLimit(root, n) {
   const changed = [];
   const put = (rel, text3) => {
-    const path = join55(root, rel);
-    if (existsSync49(path) && readFileSync45(path, "utf8") === text3) return;
+    const path = join56(root, rel);
+    if (existsSync50(path) && readFileSync46(path, "utf8") === text3) return;
     mkdirSync11(dirname14(path), { recursive: true });
     writeFileSync20(path, text3);
     changed.push(rel);
   };
-  const settings = readJson2(join55(root, LOCAL_SETTINGS));
-  const env = isRecord7(settings.env) ? settings.env : {};
+  const settings = readJson2(join56(root, LOCAL_SETTINGS));
+  const env = isRecord8(settings.env) ? settings.env : {};
   put(
     LOCAL_SETTINGS,
     `${JSON.stringify({ ...settings, env: { ...env, [LIMIT_VARIABLE]: String(n) } }, null, 2)}
 `
   );
-  const doc = readYaml(join55(root, LOCAL_FILE));
+  const doc = readYaml(join56(root, LOCAL_FILE));
   doc.setIn(["parallel", "max_subagents"], n);
   put(LOCAL_FILE, yamlText(doc));
   return changed;
 }
 
 // src/init/init.ts
-var import_yaml30 = __toESM(require_dist(), 1);
+var import_yaml32 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync9 } from "node:child_process";
-import { existsSync as existsSync50, mkdirSync as mkdirSync12, readdirSync as readdirSync11, readFileSync as readFileSync46, rmdirSync, rmSync as rmSync2, writeFileSync as writeFileSync21 } from "node:fs";
-import { dirname as dirname15, join as join56 } from "node:path";
+import { existsSync as existsSync51, mkdirSync as mkdirSync12, readdirSync as readdirSync11, readFileSync as readFileSync47, rmdirSync, rmSync as rmSync2, writeFileSync as writeFileSync21 } from "node:fs";
+import { dirname as dirname15, join as join57 } from "node:path";
 var OPENSPEC_CONFIG2 = "openspec/config.yaml";
 var DEFAULT_LIMIT = 3;
 var required = (profile) => profile === "full" ? [CONFIG_FILE, OPENSPEC_CONFIG2, MANIFEST_PATH] : [CONFIG_FILE, MANIFEST_PATH];
@@ -15898,21 +16032,21 @@ var openspecSkills = (tools) => [
   ...tools.includes("claude") ? [".claude/skills/openspec-propose/SKILL.md"] : []
 ];
 function planInit(o) {
-  const abs = (p) => join56(o.root, p);
-  const configured = existsSync50(abs(CONFIG_FILE)) ? parseProfile((0, import_yaml30.parse)(readFileSync46(abs(CONFIG_FILE), "utf8"))?.profile) : "full";
+  const abs = (p) => join57(o.root, p);
+  const configured = existsSync51(abs(CONFIG_FILE)) ? parseProfile((0, import_yaml32.parse)(readFileSync47(abs(CONFIG_FILE), "utf8"))?.profile) : "full";
   const profile = o.profile ?? configured;
-  const tools = o.tools ?? (existsSync50(abs(CONFIG_FILE)) ? loadConfig(o.root).tools : DEFAULT_TOOLS);
-  if (configured === "full" && profile === "knowledge" && openspecSkills(tools).some((p) => existsSync50(abs(p))))
+  const tools = o.tools ?? (existsSync51(abs(CONFIG_FILE)) ? loadConfig(o.root).tools : DEFAULT_TOOLS);
+  if (configured === "full" && profile === "knowledge" && openspecSkills(tools).some((p) => existsSync51(abs(p))))
     throw new EnvError(
       "this repository is set up with the full profile; switching a full repository to the knowledge profile is not supported"
     );
-  const missing = required(profile).filter((p) => !existsSync50(abs(p)));
+  const missing = required(profile).filter((p) => !existsSync51(abs(p)));
   if (missing.length > 0)
     throw new EnvError(
       `not a Specfold template repository (missing ${missing.join(", ")}): copy the template files, or use sf-migrate for a repository with its own files`
     );
-  const read = (p) => readFileSync46(abs(p), "utf8");
-  const openspec = profile === "full" && openspecSkills(tools).some((p) => !existsSync50(abs(p)));
+  const read = (p) => readFileSync47(abs(p), "utf8");
+  const openspec = profile === "full" && openspecSkills(tools).some((p) => !existsSync51(abs(p)));
   if (openspec) {
     const bin = openspecBinary(o.root);
     try {
@@ -15954,7 +16088,7 @@ function planInit(o) {
       edit(OPENSPEC_CONFIG2, config, config.replace(STACK_LINE, `$1Stack: ${value2}`), "fill");
   }
   const settings = read(CONFIG_FILE);
-  const globs = (0, import_yaml30.parse)(settings).source_globs;
+  const globs = (0, import_yaml32.parse)(settings).source_globs;
   const current = Array.isArray(globs) ? globs.map(String) : [];
   const [value, source] = o.sourceGlobs !== void 0 && o.sourceGlobs.length > 0 ? [o.sourceGlobs, "--source-glob"] : JSON.stringify(current) !== TEMPLATE_GLOBS ? [current, "kept"] : found.globsFallback ? [current, "fallback: no code folder found"] : [found.sourceGlobs, "detected"];
   plan.values.sourceGlobs = { value, source };
@@ -15962,7 +16096,7 @@ function planInit(o) {
   if (o.tools !== void 0) nextSettings = setTools(nextSettings, tools);
   if (!tools.includes("claude")) nextSettings = clearAgentTargets(nextSettings);
   if (o.profile !== void 0) nextSettings = setProfile(nextSettings, o.profile);
-  const gate = (0, import_yaml30.parse)(settings).gate;
+  const gate = (0, import_yaml32.parse)(settings).gate;
   if (profile === "knowledge" && gate?.escape_label === "no-spec")
     nextSettings = setEscapeLabel(nextSettings, "no-knowledge");
   edit(CONFIG_FILE, settings, nextSettings, "fill");
@@ -15976,14 +16110,14 @@ function planInit(o) {
   for (const p of BLOCK_FILES) {
     const hash = shipped.blocks?.[p];
     if (hash === void 0 || p === "CLAUDE.md" && !tools.includes("claude")) continue;
-    if (!existsSync50(abs(p))) {
+    if (!existsSync51(abs(p))) {
       plan.skipped.push({ path: p, reason: "missing; left out of the manifest" });
       continue;
     }
     const text3 = read(p);
     const style = blockStyle(p);
     const variantPath = `${profileDir(profile)}/${p}`;
-    if (profile !== "full" && existsSync50(abs(variantPath))) {
+    if (profile !== "full" && existsSync51(abs(variantPath))) {
       const variant = read(variantPath);
       if (hasBlock(text3, style) || sha256(text3) === hash) {
         const next = applyBlock(hasBlock(text3, style) ? text3 : void 0, variant, style);
@@ -16009,27 +16143,27 @@ function planInit(o) {
   const files = {};
   for (const [p, hash] of Object.entries(shipped.files ?? {})) {
     if (inProfile(p, profile)) files[p] = hash;
-    else if (!existsSync50(abs(p))) continue;
-    else if (sha256(readFileSync46(abs(p))) === hash) plan.remove.push(p);
+    else if (!existsSync51(abs(p))) continue;
+    else if (sha256(readFileSync47(abs(p))) === hash) plan.remove.push(p);
     else plan.skipped.push({ path: p, reason: "differs from the template; kept" });
   }
-  const leftovers = join56(profileDir(profile), "leftovers.json");
-  if (profile !== "full" && existsSync50(abs(leftovers))) {
+  const leftovers = join57(profileDir(profile), "leftovers.json");
+  if (profile !== "full" && existsSync51(abs(leftovers))) {
     const hashes = JSON.parse(read(leftovers));
     for (const [p, hash] of Object.entries(hashes)) {
-      if (!existsSync50(abs(p))) continue;
+      if (!existsSync51(abs(p))) continue;
       const others = filesUnder(o.root, dirname15(p)).filter((f) => f !== p && !plan.remove.includes(f));
-      if (sha256(readFileSync46(abs(p))) === hash && others.length === 0) plan.remove.push(p);
+      if (sha256(readFileSync47(abs(p))) === hash && others.length === 0) plan.remove.push(p);
       else plan.skipped.push({ path: p, reason: "differs from the template; kept" });
     }
   }
   const activate = (from, active) => {
-    if (!existsSync50(abs(from))) {
+    if (!existsSync51(abs(from))) {
       plan.skipped.push({ path: active, reason: `${from} is missing; copy it from the template` });
       return;
     }
     const text3 = read(from);
-    if (!existsSync50(abs(active)) || read(active) !== text3)
+    if (!existsSync51(abs(active)) || read(active) !== text3)
       plan.edits.push({ path: active, action: "write", text: text3 });
     files[active] = sha256(text3);
   };
@@ -16040,8 +16174,8 @@ function planInit(o) {
 }
 function pruneEmpty(root, dir) {
   for (let d = dir; d !== "." && d !== ""; d = dirname15(d)) {
-    const abs = join56(root, d);
-    if (!existsSync50(abs) || readdirSync11(abs).length > 0) return;
+    const abs = join57(root, d);
+    if (!existsSync51(abs) || readdirSync11(abs).length > 0) return;
     rmdirSync(abs);
   }
 }
@@ -16049,20 +16183,20 @@ function runInit(o, plan) {
   const result = { actions: [], skipped: [...plan.skipped], notes: [] };
   const act = (path, action) => result.actions.push({ path, action });
   for (const e of plan.edits) {
-    mkdirSync12(dirname15(join56(o.root, e.path)), { recursive: true });
-    writeFileSync21(join56(o.root, e.path), e.text);
+    mkdirSync12(dirname15(join57(o.root, e.path)), { recursive: true });
+    writeFileSync21(join57(o.root, e.path), e.text);
     act(e.path, e.action);
     if (e.path === UPGRADE_WORKFLOW.active) result.notes.push(UPGRADE_WORKFLOW_NOTE);
   }
   for (const p of plan.remove) {
-    rmSync2(join56(o.root, p));
+    rmSync2(join57(o.root, p));
     pruneEmpty(o.root, dirname15(p));
     act(p, "remove");
   }
   if (plan.openspec) {
-    const config = readFileSync46(join56(o.root, OPENSPEC_CONFIG2), "utf8");
+    const config = readFileSync47(join57(o.root, OPENSPEC_CONFIG2), "utf8");
     openspecInit(o.root, plan.tools);
-    writeIfChanged(join56(o.root, OPENSPEC_CONFIG2), config);
+    writeIfChanged(join57(o.root, OPENSPEC_CONFIG2), config);
     act("openspec/", `run openspec init --tools ${openspecTools(plan.tools).join(",")}`);
   }
   const settings = loadConfig(o.root);
@@ -16107,7 +16241,7 @@ function runInit(o, plan) {
   }
   if (plan.limit !== void 0 && writeLimit(o.root, plan.limit).length > 0)
     act(LOCAL_SETTINGS, `set subagent limit to ${plan.limit}`);
-  if (writeIfChanged(join56(o.root, MANIFEST_PATH), plan.manifest)) act(MANIFEST_PATH, "write");
+  if (writeIfChanged(join57(o.root, MANIFEST_PATH), plan.manifest)) act(MANIFEST_PATH, "write");
   return result;
 }
 
@@ -16154,8 +16288,8 @@ register({
     const skippedLines = (skipped) => skipped.map((s) => `${s.path}: skipped: ${s.reason}`);
     const filled2 = { stack: stack.value, source_globs: sourceGlobs.value };
     if (dryRun) {
-      const manifestPath = join57(root, MANIFEST_PATH);
-      const manifestChanges = !existsSync51(manifestPath) || readFileSync47(manifestPath, "utf8") !== plan.manifest;
+      const manifestPath = join58(root, MANIFEST_PATH);
+      const manifestChanges = !existsSync52(manifestPath) || readFileSync48(manifestPath, "utf8") !== plan.manifest;
       const actions = [
         ...plan.edits.map((e) => ({ path: e.path, action: e.action })),
         ...plan.remove.map((path) => ({ path, action: "remove" })),
@@ -16225,9 +16359,9 @@ register({
 import { resolve as resolve9 } from "node:path";
 
 // src/migrate/inventory.ts
-var import_yaml31 = __toESM(require_dist(), 1);
-import { existsSync as existsSync52, readFileSync as readFileSync48 } from "node:fs";
-import { join as join58 } from "node:path";
+var import_yaml33 = __toESM(require_dist(), 1);
+import { existsSync as existsSync53, readFileSync as readFileSync49 } from "node:fs";
+import { join as join59 } from "node:path";
 
 // src/migrate/types.ts
 var SPECFOLD_TYPES = [
@@ -16295,7 +16429,7 @@ function classifyBundleFile(path, text3) {
 }
 function knownTypes(root) {
   try {
-    const data = (0, import_yaml31.parse)(readFileSync48(join58(root, "specfold.yaml"), "utf8"));
+    const data = (0, import_yaml33.parse)(readFileSync49(join59(root, "specfold.yaml"), "utf8"));
     if (Array.isArray(data?.types)) return data.types.map(String);
   } catch {
   }
@@ -16303,12 +16437,12 @@ function knownTypes(root) {
 }
 function inventory(root) {
   const tracked = git(root, ["ls-files", "-z"]).split("\0").filter(Boolean).sort();
-  const known = existsSync52(join58(root, "specfold.yaml")) ? knownTypes(root) : SPECFOLD_TYPES;
+  const known = existsSync53(join59(root, "specfold.yaml")) ? knownTypes(root) : SPECFOLD_TYPES;
   const out = [];
   for (const path of tracked) {
     let text3 = "";
     try {
-      text3 = readFileSync48(join58(root, path), "utf8");
+      text3 = readFileSync49(join59(root, path), "utf8");
     } catch {
     }
     const bundle = classifyBundleFile(path, text3);
@@ -16496,22 +16630,35 @@ register({
 });
 
 // src/lookup/command.ts
-import { relative as relative21, sep as sep21 } from "node:path";
+import { relative as relative22, sep as sep22 } from "node:path";
 
 // src/lookup/search.ts
+import { statSync as statSync14 } from "node:fs";
+import { join as join60, relative as relative21, sep as sep21 } from "node:path";
 var WEIGHTS = { title: 3, tags: 2, description: 1, type: 1 };
 function words(text3) {
   return text3.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
-var isRecord8 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord9 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var text2 = (v) => typeof v === "string" && v.trim() !== "" ? v.trim() : void 0;
+function replacement(bundleRoot, rel, data) {
+  const target = data.superseded_by;
+  if (data.status !== "deprecated" || typeof target !== "string") return null;
+  const abs = resolveInBundle(bundleRoot, rel, target);
+  if (!abs || abs === join60(bundleRoot, rel)) return null;
+  if (!statSync14(abs, { throwIfNoEntry: false })?.isFile()) return null;
+  const path = relative21(bundleRoot, abs).split(sep21).join("/");
+  const other = parseFile(bundleRoot, path).frontmatter?.data;
+  return isRecord9(other) && text2(other.type) ? path : null;
+}
 function flagsOf(data, now) {
   const flags = [];
   if (data.status === "deprecated") flags.push("deprecated");
-  const stale = typeof data.stale_after === "string" ? Date.parse(data.stale_after) : Number.NaN;
-  if (!Number.isNaN(stale) && stale < now) flags.push("stale");
-  const verified = Array.isArray(data.verified) ? data.verified.length > 0 : data.verified !== void 0;
-  if (!verified) flags.push("unverified");
+  if (!isAbsent(data.stale_after) && data.stale_after !== void 0) {
+    const stale = parseInstant(data.stale_after, { dateOnly: true });
+    if (stale === void 0 || stale < now) flags.push("stale");
+  }
+  if (!currentHumanVerification(data)) flags.push("unverified");
   return flags;
 }
 function* indexed(bundleRoot) {
@@ -16519,7 +16666,7 @@ function* indexed(bundleRoot) {
     const name = entry.rel.slice(entry.rel.lastIndexOf("/") + 1);
     if (entry.isDir || !name.endsWith(".md") || RESERVED.has(name)) continue;
     const data = parseFile(bundleRoot, entry.rel).frontmatter?.data;
-    if (!isRecord8(data)) continue;
+    if (!isRecord9(data)) continue;
     const type = text2(data.type);
     if (!type) continue;
     const title = text2(data.title) ?? name.slice(0, -3);
@@ -16562,7 +16709,8 @@ function search(bundleRoot, query, options = {}) {
         description: c.description,
         type: c.type,
         score,
-        flags: flagsOf(c.data, now)
+        flags: flagsOf(c.data, now),
+        supersededBy: replacement(bundleRoot, c.rel, c.data)
       });
   }
   return hits.sort((a, b) => b.score - a.score || (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
@@ -16581,7 +16729,8 @@ function contextConcepts(bundleRoot, query, exclude, now = Date.now()) {
         description: c.description,
         type: c.type,
         score: 0,
-        flags: flagsOf(c.data, now)
+        flags: flagsOf(c.data, now),
+        supersededBy: replacement(bundleRoot, c.rel, c.data)
       });
   }
   const rank = (h) => h.type === "Vision" ? 0 : 1;
@@ -16628,12 +16777,14 @@ register({
     const hits = search(bundleRoot, query, type ? { type } : {}).slice(0, Number(limitArg));
     const extra = contextConcepts(bundleRoot, query, new Set(hits.map((h) => h.rel)));
     const stale = drifted(repoRoot, bundleRoot, [...hits, ...extra]);
+    const repoPath = (rel) => relative22(base, `${bundleRoot}${sep22}${rel}`).split(sep22).join("/");
     const shape = (h) => ({
-      path: relative21(base, `${bundleRoot}${sep21}${h.rel}`).split(sep21).join("/"),
+      path: repoPath(h.rel),
       title: h.title,
       description: h.description,
       type: h.type,
-      flags: stale.has(h.rel) ? withDrift(h.flags) : h.flags
+      flags: stale.has(h.rel) ? withDrift(h.flags) : h.flags,
+      superseded_by: h.supersededBy === null ? null : repoPath(h.supersededBy)
     });
     const results = hits.map((h) => ({ ...shape(h), score: h.score }));
     const context = extra.map(shape);
@@ -16641,7 +16792,7 @@ register({
       io.stdout(`${JSON.stringify({ query, results, context }, null, 2)}
 `);
     } else {
-      const line2 = (r) => `${r.path} - ${r.title}${r.description ? `: ${r.description}` : ""}${r.flags.length ? ` [${r.flags.join(", ")}]` : ""}`;
+      const line2 = (r) => `${r.path} - ${r.title}${r.description ? `: ${r.description}` : ""}${r.flags.length ? ` [${r.flags.join(", ")}]` : ""}${r.superseded_by ? ` superseded by ${r.superseded_by}` : ""}`;
       const lines3 = results.length === 0 ? ["no matches"] : results.map(line2);
       if (context.length > 0) lines3.push("vision and open commitments:", ...context.map(line2));
       io.stdout(`${lines3.join("\n")}
@@ -16774,8 +16925,8 @@ register({
 });
 
 // src/questions/questions-command.ts
-import { existsSync as existsSync53, readFileSync as readFileSync49, writeFileSync as writeFileSync22 } from "node:fs";
-import { join as join59 } from "node:path";
+import { existsSync as existsSync54, readFileSync as readFileSync50, writeFileSync as writeFileSync22 } from "node:fs";
+import { join as join61 } from "node:path";
 
 // src/questions/brief-row.ts
 function addDecisionRow(text3, file, question, answer2) {
@@ -16901,11 +17052,11 @@ function answer(io, values, change, id, text3) {
   if (question.question.includes("|"))
     throw new EnvError(`${file}:${question.line}: the question of ${id} contains '|'; nothing was written`);
   const brief = `openspec/changes/${name}/brief.md`;
-  const briefPath = join59(dir, "brief.md");
-  if (!existsSync53(briefPath)) throw new UsageError(`${brief} has no Decisions table`);
-  const decision = addDecisionRow(readFileSync49(briefPath, "utf8"), brief, question.question, reply);
-  const path = join59(config.root, file);
-  const answered = answerText(readFileSync49(path, "utf8"), file, id, reply, isoWithOffset(/* @__PURE__ */ new Date()));
+  const briefPath = join61(dir, "brief.md");
+  if (!existsSync54(briefPath)) throw new UsageError(`${brief} has no Decisions table`);
+  const decision = addDecisionRow(readFileSync50(briefPath, "utf8"), brief, question.question, reply);
+  const path = join61(config.root, file);
+  const answered = answerText(readFileSync50(path, "utf8"), file, id, reply, isoWithOffset(/* @__PURE__ */ new Date()));
   writeFileSync22(path, answered);
   writeFileSync22(briefPath, decision.text);
   const open = openQuestions(config, name).open.length;
@@ -16952,8 +17103,8 @@ register({
 });
 
 // src/queue/claim.ts
-import { existsSync as existsSync54, mkdirSync as mkdirSync13, readFileSync as readFileSync50, rmSync as rmSync3, writeFileSync as writeFileSync23 } from "node:fs";
-import { dirname as dirname16, join as join60 } from "node:path";
+import { existsSync as existsSync55, mkdirSync as mkdirSync13, readFileSync as readFileSync51, rmSync as rmSync3, writeFileSync as writeFileSync23 } from "node:fs";
+import { dirname as dirname16, join as join62 } from "node:path";
 var RUN_FILE = ".specfold/run.json";
 function parseClaim(text3) {
   let data;
@@ -16969,9 +17120,9 @@ function parseClaim(text3) {
   return { change, branch, started_at };
 }
 function readClaim(root) {
-  const path = join60(root, RUN_FILE);
-  if (!existsSync54(path)) return void 0;
-  const claim = parseClaim(readFileSync50(path, "utf8"));
+  const path = join62(root, RUN_FILE);
+  if (!existsSync55(path)) return void 0;
+  const claim = parseClaim(readFileSync51(path, "utf8"));
   if (!claim)
     throw new EnvError(
       `${RUN_FILE} is not a valid claim (change, branch and started_at must be strings); clear it with specfold next --release`
@@ -16979,16 +17130,16 @@ function readClaim(root) {
   return claim;
 }
 function writeClaim(root, claim) {
-  const path = join60(root, RUN_FILE);
+  const path = join62(root, RUN_FILE);
   mkdirSync13(dirname16(path), { recursive: true });
   const { change, branch, started_at } = claim;
   writeFileSync23(path, `${JSON.stringify({ change, branch, started_at }, null, 2)}
 `);
 }
 function releaseClaim(root) {
-  const path = join60(root, RUN_FILE);
-  if (!existsSync54(path)) return { released: null, found: false };
-  const claim = parseClaim(readFileSync50(path, "utf8"));
+  const path = join62(root, RUN_FILE);
+  if (!existsSync55(path)) return { released: null, found: false };
+  const claim = parseClaim(readFileSync51(path, "utf8"));
   rmSync3(path);
   return { released: claim?.change ?? null, found: true };
 }
@@ -17007,8 +17158,8 @@ function hintLine(summary) {
 }
 
 // src/tasks/states.ts
-import { existsSync as existsSync55, readFileSync as readFileSync51 } from "node:fs";
-import { join as join61 } from "node:path";
+import { existsSync as existsSync56, readFileSync as readFileSync52 } from "node:fs";
+import { join as join63 } from "node:path";
 
 // src/tasks/progress.ts
 function progressOf(tasks) {
@@ -17032,8 +17183,8 @@ function progressOf(tasks) {
 
 // src/tasks/states.ts
 function readTasks(config, change) {
-  const path = join61(changeDir(config, change), "tasks.md");
-  return existsSync55(path) ? parseTasks(readFileSync51(path, "utf8")) : void 0;
+  const path = join63(changeDir(config, change), "tasks.md");
+  return existsSync56(path) ? parseTasks(readFileSync52(path, "utf8")) : void 0;
 }
 function changeRows(config, cwd) {
   let bundleRoot;
@@ -17172,7 +17323,7 @@ register({
 });
 
 // src/stats/command.ts
-import { existsSync as existsSync56 } from "node:fs";
+import { existsSync as existsSync57 } from "node:fs";
 import { resolve as resolve10 } from "node:path";
 var label = (item) => item.kind === "skill" ? `skill ${item.name}` : item.kind === "hook" ? "SessionStart hook output" : item.kind === "context" ? `${item.path} context` : item.path;
 var overLine = (o) => `over budget: ${o.item ? label(o.item) : "always-loaded set"} ${o.tokens} > ${o.limit} (stats.budget.${o.budget})`;
@@ -17195,7 +17346,7 @@ register({
 `);
     if (positionals.length > 0) {
       const paths = positionals.map((p) => resolve10(io.cwd, p));
-      const missing = positionals.filter((_, i) => !existsSync56(paths[i]));
+      const missing = positionals.filter((_, i) => !existsSync57(paths[i]));
       if (missing.length > 0) throw new EnvError(`no such file or folder: ${missing.join(", ")}`);
       const files = estimateFiles(config.root, paths);
       const sum2 = files.reduce((s, f) => s + f.tokens, 0);
@@ -17256,19 +17407,19 @@ register({
 });
 
 // src/sync/command.ts
-import { existsSync as existsSync57, readdirSync as readdirSync12, writeFileSync as writeFileSync24 } from "node:fs";
-import { join as join62 } from "node:path";
+import { existsSync as existsSync58, readdirSync as readdirSync12, writeFileSync as writeFileSync24 } from "node:fs";
+import { join as join64 } from "node:path";
 var NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var ARCHIVED2 = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 function resolveArchived(config, arg) {
   if (!arg) throw new UsageError("missing change name");
-  const archive = join62(config.root, "openspec", "changes", "archive");
-  if (ARCHIVED2.test(arg) && existsSync57(join62(archive, arg))) return arg;
+  const archive = join64(config.root, "openspec", "changes", "archive");
+  if (ARCHIVED2.test(arg) && existsSync58(join64(archive, arg))) return arg;
   if (!NAME.test(arg)) throw new UsageError(`'${arg}' is not a change name or archived change id`);
-  const ids = existsSync57(archive) ? readdirSync12(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
+  const ids = existsSync58(archive) ? readdirSync12(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
   const newest = ids.at(-1);
   if (newest) return newest;
-  if (existsSync57(join62(config.root, "openspec", "changes", arg)))
+  if (existsSync58(join64(config.root, "openspec", "changes", arg)))
     throw new EnvError(`change '${arg}' is not archived yet: run 'openspec archive ${arg}' first`);
   throw new EnvError(`unknown change '${arg}': no archived folder openspec/changes/archive/<date>-${arg}/`);
 }
@@ -17380,8 +17531,8 @@ register({
         return 0;
       }
       if (values.json) {
-        const changes = rows.map(({ change: name, progress: p15, state, readyFails, questions }) => ({
-          ...p15 ? { change: name, state, done: p15.done, total: p15.total, next: nextJson(p15), readyFails } : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails },
+        const changes = rows.map(({ change: name, progress: p16, state, readyFails, questions }) => ({
+          ...p16 ? { change: name, state, done: p16.done, total: p16.total, next: nextJson(p16), readyFails } : { change: name, state, done: 0, total: 0, next: null, tasksFile: false, readyFails },
           ...questions ? { openQuestions: questions.problems.length > 0 ? null : questions.open.length } : {}
         }));
         io.stdout(`${JSON.stringify({ changes, queue, planCritic: config.planCritic }, null, 2)}
@@ -17390,10 +17541,10 @@ register({
         const width2 = Math.max(0, ...rows.map((r) => r.change.length));
         const stateWidth2 = Math.max(0, ...rows.map((r) => r.state.length));
         const lines4 = rows.map(
-          ({ change: name, progress: p15, state, readyFails, questions }) => [
+          ({ change: name, progress: p16, state, readyFails, questions }) => [
             name.padEnd(width2),
             state.padEnd(stateWidth2),
-            ...p15 ? [`${p15.done}/${p15.total}`, nextLine(p15)] : ["no tasks.md"],
+            ...p16 ? [`${p16.done}/${p16.total}`, nextLine(p16)] : ["no tasks.md"],
             ...readyFails.length > 0 ? [`ready marker fails: ${readyFails.join(", ")}`] : [],
             ...questions ? [questionsNote(questions)] : []
           ].join("  ")
@@ -17559,39 +17710,39 @@ register({
 });
 
 // src/upgrade/command.ts
-var import_yaml35 = __toESM(require_dist(), 1);
+var import_yaml37 = __toESM(require_dist(), 1);
 import { spawnSync as spawnSync3 } from "node:child_process";
-import { existsSync as existsSync60, mkdirSync as mkdirSync15, mkdtempSync as mkdtempSync2, readFileSync as readFileSync54, rmSync as rmSync6, writeFileSync as writeFileSync27 } from "node:fs";
+import { existsSync as existsSync61, mkdirSync as mkdirSync15, mkdtempSync as mkdtempSync2, readFileSync as readFileSync55, rmSync as rmSync6, writeFileSync as writeFileSync27 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname18, join as join67, resolve as resolve11 } from "node:path";
+import { dirname as dirname18, join as join69, resolve as resolve11 } from "node:path";
 
 // src/upgrade/apply.ts
-import { chmodSync as chmodSync3, existsSync as existsSync58, mkdirSync as mkdirSync14, readFileSync as readFileSync52, rmSync as rmSync4, writeFileSync as writeFileSync25 } from "node:fs";
-import { dirname as dirname17, join as join63 } from "node:path";
+import { chmodSync as chmodSync3, existsSync as existsSync59, mkdirSync as mkdirSync14, readFileSync as readFileSync53, rmSync as rmSync4, writeFileSync as writeFileSync25 } from "node:fs";
+import { dirname as dirname17, join as join65 } from "node:path";
 var setKitVersion = (text3, version) => text3.replace(/^(kit_version:\s*)("?)[^"\s#]+("?)/m, `$1$2${version}$3`);
 function applyPlan(root, plan, ref) {
   const put = (p, data, mode) => {
-    mkdirSync14(dirname17(join63(root, p)), { recursive: true });
-    writeFileSync25(join63(root, p), data);
-    if (mode !== void 0) chmodSync3(join63(root, p), mode);
+    mkdirSync14(dirname17(join65(root, p)), { recursive: true });
+    writeFileSync25(join65(root, p), data);
+    if (mode !== void 0) chmodSync3(join65(root, p), mode);
   };
   for (const f of plan.files) {
-    if (f.action === "remove") rmSync4(join63(root, f.path), { force: true });
+    if (f.action === "remove") rmSync4(join65(root, f.path), { force: true });
     else if (f.data !== void 0) put(f.path, f.data, f.mode);
   }
   for (const step of [...plan.blocks, ...plan.configs])
     if (step.text !== void 0) put(step.path, step.text);
-  const settings = join63(root, CONFIG_FILE);
-  if (existsSync58(settings)) put(CONFIG_FILE, setKitVersion(readFileSync52(settings, "utf8"), plan.to));
+  const settings = join65(root, CONFIG_FILE);
+  if (existsSync59(settings)) put(CONFIG_FILE, setKitVersion(readFileSync53(settings, "utf8"), plan.to));
   put(MANIFEST_PATH, manifestText(plan.to, ref, plan.manifest, plan.profile));
 }
 
 // src/upgrade/migrations.ts
-import { join as join64 } from "node:path";
+import { join as join66 } from "node:path";
 import { pathToFileURL } from "node:url";
 async function runMigrations(root, from, versions, report) {
   for (const version of versions) {
-    const file = join64(from, "upgrade/migrations", `${version}.mjs`);
+    const file = join66(from, "upgrade/migrations", `${version}.mjs`);
     try {
       const module = await import(pathToFileURL(file).href);
       if (typeof module.default !== "function") throw new Error("has no default export function");
@@ -17603,14 +17754,14 @@ async function runMigrations(root, from, versions, report) {
 }
 
 // src/upgrade/plan.ts
-var import_yaml34 = __toESM(require_dist(), 1);
-import { existsSync as existsSync59, readdirSync as readdirSync13, readFileSync as readFileSync53, statSync as statSync13 } from "node:fs";
-import { join as join66 } from "node:path";
+var import_yaml36 = __toESM(require_dist(), 1);
+import { existsSync as existsSync60, readdirSync as readdirSync13, readFileSync as readFileSync54, statSync as statSync15 } from "node:fs";
+import { join as join68 } from "node:path";
 
 // src/upgrade/config.ts
-var import_yaml32 = __toESM(require_dist(), 1);
+var import_yaml34 = __toESM(require_dist(), 1);
 import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
-var isRecord9 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isRecord10 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var isSpecfoldGroup = (g) => {
   const hooks = g?.hooks;
   return Array.isArray(hooks) && hooks.length > 0 && hooks.every((h) => String(h.command).includes("scripts/specfold.mjs"));
@@ -17622,16 +17773,16 @@ function upgradeSettings(local, base, next) {
   } catch {
     return { conflict: "is not valid JSON" };
   }
-  if (!isRecord9(data)) return { conflict: "is not a JSON object" };
+  if (!isRecord10(data)) return { conflict: "is not a JSON object" };
   const want = JSON.parse(next);
   const was = base ? JSON.parse(base) : {};
   const out = { ...data };
-  const record = (v) => isRecord9(v) ? v : {};
+  const record = (v) => isRecord10(v) ? v : {};
   const denyOf = (v) => {
     const deny2 = record(v).deny;
     return Array.isArray(deny2) ? deny2.filter((r) => !OWNED.has(r)) : [];
   };
-  if (data.permissions !== void 0 && !isRecord9(data.permissions))
+  if (data.permissions !== void 0 && !isRecord10(data.permissions))
     return { conflict: "has a 'permissions' value that is not an object" };
   const permissions = record(data.permissions);
   if (permissions.deny !== void 0 && !Array.isArray(permissions.deny))
@@ -17642,7 +17793,7 @@ function upgradeSettings(local, base, next) {
   const kept = localDeny.filter((r) => !dropped.has(r));
   const deny = [...kept, ...wanted.filter((r) => !kept.includes(r))];
   if (deny.length > 0 || permissions.deny !== void 0) out.permissions = { ...permissions, deny };
-  if (data.hooks !== void 0 && !isRecord9(data.hooks))
+  if (data.hooks !== void 0 && !isRecord10(data.hooks))
     return { conflict: "has a 'hooks' value that is not an object" };
   const hooks = record(data.hooks);
   const wantHooks = record(want.hooks);
@@ -17657,7 +17808,7 @@ function upgradeSettings(local, base, next) {
     if (groups.length > 0) outHooks[event] = groups;
   }
   if (Object.keys(outHooks).length > 0 || data.hooks !== void 0) out.hooks = outHooks;
-  if (data.env !== void 0 && !isRecord9(data.env))
+  if (data.env !== void 0 && !isRecord10(data.env))
     return { conflict: "has an 'env' value that is not an object" };
   const env = { ...record(data.env) };
   const wantEnv = record(want.env);
@@ -17675,16 +17826,16 @@ function upgradeSettings(local, base, next) {
 }
 var withoutStack = (context) => context.replace(/^Stack:.*$/m, "").trimEnd();
 function literal2(text3) {
-  const node = new import_yaml32.Scalar(text3);
-  node.type = import_yaml32.Scalar.BLOCK_LITERAL;
+  const node = new import_yaml34.Scalar(text3);
+  node.type = import_yaml34.Scalar.BLOCK_LITERAL;
   return node;
 }
 function upgradeOpenspecConfig(local, base, next) {
-  const doc = (0, import_yaml32.parseDocument)(local);
+  const doc = (0, import_yaml34.parseDocument)(local);
   if (doc.errors[0]) return { conflict: `is not valid YAML: ${doc.errors[0].message.split("\n")[0]}` };
-  if (!(0, import_yaml32.isMap)(doc.contents)) return { conflict: "is not a YAML mapping" };
-  const want = (0, import_yaml32.parse)(next) ?? {};
-  const was = (base ? (0, import_yaml32.parse)(base) : void 0) ?? {};
+  if (!(0, import_yaml34.isMap)(doc.contents)) return { conflict: "is not a YAML mapping" };
+  const want = (0, import_yaml34.parse)(next) ?? {};
+  const was = (base ? (0, import_yaml34.parse)(base) : void 0) ?? {};
   const notes = [];
   let touched = false;
   const edit = (apply) => {
@@ -17704,13 +17855,13 @@ function upgradeOpenspecConfig(local, base, next) {
     }
   }
   for (const section2 of ["rules", "operations"]) {
-    const wantSection = isRecord9(want[section2]) ? want[section2] : {};
-    const wasSection = isRecord9(was[section2]) ? was[section2] : {};
+    const wantSection = isRecord10(want[section2]) ? want[section2] : {};
+    const wasSection = isRecord10(was[section2]) ? was[section2] : {};
     if (!doc.has(section2)) {
       if (Object.keys(wantSection).length > 0) edit(() => doc.set(section2, doc.createNode(wantSection)));
       continue;
     }
-    if (!(0, import_yaml32.isMap)(doc.get(section2))) {
+    if (!(0, import_yaml34.isMap)(doc.get(section2))) {
       notes.push(`${section2} is not a mapping; left as it is`);
       continue;
     }
@@ -17733,11 +17884,11 @@ function upgradeOpenspecConfig(local, base, next) {
 import { execFileSync as execFileSync10 } from "node:child_process";
 import { mkdtempSync, rmSync as rmSync5, writeFileSync as writeFileSync26 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join65 } from "node:path";
+import { join as join67 } from "node:path";
 function mergeThreeWay(local, base, next) {
-  const dir = mkdtempSync(join65(tmpdir(), "specfold-merge-"));
+  const dir = mkdtempSync(join67(tmpdir(), "specfold-merge-"));
   try {
-    const files = { local: join65(dir, "local"), base: join65(dir, "base"), next: join65(dir, "next") };
+    const files = { local: join67(dir, "local"), base: join67(dir, "base"), next: join67(dir, "next") };
     writeFileSync26(files.local, local);
     writeFileSync26(files.base, base);
     writeFileSync26(files.next, next);
@@ -17773,7 +17924,7 @@ function mergeThreeWay(local, base, next) {
 // src/upgrade/plan.ts
 function readInstalled(root) {
   try {
-    const data = JSON.parse(readFileSync53(join66(root, MANIFEST_PATH), "utf8"));
+    const data = JSON.parse(readFileSync54(join68(root, MANIFEST_PATH), "utf8"));
     return { ...data, files: data.files ?? {}, blocks: data.blocks ?? {} };
   } catch {
     return { files: {}, blocks: {} };
@@ -17786,8 +17937,8 @@ function profileChange(root, profile) {
   return profile === "full" ? "to-full" : "to-knowledge";
 }
 function toolsOf(root, m) {
-  const path = join66(root, CONFIG_FILE);
-  const data = existsSync59(path) ? (0, import_yaml34.parse)(readFileSync53(path, "utf8")) : null;
+  const path = join68(root, CONFIG_FILE);
+  const data = existsSync60(path) ? (0, import_yaml36.parse)(readFileSync54(path, "utf8")) : null;
   if (data?.tools !== void 0) return loadConfig(root).tools;
   return Object.keys(m.files).some((p) => p.startsWith(".claude/")) || "CLAUDE.md" in m.blocks ? ["agents", "claude"] : ["agents"];
 }
@@ -17805,7 +17956,7 @@ function blockContent2(text3, path) {
 var sameBlock = (content, hash) => hash !== void 0 && [content, `${content}
 `].some((c) => sha256(c) === hash);
 function versionsIn(dir, ext, installed, target) {
-  if (!existsSync59(dir)) return [];
+  if (!existsSync60(dir)) return [];
   return readdirSync13(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).filter(
     (v) => isVersion(v) && (!isVersion(installed) || compareVersions(v, installed) > 0) && compareVersions(v, target) <= 0
   ).sort(compareVersions);
@@ -17820,21 +17971,21 @@ function planUpgrade(o) {
   const files = [];
   const blocks = [];
   const manifest = { files: {}, blocks: {} };
-  const local = (p) => join66(o.root, p);
+  const local = (p) => join68(o.root, p);
   const baseCopy = (p, hash) => {
-    if (!o.base || hash === void 0 || !existsSync59(join66(o.base, copyOf(p)))) return void 0;
-    const data = readFileSync53(join66(o.base, copyOf(p)));
+    if (!o.base || hash === void 0 || !existsSync60(join68(o.base, copyOf(p)))) return void 0;
+    const data = readFileSync54(join68(o.base, copyOf(p)));
     return sha256(data) === hash ? data : void 0;
   };
   const shipped = new Set(kitOwned(o.from, tools, profile));
-  if (installed.files[UPGRADE_WORKFLOW.active] && existsSync59(join66(o.from, UPGRADE_WORKFLOW.shipped)))
+  if (installed.files[UPGRADE_WORKFLOW.active] && existsSync60(join68(o.from, UPGRADE_WORKFLOW.shipped)))
     shipped.add(UPGRADE_WORKFLOW.active);
-  if (tools.includes("omp") && existsSync59(join66(o.from, OMP_ADAPTER.shipped))) shipped.add(OMP_ADAPTER.active);
+  if (tools.includes("omp") && existsSync60(join68(o.from, OMP_ADAPTER.shipped))) shipped.add(OMP_ADAPTER.active);
   const paths = [.../* @__PURE__ */ new Set([...shipped, ...Object.keys(installed.files)])].sort();
   for (const p of paths) {
     const recorded = installed.files[p];
-    const exists = existsSync59(local(p));
-    const current = exists ? readFileSync53(local(p)) : void 0;
+    const exists = existsSync60(local(p));
+    const current = exists ? readFileSync54(local(p)) : void 0;
     const changed = current !== void 0 && sha256(current) !== recorded;
     if (!shipped.has(p)) {
       if (current === void 0) continue;
@@ -17847,8 +17998,8 @@ function planUpgrade(o) {
         });
       continue;
     }
-    const next = readFileSync53(join66(o.from, copyOf(p)));
-    const mode = statSync13(join66(o.from, copyOf(p))).mode & 511;
+    const next = readFileSync54(join68(o.from, copyOf(p)));
+    const mode = statSync15(join68(o.from, copyOf(p))).mode & 511;
     const hash = sha256(next);
     if (current === void 0) {
       files.push({ path: p, action: "add", data: next, mode });
@@ -17882,10 +18033,10 @@ function planUpgrade(o) {
   }
   for (const p of BLOCK_FILES) {
     if (p === "CLAUDE.md" && !tools.includes("claude")) continue;
-    if (!existsSync59(join66(o.from, p))) continue;
+    if (!existsSync60(join68(o.from, p))) continue;
     const next = blockContent(o.from, p, profile);
     const recorded = installed.blocks[p];
-    const text3 = existsSync59(local(p)) ? readFileSync53(local(p), "utf8") : void 0;
+    const text3 = existsSync60(local(p)) ? readFileSync54(local(p), "utf8") : void 0;
     if (recorded === void 0) {
       if (text3 !== void 0)
         blocks.push({ path: p, action: "unmanaged", reason: "not in the manifest; left as it is" });
@@ -17909,7 +18060,7 @@ function planUpgrade(o) {
       const applied = applyBlock(text3, next, style);
       blocks.push({ path: p, action: "replace", text: "text" in applied ? applied.text : text3 });
     } else {
-      const base = o.base && existsSync59(join66(o.base, p)) ? blockContent(o.base, p, installedProfile) : void 0;
+      const base = o.base && existsSync60(join68(o.base, p)) ? blockContent(o.base, p, installedProfile) : void 0;
       if (base === void 0 || sha256(base) !== recorded) {
         blocks.push({
           path: p,
@@ -17937,19 +18088,19 @@ function planUpgrade(o) {
   const merges = [["openspec/config.yaml", upgradeOpenspecConfig]];
   if (tools.includes("claude")) merges.unshift([".claude/settings.json", upgradeSettings]);
   for (const [p, merge] of merges) {
-    if (!existsSync59(local(p)) || !existsSync59(join66(o.from, p))) continue;
-    const base = o.base && existsSync59(join66(o.base, p)) ? readFileSync53(join66(o.base, p), "utf8") : void 0;
-    const result = merge(readFileSync53(local(p), "utf8"), base, readFileSync53(join66(o.from, p), "utf8"));
+    if (!existsSync60(local(p)) || !existsSync60(join68(o.from, p))) continue;
+    const base = o.base && existsSync60(join68(o.base, p)) ? readFileSync54(join68(o.base, p), "utf8") : void 0;
+    const result = merge(readFileSync54(local(p), "utf8"), base, readFileSync54(join68(o.from, p), "utf8"));
     if ("conflict" in result)
       configs.push({ path: p, action: "conflict", reason: result.conflict, notes: [] });
     else if (result.changed)
       configs.push({ path: p, action: "merge", text: result.text, notes: result.notes });
     else configs.push({ path: p, action: "unchanged", notes: result.notes });
   }
-  const migrations = versionsIn(join66(o.from, "upgrade/migrations"), ".mjs", o.installed, o.target);
-  const notes = versionsIn(join66(o.from, "upgrade/notes"), ".md", o.installed, o.target).map((version) => ({
+  const migrations = versionsIn(join68(o.from, "upgrade/migrations"), ".mjs", o.installed, o.target);
+  const notes = versionsIn(join68(o.from, "upgrade/notes"), ".md", o.installed, o.target).map((version) => ({
     version,
-    text: readFileSync53(join66(o.from, "upgrade/notes", `${version}.md`), "utf8").trimEnd()
+    text: readFileSync54(join68(o.from, "upgrade/notes", `${version}.md`), "utf8").trimEnd()
   }));
   return {
     from: o.installed,
@@ -18052,7 +18203,7 @@ ${r.stderr ?? ""}`.split("\n").filter((l) => l.trim() !== "");
 function followUps(root, start) {
   const cli = (...args) => followUp(root, `specfold ${args.join(" ")}`, process.execPath, ["scripts/specfold.mjs", ...args]);
   const results = [];
-  if (existsSync60(join67(root, "openspec/config.yaml")))
+  if (existsSync61(join69(root, "openspec/config.yaml")))
     results.push(followUp(root, "openspec update", openspecBinary(root).command, ["update"]));
   for (const args of [
     ["agents", "sync"],
@@ -18066,8 +18217,8 @@ function followUps(root, start) {
   return results;
 }
 function switchToFull(root, from) {
-  const config = join67(root, "openspec/config.yaml");
-  const text3 = existsSync60(config) ? readFileSync54(config, "utf8") : readFileSync54(join67(from, "openspec/config.yaml"), "utf8");
+  const config = join69(root, "openspec/config.yaml");
+  const text3 = existsSync61(config) ? readFileSync55(config, "utf8") : readFileSync55(join69(from, "openspec/config.yaml"), "utf8");
   mkdirSync15(dirname18(config), { recursive: true });
   writeFileSync27(config, text3);
   openspecInit(root, toolsOf(root, readInstalled(root)));
@@ -18076,9 +18227,9 @@ function switchToFull(root, from) {
 async function inner(io, config, f, from, base, ref) {
   const root = config.root;
   for (const p of [CONFIG_FILE, "scripts/specfold.mjs"])
-    if (!existsSync60(join67(from, p)))
+    if (!existsSync61(join69(from, p)))
       throw new EnvError(`--from ${from} is not a Specfold release: missing ${p}`);
-  const shipped = (0, import_yaml35.parse)(readFileSync54(join67(from, CONFIG_FILE), "utf8"))?.kit_version;
+  const shipped = (0, import_yaml37.parse)(readFileSync55(join69(from, CONFIG_FILE), "utf8"))?.kit_version;
   const target = f.to ?? (typeof shipped === "string" ? shipped : void 0);
   if (!target) throw new EnvError(`--from ${from} has no kit_version; pass --to <version>`);
   const plan = planUpgrade({
@@ -18110,8 +18261,8 @@ async function inner(io, config, f, from, base, ref) {
   await runMigrations(root, from, plan.migrations, (version, line2) => lines3.push({ version, line: line2 }));
   const results = followUps(root, start);
   const report = reportText(plan, { migrations: lines3, followUps: results });
-  mkdirSync15(dirname18(join67(root, REPORT_PATH)), { recursive: true });
-  writeFileSync27(join67(root, REPORT_PATH), report);
+  mkdirSync15(dirname18(join69(root, REPORT_PATH)), { recursive: true });
+  writeFileSync27(join69(root, REPORT_PATH), report);
   const message = config.upgradeCommitMessage.replaceAll("{version}", target);
   git(root, ["add", "-A", "--", "."]);
   git(root, ["commit", "-q", "-m", message]);
@@ -18120,7 +18271,7 @@ async function inner(io, config, f, from, base, ref) {
     git(root, ["push", "-q", "-u", "origin", branch]);
     const r = spawnSync3(
       "gh",
-      ["pr", "create", "--head", branch, "--title", message, "--body-file", join67(root, REPORT_PATH)],
+      ["pr", "create", "--head", branch, "--title", message, "--body-file", join69(root, REPORT_PATH)],
       {
         cwd: root,
         encoding: "utf8"
@@ -18184,12 +18335,12 @@ async function outer(io, config, f, passThrough) {
 `);
     return 0;
   }
-  const work = mkdtempSync2(join67(tmpdir2(), "specfold-upgrade-"));
+  const work = mkdtempSync2(join69(tmpdir2(), "specfold-upgrade-"));
   try {
-    const next = await fetchRelease(source, target, join67(work, "target"));
+    const next = await fetchRelease(source, target, join69(work, "target"));
     let base;
     try {
-      base = await fetchRelease(source, installed, join67(work, "installed"));
+      base = await fetchRelease(source, installed, join69(work, "installed"));
     } catch (error) {
       io.stderr(
         `specfold: the installed release ${installed} is not available (${error.message}); locally changed kit files become conflicts
@@ -18198,7 +18349,7 @@ async function outer(io, config, f, passThrough) {
     }
     const ref = source.tag(target);
     const args = [
-      join67(next, "scripts/specfold.mjs"),
+      join69(next, "scripts/specfold.mjs"),
       "upgrade",
       "--from",
       next,
@@ -18260,11 +18411,11 @@ register({
 });
 
 // src/verify/command.ts
-import { existsSync as existsSync61, readFileSync as readFileSync55, statSync as statSync14, writeFileSync as writeFileSync28 } from "node:fs";
-import { join as join68, relative as relative22, resolve as resolve12, sep as sep22 } from "node:path";
+import { existsSync as existsSync62, readFileSync as readFileSync56, statSync as statSync16, writeFileSync as writeFileSync28 } from "node:fs";
+import { join as join70, relative as relative23, resolve as resolve12, sep as sep23 } from "node:path";
 function check(arg, root, bundleRoot) {
-  const inBundle = [resolve12(root, arg), resolve12(bundleRoot, arg)].map((abs) => relative22(bundleRoot, abs).split(sep22).join("/")).filter((rel2) => rel2 !== "" && !rel2.startsWith("..") && !rel2.startsWith("/"));
-  const rel = inBundle.find((r) => existsSync61(join68(bundleRoot, r)) && statSync14(join68(bundleRoot, r)).isFile());
+  const inBundle = [resolve12(root, arg), resolve12(bundleRoot, arg)].map((abs) => relative23(bundleRoot, abs).split(sep23).join("/")).filter((rel2) => rel2 !== "" && !rel2.startsWith("..") && !rel2.startsWith("/"));
+  const rel = inBundle.find((r) => existsSync62(join70(bundleRoot, r)) && statSync16(join70(bundleRoot, r)).isFile());
   if (!rel)
     return { arg, reason: inBundle.length === 0 ? "outside the bundle" : "no such file in the bundle" };
   if (!rel.endsWith(".md") || !isConcept(rel))
@@ -18289,15 +18440,15 @@ register({
     const bundleRoot = resolveBundleRoot(io.cwd, void 0, config);
     const login = resolveLogin(config.root);
     const targets = positionals.map((arg) => check(arg, config.root, bundleRoot));
-    const prefix = relative22(config.root, bundleRoot).split(sep22).join("/");
+    const prefix = relative23(config.root, bundleRoot).split(sep23).join("/");
     const shown = (t) => t.rel ? `${prefix}/${t.rel}` : t.arg;
     const refused = targets.filter((t) => t.reason !== void 0);
     const verified = [];
     if (refused.length === 0) {
       const at = isoWithOffset(/* @__PURE__ */ new Date());
       const written = targets.map((t) => {
-        const abs = join68(bundleRoot, t.rel);
-        return { abs, text: verifyText(readFileSync55(abs, "utf8"), login, at) };
+        const abs = join70(bundleRoot, t.rel);
+        return { abs, text: verifyText(readFileSync56(abs, "utf8"), login, at) };
       });
       for (const w of written) writeFileSync28(w.abs, w.text);
       verified.push(...targets.map(shown));
@@ -18328,15 +18479,15 @@ register({
 });
 
 // src/wt/plan.ts
-import { existsSync as existsSync62, readdirSync as readdirSync14, readFileSync as readFileSync56, statSync as statSync15 } from "node:fs";
-import { join as join69 } from "node:path";
+import { existsSync as existsSync63, readdirSync as readdirSync14, readFileSync as readFileSync57, statSync as statSync17 } from "node:fs";
+import { join as join71 } from "node:path";
 var CHANGES2 = "openspec/changes";
-var dirs = (path) => existsSync62(path) ? readdirSync14(path).filter((d) => !d.startsWith(".") && statSync15(join69(path, d)).isDirectory()).sort() : [];
+var dirs = (path) => existsSync63(path) ? readdirSync14(path).filter((d) => !d.startsWith(".") && statSync17(join71(path, d)).isDirectory()).sort() : [];
 function activeChanges2(root) {
-  return dirs(join69(root, CHANGES2)).filter((d) => d !== "archive").map((name) => {
-    const tasks = join69(root, CHANGES2, name, "tasks.md");
-    const files = existsSync62(tasks) ? parseTasks(readFileSync56(tasks, "utf8")).groups.filter((g) => g.name !== KNOWLEDGE_GROUP).flatMap((g) => g.meta?.files ?? []) : void 0;
-    return { name, capabilities: dirs(join69(root, CHANGES2, name, "specs")), files };
+  return dirs(join71(root, CHANGES2)).filter((d) => d !== "archive").map((name) => {
+    const tasks = join71(root, CHANGES2, name, "tasks.md");
+    const files = existsSync63(tasks) ? parseTasks(readFileSync57(tasks, "utf8")).groups.filter((g) => g.name !== KNOWLEDGE_GROUP).flatMap((g) => g.meta?.files ?? []) : void 0;
+    return { name, capabilities: dirs(join71(root, CHANGES2, name, "specs")), files };
   });
 }
 function conflictOf(a, b, repoFiles) {
@@ -18377,8 +18528,8 @@ function planBatches(root, limit) {
 
 // src/wt/worktrees.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import { cpSync, existsSync as existsSync63, readFileSync as readFileSync57, realpathSync as realpathSync2 } from "node:fs";
-import { basename as basename2, join as join70, relative as relative23, sep as sep23 } from "node:path";
+import { cpSync, existsSync as existsSync64, readFileSync as readFileSync58, realpathSync as realpathSync2 } from "node:fs";
+import { basename as basename2, join as join72, relative as relative24, sep as sep24 } from "node:path";
 var WORKTREES = ".claude/worktrees";
 var INDEX_FILE = ".specfold/wt-index";
 var INCLUDE_FILE = ".worktreeinclude";
@@ -18389,7 +18540,7 @@ var LOCKFILES = [
   ["bun.lock", ["bun", "install", "--frozen-lockfile"]],
   ["bun.lockb", ["bun", "install", "--frozen-lockfile"]]
 ];
-var posix4 = (p) => p.split(sep23).join("/");
+var posix4 = (p) => p.split(sep24).join("/");
 var same = (a, b) => realpathSync2(a) === realpathSync2(b);
 function listWorktrees(cwd) {
   return git(cwd, ["worktree", "list", "--porcelain"]).split("\n\n").filter((block) => block.startsWith("worktree ")).map((block) => {
@@ -18405,7 +18556,7 @@ function listWorktrees(cwd) {
 function setupWorktree(cwd, log) {
   const top = git(cwd, ["rev-parse", "--show-toplevel"]).trim();
   const lines3 = [];
-  const lock = LOCKFILES.find(([file]) => existsSync63(join70(top, file)));
+  const lock = LOCKFILES.find(([file]) => existsSync64(join72(top, file)));
   if (lock) {
     const [command, ...args] = lock[1];
     const run = spawnSync4(command, args, { cwd: top, encoding: "utf8" });
@@ -18416,8 +18567,8 @@ function setupWorktree(cwd, log) {
       );
     lines3.push(`install: ${lock[1].join(" ")}`);
   } else lines3.push("install: no lockfile found, nothing installed");
-  const index = listWorktrees(top).findIndex((w) => existsSync63(w.path) && same(w.path, top));
-  writeIfChanged(join70(top, INDEX_FILE), `${index}
+  const index = listWorktrees(top).findIndex((w) => existsSync64(w.path) && same(w.path, top));
+  writeIfChanged(join72(top, INDEX_FILE), `${index}
 `);
   lines3.push(`index: ${index} (${INDEX_FILE})`);
   return { lines: lines3, ok: true };
@@ -18430,20 +18581,20 @@ function includes(pattern, entry) {
   return globToRegExp(p).test(path);
 }
 function copyIncluded(root, target) {
-  const file = join70(root, INCLUDE_FILE);
-  if (!existsSync63(file)) return [];
-  const patterns2 = readFileSync57(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
+  const file = join72(root, INCLUDE_FILE);
+  if (!existsSync64(file)) return [];
+  const patterns2 = readFileSync58(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
   const ignored = git(root, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"]).split("\n").filter(Boolean);
   const copied = ignored.filter((entry) => patterns2.some((p) => includes(p, entry)));
-  for (const entry of copied) cpSync(join70(root, entry), join70(target, entry), { recursive: true });
+  for (const entry of copied) cpSync(join72(root, entry), join72(target, entry), { recursive: true });
   return copied;
 }
 function newWorktree(root, change, log) {
-  const path = join70(root, WORKTREES, change);
-  const rel = posix4(relative23(root, path));
+  const path = join72(root, WORKTREES, change);
+  const rel = posix4(relative24(root, path));
   if (!activeChanges2(root).some((c) => c.name === change))
     return { lines: [`'${change}' is not an active change in openspec/changes/`], ok: false };
-  if (existsSync63(path)) return { lines: [`${rel} already exists`], ok: false };
+  if (existsSync64(path)) return { lines: [`${rel} already exists`], ok: false };
   if (git(root, ["branch", "--list", change]).trim() !== "")
     return { lines: [`branch '${change}' already exists`], ok: false };
   git(root, ["worktree", "add", "--quiet", "-b", change, path, "HEAD"]);
@@ -18456,11 +18607,11 @@ var unmerged = (root, base, branch) => git(root, ["cherry", base, branch]).split
 function cleanWorktrees(root, ref) {
   if (ref !== void 0 && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
-  const folder = join70(root, WORKTREES);
+  const folder = join72(root, WORKTREES);
   const isCandidate = (w) => {
-    if (!existsSync63(folder) || !existsSync63(w.path)) return false;
-    const rel = relative23(realpathSync2(folder), realpathSync2(w.path));
-    return rel !== "" && !rel.startsWith("..") && !rel.includes(sep23);
+    if (!existsSync64(folder) || !existsSync64(w.path)) return false;
+    const rel = relative24(realpathSync2(folder), realpathSync2(w.path));
+    return rel !== "" && !rel.startsWith("..") && !rel.includes(sep24);
   };
   const candidates = listWorktrees(root).filter(isCandidate);
   if (candidates.length === 0) return { lines: [`no worktrees under ${WORKTREES}/`], ok: true };
@@ -18468,7 +18619,7 @@ function cleanWorktrees(root, ref) {
   const lines3 = [];
   let ok2 = true;
   for (const w of candidates) {
-    const rel = posix4(relative23(realpathSync2(root), realpathSync2(w.path)));
+    const rel = posix4(relative24(realpathSync2(root), realpathSync2(w.path)));
     const reason = w.locked ? "locked, probably by a running agent" : w.branch === void 0 ? "no branch" : git(w.path, ["status", "--porcelain"]).trim() !== "" ? "uncommitted changes" : unmerged(root, base, w.branch) > 0 ? `not merged into ${base}` : void 0;
     if (reason) {
       lines3.push(`kept ${rel}: ${reason}`);

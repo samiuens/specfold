@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
-  "kit_version": "0.8.0",
+  "kit_version": "0.9.0",
   "profile": "full",
-  "ref": "v0.8.0",
+  "ref": "v0.9.0",
   "files": {
     ".agents/skills/sf-apply/SKILL.md": "sha256:e1963ea46a03772c4da7d396ff85871bf1b57e853ce6741ae6edbe9565228652",
     ".agents/skills/sf-apply/references/packet-and-split.md": "sha256:5c251af88b9d3db92015d6c405b8a9b3d154092c3023f569ad7519fe4469e588",
@@ -32,22 +32,22 @@
     ".github/workflows/specfold-gate-comment.yml": "sha256:a409026835daf5afdf752a18a7cbd9565198c347c1f6b119719b348f16eecc5b",
     ".github/workflows/specfold-gate.yml": "sha256:edb62a79c29bbb629d7d14a70436f62b2a996122da8399b234ce199047fb7669",
     ".specfold/profiles/knowledge/.github/pull_request_template.md": "sha256:1b6fe40ba4e0f4ce2a46b5796c5c3319e299d9c26831950ab8b7ecab7a6607d1",
-    ".specfold/profiles/knowledge/AGENTS.md": "sha256:d30bfd61bd024d8eae2d64eb58c3dee00dc6be3acb89316f43fbd6f4d256a6ea",
+    ".specfold/profiles/knowledge/AGENTS.md": "sha256:e7f769c1ab6261d0db66eb855978af511361fbb68c9486c93ac6508a919e6f25",
     ".specfold/profiles/knowledge/CLAUDE.md": "sha256:9e069b5f89fe28c8c4b37a904590e73073550ef59de1b1987e6a8e73344979a3",
-    ".specfold/profiles/knowledge/leftovers.json": "sha256:7e707df93c48fa28701c294c760b683c19a8f2241de8de5d00166095ec58f0e7",
+    ".specfold/profiles/knowledge/leftovers.json": "sha256:500886e28b1c3c325163346bb35b5eff29ea2e7fbae4bbc4b8cee73958e5d5fd",
     ".specfold/tools/omp/hooks/pre/specfold.ts": "sha256:0314bcd9dfd53aaa9bfad135f90deb2d1e2c1d84b901444c15ac00252a6d51f0",
     ".specfold/workflows/specfold-upgrade.yml": "sha256:f42b96127b5611af6db14395e395dee9d4eb4d653503229a39960149729120d6",
-    "openspec/schemas/specfold/schema.yaml": "sha256:698f1a599bc344e8c60620fea225a164823463f2a0962c210423842574d41f09",
+    "openspec/schemas/specfold/schema.yaml": "sha256:54216554f839120e1140e5b00fabe1a188b6e0823809d1ee965be88ec7e4577c",
     "openspec/schemas/specfold/templates/brief.md": "sha256:deafdd85d1b28521a61096a51cea943578756e27ddd078b5855c56db06576fc1",
     "openspec/schemas/specfold/templates/design.md": "sha256:48aaa6670d991574e1600fd757c44b0c47be2993b32ca8ffecac48ad8413c828",
     "openspec/schemas/specfold/templates/knowledge.md": "sha256:844525167cf1c3a4f4ac6a4c24314e7be495b90e7f219a4aadac324119ab4e35",
     "openspec/schemas/specfold/templates/proposal.md": "sha256:0dd70e35db5c696ba8ac3cc3a53e2d6561865c1e4e7d49db5a1eaa3e4a6ad86e",
     "openspec/schemas/specfold/templates/spec.md": "sha256:1cccfb573f031c6352bed2a879b7035ff710bc909112fc23d10bdcfcdd8d4318",
     "openspec/schemas/specfold/templates/tasks.md": "sha256:2ef32ccb374fd2470cfea280eb0dd247679d46ac569a719d7e1afc3cae9f3529",
-    "scripts/specfold.mjs": "sha256:8ffbaea38749f6d9230dc1440f1c99e6087de6b0cd9659e2c16b34ce343e373a"
+    "scripts/specfold.mjs": "sha256:40be9e096b23b5ceb6bbe0fa1f7fdbe57d5771326682d23907d55b20111174f4"
   },
   "blocks": {
-    "AGENTS.md": "sha256:fc2b727255ef5a6939a01e14c1cb6133d0115823eca1dec493cd201f7fb101f1",
+    "AGENTS.md": "sha256:c92ab2d21be99c68d4121db272e0f627254620766371db315b93466cb948bda7",
     "CLAUDE.md": "sha256:4137e4cc72fd622d72a6ded0921c27752cddcb98b6fd667d44e88c2e1f68d06c"
   }
 }
