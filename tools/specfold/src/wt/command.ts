@@ -4,27 +4,28 @@ import { plural } from "../findings.ts";
 import { readLimit, readMaxChanges, slots, TOOL_DEFAULT } from "../parallel/limit.ts";
 import { requireConfig } from "../repo.ts";
 import { planBatches, planReady } from "./plan.ts";
-import { cleanWorktrees, mainCheckout, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
+import { claimWorktree, cleanWorktrees, mainCheckout, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
 
-const SUBCOMMANDS = ["plan", "new", "setup", "clean"];
+const SUBCOMMANDS = ["plan", "new", "claim", "setup", "clean"];
 
 register({
   name: "wt",
   summary: "plan, create, set up and clean worktrees for parallel changes and task groups",
-  usage: "specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]",
-  options: { base: { type: "string" }, ready: { type: "boolean" }, json: { type: "boolean" } },
+  usage: "specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]",
+  options: { base: { type: "string" }, resume: { type: "boolean" }, ready: { type: "boolean" }, json: { type: "boolean" } },
   run: ({ io, values, positionals }) => {
     const [sub, ...args] = positionals;
     if (sub === undefined || !SUBCOMMANDS.includes(sub))
       throw new UsageError(
-        `${sub ? `unknown wt subcommand '${sub}'` : "missing subcommand"}: plan, new, setup or clean`,
+        `${sub ? `unknown wt subcommand '${sub}'` : "missing subcommand"}: plan, new, claim, setup or clean`,
       );
-    const wanted = sub === "new" ? 1 : 0;
+    const wanted = sub === "new" || sub === "claim" ? 1 : 0;
     if (args.length !== wanted)
       throw new UsageError(
-        sub === "new" ? "wt new takes one change name" : `unexpected argument '${args[0]}'`,
+        wanted === 1 ? `wt ${sub} takes one change name` : `unexpected argument '${args[0]}'`,
       );
     if (values.base !== undefined && sub !== "clean") throw new UsageError("--base works only with wt clean");
+    if (values.resume && sub !== "claim") throw new UsageError("--resume works only with wt claim");
     if (values.ready && sub !== "plan") throw new UsageError("--ready works only with wt plan");
     const config = requireConfig(io.cwd);
     const root = config.root;
@@ -58,12 +59,17 @@ register({
     const outcome: Outcome =
       sub === "new"
         ? newWorktree(root, args[0] as string, log)
-        : sub === "setup"
-          ? setupWorktree(io.cwd, log)
-          : cleanWorktrees(root, values.base as string | undefined);
-    if (sub === "new" && !outcome.ok) {
+        : sub === "claim"
+          ? claimWorktree(root, args[0] as string, values.resume === true, log)
+          : sub === "setup"
+            ? setupWorktree(io.cwd, log)
+            : cleanWorktrees(root, values.base as string | undefined);
+    if ((sub === "new" || sub === "claim") && !outcome.ok) {
       if (values.json) print([], { ok: false, error: outcome.lines.join("; ") });
-      else io.stderr(`specfold: ${outcome.lines.join("; ")}; nothing was created\n`);
+      else {
+        const nothing = sub === "new" ? "nothing was created" : "nothing was changed";
+        io.stderr(`specfold: ${outcome.lines.join("; ")}; ${nothing}\n`);
+      }
       return 1;
     }
     print(outcome.lines, { ok: outcome.ok, lines: outcome.lines });
