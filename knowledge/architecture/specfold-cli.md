@@ -3,7 +3,7 @@ type: Component
 title: specfold CLI
 description: How the specfold CLI is structured, built and shipped as one bundled file.
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T17:11:42+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:27+01:00 }
 sources:
   - id: source
     resource: ../../tools/specfold/src/cli.ts
@@ -43,7 +43,7 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/verify/` | the `verify` command: agent guard, login from `gh` or `.specfold/local.yaml`, path checks, line-level `verified` entries |
 | `src/validate/` | the `validate` command and its rule sets (OKF, profile including P12-P14 for backlog items, commitments and visions, links) |
 | `src/graphify/` | the `graphify setup` command: graphify's project skill and its link, `.graphifyignore`, the wrapped Claude Code guard and the code-only first build |
-| `src/hooks/` | the `hooks install` and `hook` commands: built-in hooks or hook-manager entries (lefthook, husky, pre-commit), the pre-commit, pre-push and graph checks, `hooks.extra`, and the Claude Code session, edit and stop hooks |
+| `src/hooks/` | the `hooks install` and `hook` commands: built-in hooks or hook-manager entries (lefthook, husky, pre-commit), the pre-commit, pre-push and graph checks, `hooks.extra`, and the Claude Code session, edit and stop hooks; the `claude-*` hooks take the repository root from the event's `cwd` |
 | `src/indexes/` | the `index` command: index generation, `see knowledge:` scan, write and check modes |
 | `src/log/` | the `log add` command and the insertion of entries into date sections |
 | `src/init/` | the `init` command: fills detected settings in a template repository, runs `openspec init` when its skills are missing, wraps untouched shared files in markers, then links, hooks and the manifest from the template's own |
@@ -51,11 +51,12 @@ The CLI lives in the npm workspace `tools/specfold` (package `specfold`, bins `s
 | `src/lookup/` | the `lookup` command: frontmatter search, weighted ranking, trust flags including `drift` |
 | `src/new/` | the `new` command: per-type templates, override files, frontmatter rendering |
 | `src/stats/` | the `stats` command: the always-loaded set (files with their `@` imports, config context, skill descriptions, SessionStart output), the budget check G11 reuses, knowledge per folder and named files |
-| `src/parallel/` | the `parallel` command: the personal subagent limit, read from the environment, `.claude/settings.local.json` and `.specfold/local.yaml`, written to both files |
+| `src/parallel/` | the `parallel` command: the personal subagent limit, read from the environment, `.claude/settings.local.json` and `.specfold/local.yaml`, written to both files, and the personal change limit; `limit.ts` holds the slot computation that `parallel show` and `wt plan` share |
+| `src/integrate/` | the `integrate` command: `list` reads `feat/*` branches without checkout and orders candidates (dependencies, then finish date), `lock` and `unlock` keep the merge queue's lock file in the git dir; see [specfold integrate](/capabilities/specfold-integrate.md) |
 | `src/sync/` | the `sync` command: resolves archived changes, plans (`planSync`, also used by the gate) and applies delta ops, edits frontmatter line by line, then indexes and log |
 | `src/tasks/` | the `tasks check`, `status` and `resume` commands: the `tasks.md` parser, rules T0 to T11, file overlap between parallel groups, task commits from git trailers, group progress; `states.ts` holds the change states including `parked` and `needs-refresh` and the ready order, shared by `status` and `next` |
 | `src/upgrade/` | the `upgrade` command: versions and channels, the `github`, `url` and `path` sources with checksums, the hand-off to the target release's CLI, the plan with three-way merges, migrations, the report, and the table of write commands for the skew check |
-| `src/wt/` | the `wt` command: batches active changes by capability and owned files, creates worktrees with their included files, installs dependencies and the worktree index, removes merged clean worktrees |
+| `src/wt/` | the `wt` command: batches active changes by capability and owned files, creates worktrees with their included files, installs dependencies and the worktree index, claims an agent worktree for a change runner, removes merged clean worktrees and merged omp task branches |
 
 # How commands work
 

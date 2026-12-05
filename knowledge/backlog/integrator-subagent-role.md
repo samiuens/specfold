@@ -6,7 +6,7 @@ status: draft
 state: open
 priority: medium
 origin: interview
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-28T09:19:45+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:27+01:00 }
 ---
 
 # Idea
@@ -19,6 +19,9 @@ M8 ships five roles; the orchestrator merges implementer branches itself, which 
 
 Decided in M8's planning interview (2026-10-28).
 
+Update from `add-parallel-changes`: the change runner in integrate mode now rebases a finished change, regenerates generated files and re-verifies it, so an integrator would only take that job off the runner. The item stays open; the decision to leave it out for now is in [parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md).
+
 # Related
 
 - [Every change is broken down into task groups](/decisions/task-breakdown.md)
+- [Parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)

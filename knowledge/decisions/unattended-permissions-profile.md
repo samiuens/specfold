@@ -5,7 +5,7 @@ description: Unattended runs get their own permissions block that only tightens;
 status: draft
 decision: accepted
 change: 2026-11-30-add-unattended-permissions
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T22:40:00+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:41+01:00 }
 sources:
   - id: brief-2026-11-30-add-unattended-permissions
     resource: ../../openspec/changes/archive/2026-11-30-add-unattended-permissions/brief.md
@@ -22,6 +22,7 @@ What an unattended run may do outward is set in a `permissions.unattended` block
 - **Rendered for `claude --settings`.** `permissions sync` also writes `.claude/settings.unattended.json`: `allow` actions as allow rules, `ask` and `deny` actions both as deny rules. A run started with `claude --settings .claude/settings.unattended.json` gets these rules on top of the project's ([Claude Code](/references/claude-code.md), Permissions). The file is committed, like `.claude/settings.json`, because the profile is team-wide. omp gets no extra file; there the `sf-run` check of `add-queue-runner` is the guard.
 - **Read through the CLI.** `specfold permissions show [--unattended] [--json]` prints each action's level and its source (`specfold.yaml`, `default` or `missing-block`); skills never parse `specfold.yaml` themselves.
 - **A broken block is a settings error.** The settings loader rejects it for every command with exit 2, like the other settings, and `doctor` D2 reports it. One resolver (`permissions/unattended.ts`) serves the loader, the sync, D8 and `permissions show`, so all four agree on every level and error ([specfold permissions sync](/capabilities/specfold-permissions.md)).
+- **Outward checks come before archive at the queue turn.** In a parallel run, `sf-run`'s checks (push, open-pr, the merge method and a needed force-push) run in integrate mode before the change is archived; any that would park, park the still active change, so a parked change never sits archived on a branch. Attended change runners read the normal profile and report `merge_method: none` for `merge-pr: ask`; the orchestrator or `sf-integrate` then asks for the merge ([parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)).
 
 # Why
 

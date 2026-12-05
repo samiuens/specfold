@@ -5,7 +5,7 @@ description: specfold next picks the next change and records one claim; the sf-r
 status: draft
 decision: accepted
 change: 2026-11-30-add-queue-runner
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T23:21:47+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:50+01:00 }
 sources:
   - id: brief-2026-11-30-add-queue-runner
     resource: ../../openspec/changes/archive/2026-11-30-add-queue-runner/brief.md
@@ -18,9 +18,9 @@ sources:
 A host works through a queue of ready changes without the user in two parts: the CLI selects, a skill runs. Decided by the maintainer on 2026-11-30 (change `add-queue-runner`, brief Q1-Q14).
 
 - **`specfold next` only selects.** It names one action and the change it applies to: `resume` for the change this checkout claimed, then `park` for each `needs-refresh` change, then `run` for the first ready change in `status --ready` order whose `x-depends-on` are all archived, else `none`. It always exits 0, and `--json` prints `{ok, action, change, reason, queue: {ready, low, high, hint}}` with the R7 paths of a `park` in `reason` (Q4, Q7, Q13).
-- **`sf-run` is the loop.** A main session fetches, asks `next`, branches `feat/<change>` from the default branch, works the change as `sf-apply` does, verifies, archives, syncs with the retro logged as skipped (unattended), then pushes, opens the PR and merges as `permissions.unattended` allows, and asks `next` again until the queue is empty or `--max <n>` changes are done (Q1, Q5, Q6, Q9).
+- **`sf-run` is the loop.** A main session fetches, asks `next`, branches `feat/<change>` from the default branch, works the change as `sf-apply` does, verifies, archives, syncs with the retro logged as skipped (unattended), then pushes, opens the PR and merges as `permissions.unattended` allows, and asks `next` again until the queue is empty or `--max <n>` changes are done (Q1, Q5, Q6, Q9). Since `add-parallel-changes`, a session starts on the default branch and works in its own worktree: `wt new` makes `feat/<change>` there and writes the claim into the worktree, so the main checkout holds none and several sessions can start in it; the change's finish goes through the merge queue (rebase, re-verify, then archive and sync), and a merged change's worktree is removed with `wt clean`, which removes its claim ([parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)).
 - **The queue lives on the default branch.** A plan joins it when its plan PR from `plan/<change>` merges; `sf-plan` and the planner offer that PR after marking a change ready, and one yes covers an `ask` for push and open-pr (Q2, Q9, Q13).
-- **One claim per checkout.** `next --claim` writes `change`, `branch` and `started_at` into the git-ignored `.specfold/run.json`, only for a `run` action; `next --release` always deletes it. A claim always resumes, so a crashed run picks its change up again; a malformed claim exits 2. Only these two write the file, and the version-skew guard covers both. One runner per repository (Q4, Q8, Q13).
+- **One claim per worktree.** The claim is now written into the change's own worktree by `wt new`; `next --claim` still writes `change`, `branch` and `started_at` into the git-ignored `.specfold/run.json`, only for a `run` action; `next --release` always deletes it. A claim always resumes, so a crashed run picks its change up again; a malformed claim exits 2. Only these two write the file, and the version-skew guard covers both. One runner per repository (Q4, Q8, Q13).
 - **Branches keep run results out of the queue.** `next` skips a ready change while `feat/<change>` exists locally or on `origin`, and a `needs-refresh` change while `plan/<change>` does. A run that ends without a merge, or parks, leaves its result on that branch, so the change still reads `ready` on the default branch but is not picked again (Q12).
 - **Unattended means park, not ask.** `sf-run` parks wherever an attended run would ask: an `ask` autonomy effect, an `ask` for push or open-pr (category `permissions`, before archive, because an archived change can no longer park), a stale plan, verify findings still open after two fix rounds, and a merge conflict outside generated files (category `scope`). `merge-pr` other than `allow` leaves the PR open for the user (Q6, Q13).
 - **The merge method follows the repository.** `sf-run` merges with the first method the repository allows, `--rebase`, then `--squash`, then `--merge` (`gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`); with none allowed the change parks with category `permissions` before archive (Q13).
@@ -54,3 +54,5 @@ The CLI stays deterministic and testable when it only reads the working tree and
 - [A ready plan goes stale by overlap](/decisions/stale-plan-by-overlap.md)
 - [Add queue runner](/backlog/add-queue-runner.md)
 - [Several queue runners on several machines](/backlog/several-queue-runners-on-several-machines.md)
+- [Parallel changes through a merge queue](/decisions/parallel-changes-and-merge-queue.md)
+- [specfold integrate](/capabilities/specfold-integrate.md)
