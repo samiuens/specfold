@@ -36,6 +36,17 @@ describe("specfold wt", () => {
     expect(result.stderr).toContain("unknown wt subcommand 'merge': plan, new, setup or clean");
   });
 
+  // spec: specfold-wt#ready-outside-plan
+  it("exits with 2 for --ready outside plan and removes nothing", async () => {
+    const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n" });
+    const merged = join(root, ".claude/worktrees/merged");
+    git(root, "worktree", "add", "-q", "-b", "merged", merged, "HEAD");
+    const result = await run(["wt", "clean", "--ready"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--ready works only with wt plan");
+    expect(existsSync(merged)).toBe(true);
+  });
+
   // spec: specfold-wt#worktree-for-a-change
   it("creates a worktree for an active change with its included files", async () => {
     const root = originRepo({
