@@ -19193,7 +19193,12 @@ register({
   name: "wt",
   summary: "plan, create, set up and clean worktrees for parallel changes and task groups",
   usage: "specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]",
-  options: { base: { type: "string" }, resume: { type: "boolean" }, ready: { type: "boolean" }, json: { type: "boolean" } },
+  options: {
+    base: { type: "string" },
+    resume: { type: "boolean" },
+    ready: { type: "boolean" },
+    json: { type: "boolean" }
+  },
   run: ({ io, values, positionals }) => {
     const [sub, ...args] = positionals;
     if (sub === void 0 || !SUBCOMMANDS2.includes(sub))
