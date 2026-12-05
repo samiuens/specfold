@@ -12,7 +12,7 @@ sources:
   - id: recorded-run-setup
     resource: ../../examples/runs/parallel/setup.md
   - id: design-add-parallel-changes
-    resource: ../../openspec/changes/add-parallel-changes/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
 ---
 
 # When to use

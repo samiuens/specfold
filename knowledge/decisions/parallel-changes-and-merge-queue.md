@@ -4,13 +4,13 @@ title: Parallel changes through a merge queue
 description: One orchestrator runs ready changes in worktrees through change runners; a merge queue rebases, re-verifies and merges them one at a time.
 status: draft
 decision: accepted
-change: add-parallel-changes
+change: 2026-12-05-add-parallel-changes
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:25:28+01:00 }
 sources:
   - id: brief-add-parallel-changes
-    resource: ../../openspec/changes/add-parallel-changes/brief.md
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/brief.md
   - id: design-add-parallel-changes
-    resource: ../../openspec/changes/add-parallel-changes/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
   - id: recorded-run
     resource: ../../examples/runs/parallel/README.md
     title: Recorded parallel run on the sample app

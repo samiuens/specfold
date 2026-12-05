@@ -5,7 +5,7 @@ description: Why Specfold ships its own git and Claude Code hook entry points, a
 status: draft
 spec: openspec/specs/specfold-hooks/spec.md
 resource: ../../openspec/specs/specfold-hooks/spec.md
-change: 2026-11-15-add-omp-support
+change: 2026-12-05-add-parallel-changes
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:28:05+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-hooks
@@ -40,6 +40,10 @@ sources:
     resource: ../../openspec/changes/archive/2026-11-15-add-omp-support/proposal.md
   - id: design-2026-11-15-add-omp-support
     resource: ../../openspec/changes/archive/2026-11-15-add-omp-support/design.md
+  - id: proposal-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/proposal.md
+  - id: design-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
 ---
 
 # Why

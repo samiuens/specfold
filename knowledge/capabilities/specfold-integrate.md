@@ -3,15 +3,19 @@ type: Capability
 title: specfold integrate
 description: Why the merge queue's order, states and lock live in the CLI while agents rebase, verify and merge.
 status: draft
-spec: openspec/changes/add-parallel-changes/specs/specfold-integrate/spec.md
-resource: ../../openspec/changes/add-parallel-changes/specs/specfold-integrate/spec.md
-change: add-parallel-changes
+spec: openspec/specs/specfold-integrate/spec.md
+resource: ../../openspec/specs/specfold-integrate/spec.md
+change: 2026-12-05-add-parallel-changes
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T20:25:28+01:00 }
 sources:
   - id: design-add-parallel-changes
-    resource: ../../openspec/changes/add-parallel-changes/design.md
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
   - id: brief-add-parallel-changes
-    resource: ../../openspec/changes/add-parallel-changes/brief.md
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/brief.md
+  - id: proposal-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/proposal.md
+  - id: design-2026-12-05-add-parallel-changes
+    resource: ../../openspec/changes/archive/2026-12-05-add-parallel-changes/design.md
 ---
 
 # Why
