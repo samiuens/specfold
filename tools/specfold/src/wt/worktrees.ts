@@ -145,6 +145,64 @@ export function newWorktree(root: string, change: string, log: (text: string) =>
   return { lines, ok: true };
 }
 
+/** True when `root` is the main checkout: its git dir is the common dir. */
+const inMainCheckout = (root: string) =>
+  same(
+    git(root, ["rev-parse", "--path-format=absolute", "--git-dir"]).trim(),
+    git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim(),
+  );
+
+/** Claims the clean linked worktree it runs in for a change: branch `feat/<change>` at the default branch (or, with `resume`, the existing local one), with its claim, included files and setup. */
+export function claimWorktree(
+  root: string,
+  change: string,
+  resume: boolean,
+  log: (text: string) => void,
+): Outcome {
+  const refuse = (text: string): Outcome => ({ lines: [text], ok: false });
+  const top = git(root, ["rev-parse", "--show-toplevel"]).trim();
+  if (inMainCheckout(top)) return refuse("this is the main checkout; run wt claim in a linked worktree");
+  if (git(top, ["status", "--porcelain", "--untracked-files=all"]).trim() !== "")
+    return refuse("the worktree has uncommitted or untracked changes");
+  const main = mainCheckout(top);
+  const branch = `feat/${change}`;
+  const start = localBase(top);
+  if (start === undefined)
+    throw new EnvError("no default branch to start from: neither origin/HEAD nor origin/main exists");
+  if (!listTree(top, start, "openspec/changes").includes(change) || change === "archive")
+    return refuse(`'${change}' is not an active change in ${start}; merge the plan PR of ${change} first`);
+  const current = git(top, ["branch", "--show-current"]).trim() || undefined;
+  if (resume) {
+    if (!gitSucceeds(top, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]))
+      return refuse(`no local branch '${branch}' to resume`);
+    const holder = listWorktrees(top).find((w) => w.branch === branch && !same(w.path, top));
+    if (holder) return refuse(`branch '${branch}' is checked out in ${posix(relative(main, holder.path))}`);
+  } else {
+    const taken = takenBranch(top, branch);
+    if (taken) return refuse(`branch '${taken}' already exists`);
+  }
+  const lines: string[] = [];
+  if (resume) {
+    if (current !== branch) git(top, ["switch", "--quiet", branch]);
+    lines.push(`switched to branch ${branch}`);
+    if (current !== undefined && current !== branch) {
+      if (git(top, ["rev-list", "--count", `${start}..${current}`]).trim() === "0") {
+        git(top, ["branch", "-D", current]);
+        lines.push(`removed empty branch ${current}`);
+      } else lines.push(`kept branch ${current}: it has commits beyond ${start}`);
+    }
+  } else {
+    if (current === undefined) git(top, ["switch", "--quiet", "--no-track", "-c", branch]);
+    else git(top, ["branch", "-m", branch]);
+    git(top, ["reset", "--quiet", "--hard", start]);
+    lines.push(`claimed ${posix(relative(main, top))} on branch ${branch} at ${start}`);
+  }
+  writeClaim(top, { change, branch, started_at: isoWithOffset(new Date()) });
+  for (const entry of copyIncluded(main, top)) lines.push(`copied ${entry}`);
+  lines.push(...setupWorktree(top, log).lines);
+  return { lines, ok: true };
+}
+
 /** Commits on `branch` that `base` lacks; rebased commits count as merged. */
 const unmerged = (root: string, base: string, branch: string) =>
   git(root, ["cherry", base, branch])
