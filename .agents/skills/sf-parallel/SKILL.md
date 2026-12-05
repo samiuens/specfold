@@ -15,7 +15,7 @@ Once at the start:
 
 - `node scripts/specfold.mjs permissions show --json` (with `--unattended` for an unattended run). When `ok` is false, stop and report `problems`.
 - `node scripts/specfold.mjs parallel show --json` and `node scripts/specfold.mjs autonomy show`.
-- With 0 slots (a subagent limit of 1, or `max_changes` of 1), refuse: say change runners need a subagent limit of at least 2 and point to `sf-run`. Also stop when the spawn depth is below 2.
+- With 0 slots (a subagent limit of 1), refuse: say change runners need a subagent limit of at least 2 and point to `sf-run`. With `max_changes` of 1, point to `sf-run`, which works one change at a time. Also stop when the spawn depth is below 2.
 - Find the default branch as `git symbolic-ref --short refs/remotes/origin/HEAD`, else `origin/main`. Below, `<default>` is the name after `origin/`.
 
 ## Slots
