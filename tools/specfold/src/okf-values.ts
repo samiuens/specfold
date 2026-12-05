@@ -1,5 +1,5 @@
 // OKF v0.3 value semantics shared by validate, lookup, audit and gate.
-// see knowledge: /index.md
+// see knowledge: /decisions/shared-okf-value-semantics.md
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

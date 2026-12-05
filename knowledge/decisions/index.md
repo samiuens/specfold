@@ -53,6 +53,7 @@
   * Referenced from code: tools/specfold/src/change/ready.ts:1
 * [Root index frontmatter is edited in place](root-index-frontmatter-edited-in-place.md) - specfold index sets okf_version through the YAML document model, keeping other root keys, order and comments, instead of line edits.
 * [Shared OKF value semantics](shared-okf-value-semantics.md) - Absent values, instants, actors and current human verification are defined once and shared by validate, lookup, audit and gate.
+  * Referenced from code: tools/specfold/src/okf-values.ts:2
 * [Specfold is built with Specfold](self-hosting.md) - Every feature, fix and release of the kit runs through the kit's own workflow, switched on piece by piece as it is built.
 * [Specfold's omp bash rules appended](omp-rules-appended.md) - Rejected: appending Specfold's omp bash rules; omp applies the first match, so the owned block goes first, strictest level first.
 * [Specs are the contract, knowledge is context](specs-vs-knowledge.md) - Specs hold normative behavior, knowledge holds descriptive context, and nothing is written twice.
