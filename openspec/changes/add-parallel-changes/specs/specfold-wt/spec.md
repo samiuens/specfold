@@ -149,6 +149,17 @@ For `wt clean`, a branch `feat/<change>` SHALL also count as merged when the tre
 - **WHEN** `omp/task/AddPrioritiesGroup1` is merged into the default branch and checked out in a worktree outside `.claude/worktrees/`, and `wt clean` runs
 - **THEN** the branch still exists, the output lists it as kept, checked out, and the command exits with 1
 
+### Requirement: Worktrees kept by clean
+`wt clean` SHALL keep, whatever its state, the worktree whose branch is `<ref>` with `--base <ref>`, else the default branch, and the worktree the command runs from, and SHALL list each with the reason it was kept, deleting neither branch.
+
+#### Scenario: Worktree of the base branch kept
+- **WHEN** `.claude/worktrees/add-export/` is clean on `feat/add-export`, and `wt clean --base feat/add-export` runs from the main checkout
+- **THEN** the worktree and branch `feat/add-export` still exist, and the output lists the worktree as kept, branch is the base
+
+#### Scenario: Current worktree kept
+- **WHEN** `.claude/worktrees/add-export/` is clean on `feat/add-export`, which is merged into the default branch, and `wt clean` runs inside that worktree
+- **THEN** the worktree and branch `feat/add-export` still exist, and the output lists the worktree as kept, current worktree
+
 ### Requirement: Worktrees of the main checkout
 `wt new`, `wt clean` and the in-flight check of `wt plan --ready` SHALL use the folder `.claude/worktrees/` of the main checkout, the parent folder of `git rev-parse --git-common-dir`, wherever the command runs, also inside a linked worktree.
 
