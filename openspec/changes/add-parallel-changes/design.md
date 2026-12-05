@@ -51,6 +51,8 @@ Some work cannot run in a subagent: the hook probe needs a real session entering
 
 The same `git cherry` test as for worktrees decides "merged", so rebased task branches count. A `feat/<change>` branch also counts as merged when the base's tree holds `openspec/changes/archive/<date>-<change>/`, which covers squash merges `git cherry` cannot see (Q26, Q40). `wt clean` and `integrate list` each keep their own copy of this one-call `git ls-tree` check rather than sharing a helper, so groups 3 and 5 own disjoint files and stay parallel (Q35). A branch checked out in any worktree is kept. Kept branches make the exit 1, as kept worktrees do. The "no worktrees" early return moves after the branch pass.
 
+`wt clean` keeps, with a reason, the worktree whose branch is the base ref (`--base <ref>`, else the default branch) and the worktree it runs from (Q55): during apply, `wt clean --base feat/add-parallel-changes` run from the main checkout removed that change's own worktree and deleted its branch.
+
 ### Hooks follow the session's worktree (Q42)
 
 Claude Code runs every hook command after `cd "$CLAUDE_PROJECT_DIR"`, which stays the main checkout after `EnterWorktree`. The event on stdin carries the session's `cwd`, so `hook` reads it once in `hooks/command.ts` before `requireConfig`, resolves the root from `cwd` (falling back to the current folder), and passes the parsed event in the hook context; `postToolUse` and `noPush` use that event instead of reading stdin again, and `stop` now gets it too. Git hooks (`pre-commit`, `pre-push`, ...) read no stdin event and keep resolving from the current folder.
