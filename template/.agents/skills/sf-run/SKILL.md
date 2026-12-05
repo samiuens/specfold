@@ -87,7 +87,7 @@ For any park during a run: commit `questions.md` and `assumptions.md` on `feat/<
 
 For action `resume`, with the change and branch from the claim:
 
-- The worktree `.claude/worktrees/<change>` exists: enter it (`EnterWorktree`, or `cd`).
+- A worktree holds `feat/<change>` (`git worktree list`: `.claude/worktrees/<change>`, or an agent worktree left by `sf-parallel`): enter it (`EnterWorktree`, or `cd`).
 - The branch exists without a worktree (`feat/<change>` locally or as `origin/feat/<change>`): `git worktree add .claude/worktrees/<change> feat/<change>` (with `--track -b feat/<change> origin/feat/<change>` instead when only the remote branch exists), enter it, and continue. Stop the run when that fails. Never start a fresh branch from the default branch while either exists.
 - Neither exists: back to step 1 of [Run](#run).
 - The change is active and parked (`node scripts/specfold.mjs status` shows `parked`): [Park](#park).
