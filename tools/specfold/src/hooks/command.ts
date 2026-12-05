@@ -1,9 +1,11 @@
-import { register } from "../cli.ts";
+import { existsSync, statSync } from "node:fs";
+import { isAbsolute } from "node:path";
+import { type Io, register } from "../cli.ts";
 import { UsageError } from "../errors.ts";
 import { plural } from "../findings.ts";
-import { requireConfig } from "../repo.ts";
+import { findRepoRoot, loadConfig, requireConfig } from "../repo.ts";
 import { installHooks } from "./install.ts";
-import { runHook } from "./run.ts";
+import { type HookEvent, runHook } from "./run.ts";
 
 register({
   name: "hooks",
@@ -35,15 +37,39 @@ register({
   },
 });
 
+/** The hook event Claude Code sends on stdin, read once; undefined when missing or unreadable. */
+async function readEvent(io: Io): Promise<HookEvent | undefined> {
+  try {
+    const parsed: unknown = JSON.parse((await io.readStdin?.()) ?? "");
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as HookEvent)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The config of the repository the session works in: from the event's `cwd`, else from the current folder. */
+function configFor(cwd: string, event: HookEvent | undefined) {
+  const dir = event?.cwd;
+  if (typeof dir === "string" && isAbsolute(dir) && existsSync(dir) && statSync(dir).isDirectory()) {
+    const root = findRepoRoot(dir);
+    if (root) return loadConfig(root);
+  }
+  return requireConfig(cwd);
+}
+
 register({
   name: "hook",
   summary: "run one hook: Specfold's checks for it, then hooks.extra (called by the installed hooks)",
   usage: "specfold hook <name> [args...]",
   options: {},
-  run: ({ io, positionals }) => {
+  run: async ({ io, positionals }) => {
     const [name, ...args] = positionals;
     if (!name) throw new UsageError("missing hook name: specfold hook <name> [args...]");
     if (!/^[a-z]+(?:-[a-z]+)*$/.test(name)) throw new UsageError(`'${name}' is not a hook name`);
-    return runHook(name, { config: requireConfig(io.cwd), io, args });
+    if (!name.startsWith("claude-")) return runHook(name, { config: requireConfig(io.cwd), io, args });
+    const event = await readEvent(io);
+    return runHook(name, { config: configFor(io.cwd, event), io, args, event });
   },
 });

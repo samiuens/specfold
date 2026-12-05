@@ -69,20 +69,9 @@ export async function sessionStartWithReminder(ctx: HookContext): Promise<number
   return code;
 }
 
-interface ToolEvent {
-  tool_name?: unknown;
-  tool_input?: { file_path?: unknown };
-  cwd?: unknown;
-}
-
 /** Checks the concept or change an Edit or Write touched; errors go to stderr with exit 2, otherwise silence. */
-export async function postToolUse({ config, io }: HookContext): Promise<number> {
-  let event: ToolEvent;
-  try {
-    event = JSON.parse((await io.readStdin?.()) ?? "") as ToolEvent;
-  } catch {
-    return 0; // an unreadable event must never stop the agent
-  }
+export function postToolUse({ config, io, event }: HookContext): number {
+  if (!event) return 0; // an unreadable event must never stop the agent
   const file = event.tool_input?.file_path;
   if (typeof event.tool_name !== "string" || !EDIT_TOOLS.has(event.tool_name) || typeof file !== "string")
     return 0;
@@ -192,14 +181,8 @@ function pushes(segment: string): boolean {
 }
 
 /** The implementer's PreToolUse guard: no `git push` and no `gh pr` in a Bash command. */
-export async function noPush({ io }: HookContext): Promise<number> {
-  let event: { tool_input?: { command?: unknown } };
-  try {
-    event = JSON.parse((await io.readStdin?.()) ?? "");
-  } catch {
-    return 0;
-  }
-  const command = event.tool_input?.command;
+export function noPush({ io, event }: HookContext): number {
+  const command = event?.tool_input?.command;
   if (typeof command !== "string" || !command.split(/&&|\|\||;|\||\n/).some(pushes)) return 0;
   io.stderr(`${PUSH_REASON}\n`);
   return 2;
