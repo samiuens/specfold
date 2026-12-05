@@ -133,7 +133,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 9.1 Set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"2"` in `template/.claude/settings.json` and copy the file to `.claude/settings.json`
+- [x] 9.1 Set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"2"` in `template/.claude/settings.json` and copy the file to `.claude/settings.json`
   - Done when: `grep -n '"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"' template/.claude/settings.json .claude/settings.json` prints a line for each and `diff template/.claude/settings.json .claude/settings.json` prints nothing
 
 ## 10. Change runner role
