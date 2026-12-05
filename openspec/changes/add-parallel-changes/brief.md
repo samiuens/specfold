@@ -50,6 +50,8 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q42 | The hook probe found hooks run against the main checkout inside an entered worktree. How is it handled? | The `hook claude-*` commands resolve the repository root from the hook event's `cwd` field and fall back to the current directory; the settings' hook commands stay as they are. A new task group owns `tools/specfold/src/hooks/**` and its tests, with a `specfold-hooks` delta | user |
 | Q43 | Where do `wt new` and `wt clean` put and look for worktrees when run inside a linked worktree? | Always the main checkout's `.claude/worktrees/`, found via `git rev-parse --git-common-dir` | user |
 | Q44 | Does `specfold next`'s worktree skip also use the main checkout's worktrees when run inside a linked worktree? | Yes: it looks for `.claude/worktrees/<change>/` in the main checkout (the parent of `git rev-parse --git-common-dir`), as `wt` does (Q43) | user |
+| Q45 | Commit scope for the tasks code (`tasks` is not in the commit convention)? | `cli` (asked live during apply, group 4) | user |
+| Q46 | May the task packet and its `--json` gain an `agent` field (default `implementer`) next to `base`? | Yes (asked live during apply, group 4) | user |
 
 ## Out of scope
 
