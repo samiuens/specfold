@@ -164,7 +164,7 @@ function notMerged(root: string, base: string, branch: string): string | undefin
   return `not merged into ${base}`;
 }
 
-/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (default branch by default) and lists the others. */
+/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (default branch by default), keeping the base's and the current worktree and lists the others. */
 export function cleanWorktrees(root: string, ref?: string): Outcome {
   if (ref !== undefined && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
@@ -178,10 +178,21 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
   };
   const candidates = listWorktrees(root).filter(isCandidate);
   const base = ref ?? defaultBranch(root, undefined);
+  const here = realpathSync(git(root, ["rev-parse", "--show-toplevel"]).trim());
   const lines: string[] = [];
   let ok = true;
   for (const w of candidates) {
     const rel = posix(relative(realpathSync(main), realpathSync(w.path)));
+    const guard =
+      w.branch === base
+        ? "branch is the base"
+        : realpathSync(w.path) === here
+          ? "current worktree"
+          : undefined;
+    if (guard) {
+      lines.push(`kept ${rel}: ${guard}`);
+      continue;
+    }
     const reason = w.locked
       ? "locked, probably by a running agent"
       : w.branch === undefined
