@@ -2,10 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { splitSections } from "../change/brief.ts";
 import { UsageError } from "../errors.ts";
+import { git, gitSucceeds } from "../git.ts";
 import type { Config } from "../repo.ts";
 import { parseSpecs, type Scenario } from "../trace/specs.ts";
 import { changeDir } from "./command.ts";
 import { parseTasks } from "./parse.ts";
+import { MAIN_SESSION } from "./rules.ts";
 
 export interface Packet {
   change: string;
@@ -14,6 +16,8 @@ export interface Packet {
   tasks: { id: string; text: string; doneWhen: string | null; done: boolean }[];
   files: string[];
   depends: number[];
+  agent: string;
+  base: string | null;
   scenarios: { id: string; text: string | null }[];
   wish: string;
   decisions: string;
@@ -38,6 +42,18 @@ function scenarioText(root: string, s: Scenario): string {
     .slice(s.line - 1, end === -1 ? undefined : end)
     .join("\n")
     .trim();
+}
+
+/** The current branch, else HEAD's full commit id, else null outside git. */
+function currentBase(root: string): string | null {
+  if (!gitSucceeds(root, ["rev-parse", "--is-inside-work-tree"])) return null;
+  try {
+    const branch = git(root, ["branch", "--show-current"]).trim();
+    if (branch) return branch;
+    return git(root, ["rev-parse", "HEAD"]).trim() || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Everything an implementer needs for one task group, and nothing about the other groups. */
@@ -67,6 +83,8 @@ export function buildPacket(config: Config, change: string, groupNumber: number)
     tasks: group.tasks.map((t) => ({ id: t.id, text: t.text, doneWhen: t.doneWhen ?? null, done: t.done })),
     files: group.meta?.files ?? [],
     depends: group.meta?.depends ?? [],
+    agent: group.meta?.agent ?? "implementer",
+    base: currentBase(config.root),
     scenarios: (group.meta?.scenarios ?? []).map((id) => {
       const found = known.find((s) => s.id === id);
       return { id, text: found ? scenarioText(config.root, found) : null };
@@ -90,6 +108,15 @@ export function renderPacket(p: Packet): string {
       `  - Done when: ${t.doneWhen ?? "(not stated)"}`,
     ]),
     "",
+    ...(p.agent === MAIN_SESSION
+      ? [
+          "## Main session",
+          "",
+          `The orchestrator runs group ${p.group} in the main session with the user; no subagent takes it.`,
+          "",
+        ]
+      : []),
+    ...(p.base ? ["## Base", "", `\`${p.base}\``, ""] : []),
     "## Files you own",
     "",
     ...list(
@@ -124,6 +151,11 @@ export function renderPacket(p: Packet): string {
     "## Rules",
     "",
     `- Start at the first task not marked [done] and work in order; tick each in \`openspec/changes/${p.change}/tasks.md\` and commit it alone with the trailer \`Task: ${p.change}#${p.group}.<m>\`.`,
+    ...(p.base
+      ? [
+          `- Base check, before the first task: \`git merge-base --is-ancestor ${p.base} HEAD\` must succeed (HEAD contains \`${p.base}\`). If it fails and \`git log ${p.base}..HEAD\` is empty (a fresh worktree without commits), run \`git reset --hard ${p.base}\`; otherwise stop and report.`,
+        ]
+      : []),
     "- Change only the files you own (and the tick in tasks.md).",
     "- If a task needs another file or clearly exceeds its size, stop and return a SPLIT PROPOSAL instead of widening your scope.",
     "",

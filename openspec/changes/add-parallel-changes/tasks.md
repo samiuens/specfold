@@ -61,9 +61,9 @@ scenarios: [specfold-tasks#packet-names-the-change-branch, specfold-tasks#base-i
 agent: implementer
 ```
 
-- [ ] 4.1 Add `base` to `Packet` (current branch, else HEAD's commit id, else null outside git), a `## Base` section and the base-check rule of openspec/changes/add-parallel-changes/design.md "Packet base check (Q8)" to `renderPacket`
+- [x] 4.1 Add `base` to `Packet` (current branch, else HEAD's commit id, else null outside git), a `## Base` section and the base-check rule of openspec/changes/add-parallel-changes/design.md "Packet base check (Q8)" to `renderPacket`
   - Done when: `npx vitest run test/tasks-packet.test.ts` in `tools/specfold` covers specfold-tasks#packet-names-the-change-branch, specfold-tasks#base-in-packet-json, specfold-tasks#detached-head and specfold-tasks#outside-git-names-no-base and still passes specfold-tasks#packet-for-a-group
-- [ ] 4.2 Accept the reserved `agent: main-session` in rule T7 without a role file, and make the packet of such a group say the orchestrator runs it in the main session with the user and no subagent takes it
+- [x] 4.2 Accept the reserved `agent: main-session` in rule T7 without a role file, and make the packet of such a group say the orchestrator runs it in the main session with the user and no subagent takes it
   - Done when: `npx vitest run test/tasks-rules.test.ts test/tasks-packet.test.ts` covers specfold-tasks#main-session-group-accepted, specfold-tasks#packet-for-a-main-session-group and still passes specfold-tasks#unknown-role, and `npm run check` passes
 
 ## 5. Integrate command

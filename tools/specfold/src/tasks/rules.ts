@@ -26,6 +26,8 @@ export interface RuleContext {
 }
 
 export const DEFAULT_AGENT = "implementer";
+/** Reserved agent value: the orchestrator works the group itself, with the user. */
+export const MAIN_SESSION = "main-session";
 export const KNOWLEDGE_GROUP = "Knowledge";
 
 /** Groups in a `depends` cycle, one list per cycle (strongly connected components larger than one group). */
@@ -176,6 +178,7 @@ export function checkStatic(tasks: TasksFile, ctx: RuleContext): TaskFinding[] {
     if (
       agent &&
       agent !== DEFAULT_AGENT &&
+      agent !== MAIN_SESSION &&
       !existsSync(join(ctx.repoRoot, ".claude", "agents", `${agent}.md`))
     ) {
       add(
