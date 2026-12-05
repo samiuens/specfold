@@ -237,7 +237,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 11.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; when a step fails, return a split proposal naming the group that owns the failing file
+- [x] 11.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; when a step fails, return a split proposal naming the group that owns the failing file
   - Done when: every step exits 0, including `node tools/specfold/upgrade-fixtures.mjs` and `node scripts/specfold.mjs gate --base origin/main --local`
 
 ## Workflow follow-up
