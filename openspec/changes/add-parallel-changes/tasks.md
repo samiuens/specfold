@@ -95,7 +95,7 @@ scenarios: [specfold-profile#parallel-skills-left-out, specfold-profile#runner-s
 agent: implementer
 ```
 
-- [ ] 6.1 Add `.agents/skills/sf-parallel/` and `.agents/skills/sf-integrate/` to `KNOWLEDGE_EXCLUDED`, and the two skill files and `.claude/agents/change-runner.md` to the path list of `profile-setting.test.ts`
+- [x] 6.1 Add `.agents/skills/sf-parallel/` and `.agents/skills/sf-integrate/` to `KNOWLEDGE_EXCLUDED`, and the two skill files and `.claude/agents/change-runner.md` to the path list of `profile-setting.test.ts`
   - Done when: `npx vitest run test/profile-setting.test.ts` in `tools/specfold` covers specfold-profile#parallel-skills-left-out, and `npm run check` passes
 
 ## 7. omp roles skip the change runner
