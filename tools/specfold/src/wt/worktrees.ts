@@ -1,12 +1,13 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 import { EnvError } from "../errors.ts";
 import { git, gitSucceeds } from "../git.ts";
 import { globToRegExp } from "../glob.ts";
+import { localBase } from "../hooks/base.ts";
 import { writeIfChanged } from "../hooks/install.ts";
 import { defaultBranch } from "../migrate/repo.ts";
-import { activeChanges } from "./plan.ts";
+import { takenBranch } from "../queue/next.ts";
 
 export const WORKTREES = ".claude/worktrees";
 export const INDEX_FILE = ".specfold/wt-index";
@@ -97,18 +98,41 @@ function copyIncluded(root: string, target: string): string[] {
   return copied;
 }
 
-/** A worktree for an active change on a branch of the same name, with its included files and setup. */
+/** Entry names directly inside `ref:dir`; none when the folder is missing. */
+function listTree(root: string, ref: string, dir: string): string[] {
+  try {
+    return execFileSync("git", ["ls-tree", "--name-only", `${ref}:${dir}`], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\n")
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** A worktree for a change in the main checkout, on a new branch `feat/<change>` from the default branch, with its claim, included files and setup. */
 export function newWorktree(root: string, change: string, log: (text: string) => void): Outcome {
-  const path = join(root, WORKTREES, change);
-  const rel = posix(relative(root, path));
-  if (!activeChanges(root).some((c) => c.name === change))
-    return { lines: [`'${change}' is not an active change in openspec/changes/`], ok: false };
+  const main = root;
+  const branch = `feat/${change}`;
+  const start = localBase(root);
+  if (start === undefined)
+    throw new EnvError("no default branch to start from: neither origin/HEAD nor origin/main exists");
+  if (!listTree(root, start, "openspec/changes").includes(change) || change === "archive")
+    return {
+      lines: [`'${change}' is not an active change in ${start}; merge the plan PR of ${change} first`],
+      ok: false,
+    };
+  const taken = takenBranch(root, branch);
+  if (taken) return { lines: [`branch '${taken}' already exists`], ok: false };
+  const path = join(main, WORKTREES, change);
+  const rel = posix(relative(main, path));
   if (existsSync(path)) return { lines: [`${rel} already exists`], ok: false };
-  if (git(root, ["branch", "--list", change]).trim() !== "")
-    return { lines: [`branch '${change}' already exists`], ok: false };
-  git(root, ["worktree", "add", "--quiet", "-b", change, path, "HEAD"]);
-  const lines = [`created ${rel} on branch ${change}`];
-  for (const entry of copyIncluded(root, path)) lines.push(`copied ${entry}`);
+  git(root, ["worktree", "add", "--quiet", "--no-track", "-b", branch, path, start]);
+  const lines = [`created ${rel} on branch ${branch}`];
+  for (const entry of copyIncluded(main, path)) lines.push(`copied ${entry}`);
   lines.push(...setupWorktree(path, log).lines);
   return { lines, ok: true };
 }
