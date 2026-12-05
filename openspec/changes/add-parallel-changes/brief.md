@@ -56,6 +56,10 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q48 | `parallel show --changes`? | Usage error, exit 2, "belongs to parallel set" (asked live, group 1) | user |
 | Q49 | Text output of `parallel set --changes <n>`? | The subagent-limit line stays, plus `change limit: <n>, written to <file>` or `, already set` (asked live, group 1) | user |
 | Q50 | JSON of `parallel set --changes <n>`? | Adds `maxChanges` (and `changed`) to the existing keys (asked live, group 1) | user |
+| Q51 | `integrate list` output? | Text rows `<change>  <branch>  <state>  <reason>`; JSON entries also carry `depends_on` and `finished_at`; reason for `integrated` is `integrated, waiting for its merge` (asked live, group 5) | user |
+| Q52 | How is a branch's `questions.md` parsed? | Written to a temp dir and read with the existing `openQuestions` (asked live, group 5) | user |
+| Q53 | State precedence in `integrate list`? | Cycle, then open question, then waits, then integrated or ready; a cycle is named from its smallest change name (asked live, group 5) | user |
+| Q54 | `integrate lock` with an existing lock? | The held, stale or malformed lock is reported before the candidate check (asked live, group 5) | user |
 
 ## Out of scope
 
