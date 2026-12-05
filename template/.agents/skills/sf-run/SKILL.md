@@ -31,11 +31,13 @@ Never force-push, never push tags, never close a PR, never commit to the default
 ## Loop
 
 1. `git fetch origin`.
-2. `node scripts/specfold.mjs next --json`. On `resume`, go to [Resume](#resume).
+2. `node scripts/specfold.mjs next --json` (without `--claim`; the claim lives in the worktree). On `resume`, go to [Resume](#resume).
 3. Require a clean tree (`git status --porcelain` prints nothing), then `git switch <default>` and `git merge --ff-only origin/<default>`. If any of the three fails, stop the run and report it.
-4. `node scripts/specfold.mjs next --claim --json`: `none` stops the run; `park` goes to [Park a stale plan](#park-a-stale-plan); `run` goes to [Run](#run).
+4. `none` stops the run; `park` goes to [Park a stale plan](#park-a-stale-plan); `run` goes to [Run](#run).
 
-Any `specfold next` call of the run, with or without `--claim`, and `next --release`, that exits with 2 (a malformed claim, a broken setting, a CLI older than the repository's kit) stops the run: leave `.specfold/run.json` as it is, never release or delete it, and report the command's stderr. The user fixes the cause, by hand with `specfold next --release` when the claim is the problem.
+Any `specfold next` call of the run, and `next --release`, that exits with 2 (a malformed claim, a broken setting, a CLI older than the repository's kit) stops the run: leave `.specfold/run.json` as it is, never release or delete it, and report the command's stderr. The user fixes the cause, by hand with `specfold next --release` when the claim is the problem.
+
+With `parallel.max_changes` above 1 (`node scripts/specfold.mjs parallel show`), use the `sf-parallel` skill instead: it runs several changes at once. This skill stays the one-change loop.
 
 ## Park a stale plan
 
@@ -53,31 +55,44 @@ A stale plan holds no claim and does not count toward the limit.
 
 For action `run`:
 
-1. `git switch -c feat/<change>` from the default branch.
-2. Work the change as `sf-apply` does (dispatch, collect, merge, split, assumptions and parked questions), under the [unattended rules](#unattended-rules). Merge conflicts in `knowledge/**/index.md` (regenerate) and `knowledge/log.md` (union) are resolved as there; any other conflict: `git merge --abort` and park with category `scope`, naming the conflicting paths and the group. When nothing can be dispatched because the change parked, go to [Park](#park).
-3. Verify with a `verifier`. On `FINDINGS`, send them to the owning groups as `sf-apply` step 8 does and verify again. After the second fix round, open findings park the change with category `scope`, the question listing them.
-4. Check the outward actions the run would reach: an `ask` for `push` or `open-pr` parks with category `permissions`, naming the action and `feat/<change>`. When `merge-pr` is `allow`, find the merge method: `gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`, the first allowed of `--rebase`, `--squash` and `--merge`; when none is allowed, park with category `permissions`, naming `merge-pr` and that the repository allows no merge method. The check comes before archive because an archived change can no longer park.
+1. `node scripts/specfold.mjs wt new <change>`: it creates `feat/<change>` from the default branch in `.claude/worktrees/<change>` and writes the claim into that worktree. When it refuses because the branch or the folder is taken, another session got there first: run `next` again, back to step 2 of the [Loop](#loop). Any other refusal stops the run and is reported.
+2. Enter the worktree before the first write: `EnterWorktree` with its path in Claude Code, `cd` in other tools.
+3. Work the change as `sf-apply` does (dispatch, collect, merge, split, assumptions and parked questions), under the [unattended rules](#unattended-rules). Merge conflicts in `knowledge/**/index.md` (regenerate) and `knowledge/log.md` (union) are resolved as there; any other conflict: `git merge --abort` and park with category `scope`, naming the conflicting paths and the group. When nothing can be dispatched because the change parked, go to [Park](#park).
+4. Verify with a `verifier`. On `FINDINGS`, send them to the owning groups as `sf-apply` step 8 does and verify again. After the second fix round, open findings park the change with category `scope`, the question listing them. The change stays active and unarchived.
+5. [Integrate](#integrate) it.
+6. Leave the worktree: `ExitWorktree` with `keep` (or `cd` back to the main checkout), then `node scripts/specfold.mjs wt clean --base origin/<default>` from the main checkout. Removing the worktree removes its claim, and that is the release. Use `node scripts/specfold.mjs next --release` only for a run that gives up inside the worktree. Count the change, `git switch <default>`, and stop when the limit is reached; else back to step 1 of the [Loop](#loop).
+
+## Integrate
+
+The finish goes through the merge queue, one change at a time, so the change lands on what merged before it:
+
+1. `node scripts/specfold.mjs integrate list --json`: take the change when it is `ready`; when it waits, stop and report why. Then take the integrate lock with `node scripts/specfold.mjs integrate lock <change>`; a held lock stops the run and is reported.
+2. `git fetch origin`, then rebase `feat/<change>` onto `origin/<default>`. Regenerate `knowledge/**/index.md` with `node scripts/specfold.mjs index`, rebuild the files in `refresh.ignore` with their documented commands, merge `knowledge/log.md` by union. Any other conflict: `git rebase --abort` and park with category `scope`, naming the paths.
+3. When the rebase pulled commits, verify again with a `verifier`; one fix round, and findings still open park the change.
+4. Check the outward actions the run would reach, on the still active change, because an archived change can no longer park: an `ask` for `push` or `open-pr` parks with category `permissions`, naming the action and `feat/<change>`. When `merge-pr` is `allow`, find the merge method: `gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`, the first allowed of `--rebase`, `--squash` and `--merge`; when none is allowed, park with category `permissions`. The force-push check: when `origin/feat/<change>` exists and is not an ancestor of the rebased branch, and `force-push` is not `allow`, park with category `permissions`; never force-push without `allow`.
 5. Archive (`openspec archive <change> --yes`) and commit. Start `knowledge-curator` to run `sf-sync` without its retro. Then log the retro as skipped: `node scripts/specfold.mjs log add --kind Retro "<change>: retro skipped (unattended)"`, and commit.
-6. Finish:
-   - `push` `allow`: `git push -u origin feat/<change>`.
+6. Push only now, at the change's turn:
+   - `push` `allow`: `git push -u origin feat/<change>`, with `--force-with-lease` only when step 4 found the force-push needed and `force-push` is `allow`.
    - `open-pr` `allow`: `gh pr create --base <default> --head feat/<change>` with the title and body the repository's PR template asks for, the `## Assumptions` section from `node scripts/specfold.mjs assumptions list <change> --markdown` and the template's `Assumptions:` line filled, as `sf-apply` does, plus a line that `sf-run` made it unattended.
    - `merge-pr` `allow`: wait with `gh pr checks <pr> --watch --fail-fast` and, when it exits 0, run `gh pr merge <pr>` with the method found in step 4, adding `--delete-branch` only when `delete-remote-branch` is `allow`.
 
    Failing checks or a refused merge leave the PR open; so does a resumed run whose method check now finds no allowed method, because the change is already archived.
-7. `node scripts/specfold.mjs next --release`, count the change, `git switch <default>`, and stop when the limit is reached; else back to step 1 of the [Loop](#loop).
+7. `node scripts/specfold.mjs integrate unlock <change>`, also after a park, so the next change can take its turn.
 
 ## Park
 
-For any park during a run: commit `questions.md` and `assumptions.md` on `feat/<change>`, push it only when `push` is `allow`, open no PR, then step 7 of [Run](#run). The branch keeps the change out of the queue until the user answers on it and finishes it, or deletes it.
+For any park during a run: commit `questions.md` and `assumptions.md` on `feat/<change>`, push it only when `push` is `allow`, open no PR, release the lock with `integrate unlock <change>` when held, then step 6 of [Run](#run). The branch keeps the change out of the queue until the user answers on it and finishes it, or deletes it.
 
 ## Resume
 
 For action `resume`, with the change and branch from the claim:
 
-- The branch exists when `feat/<change>` exists locally or as `origin/feat/<change>`. Then `git switch feat/<change>`, which creates a local branch tracking the remote one when only that exists; stop the run when the switch fails. Never start a fresh branch from the default branch while either exists. Only when neither exists: `git switch <default>`, `git merge --ff-only origin/<default>` and `git switch -c feat/<change>`, then [Run](#run) from its step 2.
+- The worktree `.claude/worktrees/<change>` exists: enter it (`EnterWorktree`, or `cd`).
+- The branch exists without a worktree (`feat/<change>` locally or as `origin/feat/<change>`): `git worktree add .claude/worktrees/<change> feat/<change>` (with `--track -b feat/<change> origin/feat/<change>` instead when only the remote branch exists), enter it, and continue. Stop the run when that fails. Never start a fresh branch from the default branch while either exists.
+- Neither exists: back to step 1 of [Run](#run).
 - The change is active and parked (`node scripts/specfold.mjs status` shows `parked`): [Park](#park).
-- The change is active otherwise: [Run](#run) from step 2; `sf-apply` starts at the first open group (`node scripts/specfold.mjs status <change>`), and verify follows when every task is done.
-- The change is archived on the branch (`openspec/changes/archive/<date>-<change>/` exists): [Run](#run) from step 5 at the first step not done yet: sync and retro when `knowledge/log.md` has no `<change>: retro skipped (unattended)` entry, then Finish, skipping a push when `origin/<branch>` is up to date and a PR when `gh pr view <branch>` finds one.
+- The change is active otherwise: [Run](#run) from step 3; `sf-apply` starts at the first open group (`node scripts/specfold.mjs status <change>`), and verify follows when every task is done.
+- The change is archived on the branch (`openspec/changes/archive/<date>-<change>/` exists): [Integrate](#integrate) from step 5 at the first step not done yet: sync and retro when `knowledge/log.md` has no `<change>: retro skipped (unattended)` entry, then the push, skipping it when `origin/<branch>` is up to date and a PR when `gh pr view <branch>` finds one.
 - The change is neither active nor archived on the branch: `node scripts/specfold.mjs next --release`, report it, back to step 1 of the [Loop](#loop).
 
 ## Report
@@ -91,6 +106,6 @@ At the end, report:
 
 ## Rules
 
-- Only the main session runs this skill and spawns subagents.
+- Only the main session runs this skill and spawns subagents. Several changes at once belong to `sf-parallel`.
 - Subagents return summaries, never raw file contents.
 - Pass packets verbatim, as in `sf-apply`.

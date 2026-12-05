@@ -14,7 +14,7 @@ Use this in the main session once a change is planned: its brief is confirmed an
 
 ## The loop
 
-3. **Dispatch.** Take every open group whose `depends` are all merged. For each, run `node scripts/specfold.mjs tasks packet <change> <n>` and start an `implementer` subagent in the background with the packet as its prompt, verbatim. Never run more implementers at once than the limit from `parallel show`; at a limit of 1, run one group at a time. Never give an implementer two groups or the whole change.
+3. **Dispatch.** Take every open group whose `depends` are all merged. For each, run `node scripts/specfold.mjs tasks packet <change> <n>` and start an `implementer` subagent in the background with the packet as its prompt, verbatim. Never run more implementers at once than the limit from `parallel show`; at a limit of 1, run one group at a time. Never give an implementer two groups or the whole change. A group with `agent: main-session` is worked by you, the orchestrator, yourself with the user, never by a subagent.
 4. **Collect.** Each implementer ends with `DONE` (the branch its worktree was created on, commits, tests, assumptions), `SPLIT PROPOSAL` or `PARKED`. Read only that final message; never pull its files into your context.
 5. **Merge.** For each `DONE`, first log each of its assumptions (see [Assumptions and parked questions](#assumptions-and-parked-questions)); a branch with a refused assumption stays unmerged. Then merge its branch into the change branch with `git merge --no-ff <branch>`, run `node scripts/specfold.mjs index` and commit regenerated indexes if they changed. A conflict in `knowledge/**/index.md` is solved by regenerating; `log.md` merges by union. Any other conflict: stop and ask the user how to resolve it. When the round's branches are merged, run `node scripts/specfold.mjs wt clean --base <change branch>` to remove their worktrees. While worktrees exist under `.claude/worktrees/`, Claude Code also lists their copies of the skills; that is harmless and ends with the clean.
 6. **Split proposals.** Follow [references/packet-and-split.md](references/packet-and-split.md): hand the proposal to `spec-writer`, ask the user when it changes the change's scope, rerun `tasks check`, then dispatch the new or reshaped group. Never let an implementer widen its own scope, and never widen it for them silently. `PARKED` is handled below.
@@ -40,7 +40,7 @@ Start only when `node scripts/specfold.mjs status <change>` no longer shows the 
 ## Patterns
 
 - **One change, parallel groups** (this skill): groups own disjoint files, so their worktrees merge cleanly.
-- **Several changes at once:** `node scripts/specfold.mjs wt plan` shows which active changes may run together; start one session per change with `claude --worktree <change>` (or `node scripts/specfold.mjs wt new <change>` in other tools), each running this skill.
+- **Several changes at once:** use the `sf-parallel` skill; it runs one change runner per change, each in its own worktree, and brings them onto the default branch through the merge queue.
 - **Large mechanical changes** (renames, migrations across many files): Claude Code's `/batch`, wrapped in one change with `skip_specs: true` when no behavior changes.
 
 Agent teams stay off: they do not isolate teammates in worktrees.
@@ -55,7 +55,7 @@ omp runs the same loop with its `task` tool. `specfold agents sync` generates th
 
 ## Rules
 
-- Only the main session spawns subagents; the template's settings enforce it.
+- Only the orchestrator and change runners spawn subagents; the template's settings enforce it.
 - Subagents return summaries, never raw file contents.
 - Subagents start in the background. One that works on the change branch itself, like the knowledge curator, owns it until it reports: don't commit, merge or switch branches meanwhile.
 - Trust git, not a hand-off: when a final message is neither of the expected forms, check the branch before resuming the subagent.
