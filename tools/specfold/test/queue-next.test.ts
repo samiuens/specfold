@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { RUN_FILE, writeClaim } from "../src/queue/claim.ts";
-import { pickNext, takenBranch } from "../src/queue/next.ts";
+import { RUN_FILE, readClaim, writeClaim } from "../src/queue/claim.ts";
+import { inFlight, pickNext, takenBranch } from "../src/queue/next.ts";
 import { requireConfig } from "../src/repo.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
 import { run, tempDir } from "./helpers.ts";
@@ -157,6 +157,35 @@ describe("next: the pick", () => {
     const root = staleBReadyC();
     git(root, "branch", "plan/b");
     expect(pick(root)).toMatchObject({ action: "run", change: "c" });
+  });
+
+  // spec: specfold-queue#change-worktree-exists
+  it("skips a ready change whose worktree folder exists", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    mkdirSync(join(root, ".claude/worktrees/a"), { recursive: true });
+    expect(pick(root)).toMatchObject({ action: "run", change: "b" });
+  });
+
+  // spec: specfold-queue#only-change-in-a-worktree
+  it("gives none when the only ready change has a worktree folder", () => {
+    const root = repo((base) => ready("a", base));
+    mkdirSync(join(root, ".claude/worktrees/a"), { recursive: true });
+    expect(pick(root)).toMatchObject({
+      action: "none",
+      change: null,
+      reason: "no ready change can start: a has worktree .claude/worktrees/a",
+    });
+  });
+
+  it("names the branch, then the worktree, in inFlight", () => {
+    const root = repo(() => ({}));
+    expect(inFlight(root, "x")).toBeUndefined();
+    mkdirSync(join(root, ".claude/worktrees/x"), { recursive: true });
+    expect(inFlight(root, "x")).toBe("worktree .claude/worktrees/x");
+    git(root, "update-ref", "refs/remotes/origin/feat/x", "HEAD");
+    expect(inFlight(root, "x")).toBe("branch origin/feat/x");
+    git(root, "branch", "feat/x");
+    expect(inFlight(root, "x")).toBe("branch feat/x");
   });
 
   it("gives none with no ready changes", () => {
