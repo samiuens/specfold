@@ -239,9 +239,9 @@ scenarios: []
 agent: main-session
 ```
 
-- [ ] 16.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
+- [x] 16.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
   - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
-- [ ] 16.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
+- [x] 16.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
   - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
 
 ## 17. Recorded run: run and README
