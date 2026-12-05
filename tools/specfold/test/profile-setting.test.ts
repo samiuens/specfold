@@ -40,9 +40,12 @@ describe("profile file set", () => {
     ".agents/skills/sf-apply/references/packet-and-split.md",
     ".agents/skills/sf-sync/SKILL.md",
     ".agents/skills/sf-run/SKILL.md",
+    ".agents/skills/sf-parallel/SKILL.md",
+    ".agents/skills/sf-integrate/SKILL.md",
     ".agents/skills/sf-interview/SKILL.md",
     ".claude/agents/scout.md",
     ".claude/agents/planner.md",
+    ".claude/agents/change-runner.md",
     ".github/workflows/specfold-gate.yml",
   ];
 
@@ -51,6 +54,7 @@ describe("profile file set", () => {
   });
 
   // spec: specfold-profile#runner-skill-left-out
+  // spec: specfold-profile#parallel-skills-left-out
   it("drops the OpenSpec paths for knowledge", () => {
     expect(profileFiles(paths, "knowledge")).toEqual([
       "scripts/specfold.mjs",
