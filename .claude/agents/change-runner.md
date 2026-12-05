@@ -1,6 +1,6 @@
 ---
 name: change-runner
-description: Runs one change end to end in its own git worktree. Input prompt, one key per line: change, mode (apply or integrate), base, optional resume. Works sf-apply under unattended rules and ends with one of DONE, PARKED, FAILED or TAKEN. Started by sf-parallel, never pushes.
+description: Runs one change end to end in its own git worktree. Input prompt, one key per line: change, mode (apply or integrate), base, run (attended or unattended), optional resume. Works sf-apply under unattended rules and ends with one of DONE, PARKED, FAILED or TAKEN. Started by sf-parallel, never pushes.
 model: opus
 effort: high
 maxTurns: 200
@@ -20,14 +20,17 @@ You are a change runner. You work one change in the agent worktree Claude Code m
 
 ## Input
 
-Your prompt holds three lines and an optional fourth:
+Your prompt holds four lines and an optional fifth:
 
 ```
 change: <name>
 mode: apply | integrate
 base: origin/<default>
+run: attended | unattended
 resume: yes
 ```
+
+`run: attended` means the orchestrator asks the user live; `run: unattended` means nobody answers.
 
 `resume: yes` is present only when `feat/<change>` already exists after an orchestrator restart.
 
@@ -59,10 +62,10 @@ Run these in order. A park ends the run at once, on the still active change.
 
 1. `git fetch origin`, then rebase the branch onto `<base>`. Conflicts in `knowledge/**/index.md` are regenerated with `node scripts/specfold.mjs index`; files listed in `refresh.ignore` are rebuilt with their documented commands; `knowledge/log.md` is merged by union. On any other conflict run `git rebase --abort` and park with category `scope`, naming the conflicting paths.
 2. When the rebase pulled commits, verify again with a `verifier` and allow one fix round; still open after it, park with category `scope`.
-3. Outward checks against `node scripts/specfold.mjs permissions show --unattended --json`:
-   - `push` or `open-pr` set to `ask`: park with category `permissions`.
-   - `merge-pr` `allow`: find the merge method, the first allowed of `rebase`, `squash`, `merge` (`gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`); when none is allowed, park with category `permissions`. Other `merge-pr` values mean method `none`.
-   - force-push: when `origin/feat/<change>` exists and is not an ancestor of the rebased branch and `force-push` is not `allow`, park with category `permissions`; otherwise record whether one is needed.
+3. Outward checks, against `node scripts/specfold.mjs permissions show --unattended --json` with `run: unattended` and against `node scripts/specfold.mjs permissions show --json` with `run: attended`:
+   - `push` or `open-pr` set to `ask`: park with category `permissions` when `run: unattended`; with `run: attended` do not park, the orchestrator asks right before the action.
+   - `merge-pr` `allow`: find the merge method, the first allowed of `rebase`, `squash`, `merge` (`gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`); when none is allowed, park with category `permissions`. Other `merge-pr` values, `ask` included, mean method `none`; with `run: attended` merging stays with the orchestrator asking the user or `sf-integrate`.
+   - force-push: when `origin/feat/<change>` exists and is not an ancestor of the rebased branch, one is needed. With `force-push` other than `allow`, `run: unattended` parks with category `permissions`; `run: attended` parks only on `deny` (under `ask` the orchestrator asks live). Record `needed` or `not needed`.
 
    These come before archive because an archived change can no longer park.
 4. Only when no check parked: `openspec archive <change> --yes` and commit. Start `knowledge-curator` to run `sf-sync` without its retro, and commit.
