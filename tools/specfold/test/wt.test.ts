@@ -137,6 +137,18 @@ describe("specfold wt", () => {
     expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
   });
 
+  // spec: specfold-wt#claim-written-into-the-worktree
+  it("writes the claim into the new worktree and none into the main checkout", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    expect((await run(["wt", "new", "add-export"], root)).code).toBe(0);
+    const claim = JSON.parse(
+      readFileSync(join(root, ".claude/worktrees/add-export/.specfold/run.json"), "utf8"),
+    );
+    expect(claim).toMatchObject({ change: "add-export", branch: "feat/add-export" });
+    expect(claim.started_at).toMatch(/^\d{4}-\d{2}-\d{2}T[\d:]+[+-]\d{2}:\d{2}$/);
+    expect(existsSync(join(root, ".specfold/run.json"))).toBe(false);
+  });
+
   // spec: specfold-wt#npm-worktree
   it("installs with npm ci from the shared cache and records the index", async () => {
     const root = gateRepo({

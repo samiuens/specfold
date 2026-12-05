@@ -7,6 +7,8 @@ import { globToRegExp } from "../glob.ts";
 import { localBase } from "../hooks/base.ts";
 import { writeIfChanged } from "../hooks/install.ts";
 import { defaultBranch } from "../migrate/repo.ts";
+import { isoWithOffset } from "../new/command.ts";
+import { writeClaim } from "../queue/claim.ts";
 import { takenBranch } from "../queue/next.ts";
 
 export const WORKTREES = ".claude/worktrees";
@@ -131,6 +133,7 @@ export function newWorktree(root: string, change: string, log: (text: string) =>
   const rel = posix(relative(main, path));
   if (existsSync(path)) return { lines: [`${rel} already exists`], ok: false };
   git(root, ["worktree", "add", "--quiet", "--no-track", "-b", branch, path, start]);
+  writeClaim(path, { change, branch, started_at: isoWithOffset(new Date()) });
   const lines = [`created ${rel} on branch ${branch}`];
   for (const entry of copyIncluded(main, path)) lines.push(`copied ${entry}`);
   lines.push(...setupWorktree(path, log).lines);
