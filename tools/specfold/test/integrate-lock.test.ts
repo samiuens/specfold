@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lockPath, readLock, releaseLock, takeLock } from "../src/integrate/lock.ts";
-import { tempDir } from "./helpers.ts";
+import { run, tempDir } from "./helpers.ts";
 
 const HOUR = 60 * 60 * 1000;
 const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
@@ -155,5 +155,99 @@ describe("integrate lock file", () => {
   it("has nothing to remove without a lock", () => {
     const root = repo();
     expect(releaseLock(lockPath(root), "a", false)).toEqual({ ok: true, removed: false, lock: null });
+  });
+});
+
+/** A Specfold repository with `origin/main` and a finished change `a` on `feat/a`. */
+function candidateRepo() {
+  const root = tempDir();
+  const g = (...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@e.c", ...args], { cwd: root });
+  g("init", "-q", "-b", "main");
+  writeFileSync(join(root, "specfold.yaml"), "types: [Decision]\n");
+  g("add", "-A");
+  g("commit", "-q", "-m", "base");
+  g("update-ref", "refs/remotes/origin/main", "main");
+  g("checkout", "-q", "-b", "feat/a");
+  mkdirSync(join(root, "openspec/changes/a"), { recursive: true });
+  writeFileSync(join(root, "openspec/changes/a/tasks.md"), "# Tasks\n\n## 1. W\n\n- [x] 1.1 Done\n");
+  g("add", "-A");
+  g("commit", "-q", "-m", "finish");
+  g("checkout", "-q", "main");
+  return root;
+}
+
+describe("specfold integrate lock and unlock", () => {
+  // spec: specfold-integrate#unlock-with-change-and-stale
+  it("refuses unlock <change> with --stale and removes nothing", async () => {
+    const root = candidateRepo();
+    held(root, "a", 7);
+    const result = await run(["integrate", "unlock", "a", "--stale"], root);
+    expect(result.code).toBe(2);
+    expect(existsSync(lockPath(root))).toBe(true);
+  });
+
+  // spec: specfold-integrate#unlock-without-argument
+  it("refuses unlock without a change or --stale", async () => {
+    const root = candidateRepo();
+    held(root, "a", 1);
+    const before = readFileSync(lockPath(root), "utf8");
+    const result = await run(["integrate", "unlock"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("unlock <change>");
+    expect(result.stderr).toContain("unlock --stale");
+    expect(readFileSync(lockPath(root), "utf8")).toBe(before);
+  });
+
+  // spec: specfold-integrate#lock-for-a-non-candidate
+  it("refuses a lock for a change that is not in the queue", async () => {
+    const root = candidateRepo();
+    const result = await run(["integrate", "lock", "x"], root);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("'x'");
+    expect(result.stderr).toContain("specfold integrate list");
+    expect(existsSync(lockPath(root))).toBe(false);
+  });
+
+  // spec: specfold-integrate#lock-taken-as-json
+  it("takes the lock for a candidate and prints it as JSON", async () => {
+    const root = candidateRepo();
+    const data = JSON.parse((await run(["integrate", "lock", "a", "--json"], root)).stdout);
+    expect(data).toMatchObject({ ok: true, lock: { change: "a", stale: false, malformed: false } });
+    expect(JSON.parse(readFileSync(lockPath(root), "utf8")).change).toBe("a");
+  });
+
+  // spec: specfold-integrate#lock-held-as-json
+  it("prints a held lock as JSON with exit 1", async () => {
+    const root = candidateRepo();
+    held(root, "a", 1);
+    const result = await run(["integrate", "lock", "b", "--json"], root);
+    expect(result.code).toBe(1);
+    const data = JSON.parse(result.stdout);
+    expect(data.ok).toBe(false);
+    expect(data.error).toContain("'a'");
+    expect(data.lock).toMatchObject({ change: "a", stale: false, malformed: false });
+  });
+
+  // spec: specfold-integrate#unlock-as-json
+  it("prints the removed lock as JSON", async () => {
+    const root = candidateRepo();
+    held(root, "a", 1);
+    const data = JSON.parse((await run(["integrate", "unlock", "a", "--json"], root)).stdout);
+    expect(data).toMatchObject({ ok: true, removed: true, lock: { change: "a" } });
+  });
+
+  // spec: specfold-integrate#nothing-to-unlock-as-json
+  it("prints nothing to unlock as JSON", async () => {
+    const root = candidateRepo();
+    const result = await run(["integrate", "unlock", "--stale", "--json"], root);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ ok: true, removed: false, lock: null });
+  });
+
+  // spec: specfold-integrate#no-lock-to-remove
+  it("says there is no lock to remove", async () => {
+    const result = await run(["integrate", "unlock", "a"], candidateRepo());
+    expect(result).toEqual({ code: 0, stdout: "no lock to remove\n", stderr: "" });
   });
 });
