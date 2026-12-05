@@ -139,3 +139,107 @@ describe("integrate queue order", () => {
     expect(names(root)).toEqual(["a", "b"]);
   });
 });
+
+const question = (answer: string) =>
+  `# Questions\n\n## Q1\n\n\`\`\`yaml\ncategory: scope\nquestion: Which?\noptions: [x, y]\nrecommendation: x\nowner: user\ntask: "1.1"\nasked_at: 2026-12-05T10:00:00Z\nanswer: ${answer}\nanswered_at: ${answer === "null" ? "null" : "2026-12-05T11:00:00Z"}\n\`\`\`\n`;
+
+/** Archives the change on its branch with a later commit, then returns to `main`. */
+function archiveOnBranch(root: string, change: string, extra: Record<string, string> = {}) {
+  git(root, ["checkout", "-q", `feat/${change}`]);
+  mkdirSync(join(root, "openspec/changes/archive"), { recursive: true });
+  git(root, ["mv", `openspec/changes/${change}`, `openspec/changes/archive/2026-12-05-${change}`]);
+  put(root, extra);
+  git(root, ["add", "-A"]);
+  git(root, ["commit", "-q", "-m", "archive"], "2026-04-01T00:00:00Z");
+  git(root, ["checkout", "-q", "main"]);
+}
+
+describe("integrate queue states", () => {
+  // spec: specfold-integrate#waits-for-a-dependency
+  it("waits for a dependency that is not archived on the base", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z", { deps: ["b"] });
+    finish(root, "b", "2026-03-01T00:00:00Z");
+    expect(queue(root)).toEqual(["b:ready:ready to integrate", "a:waits:waits for b"]);
+  });
+
+  // spec: specfold-integrate#waits-for-a-change-that-is-not-a-candidate
+  it("waits for a dependency that is no candidate", () => {
+    const root = repo();
+    commit(root, { "openspec/changes/b/tasks.md": OPEN }, "2026-01-02T00:00:00Z");
+    git(root, ["update-ref", "refs/remotes/origin/main", "main"]);
+    finish(root, "a", "2026-02-01T00:00:00Z", { deps: ["b"] });
+    expect(queue(root)).toEqual(["a:waits:waits for b"]);
+  });
+
+  // spec: specfold-integrate#ready-to-integrate
+  it("marks an active finished change ready", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z");
+    expect(queue(root)).toEqual(["a:ready:ready to integrate"]);
+  });
+
+  // spec: specfold-integrate#integrated
+  it("marks an archived change that contains the base as integrated", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z");
+    archiveOnBranch(root, "a");
+    expect(readQueue(root, "origin/main")).toMatchObject([{ change: "a", state: "integrated" }]);
+  });
+
+  // spec: specfold-integrate#integrated-branch-falls-behind
+  it("marks an archived change ready again when the base moved on", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z");
+    archiveOnBranch(root, "a");
+    commit(root, { "later.txt": "x\n" }, "2026-05-01T00:00:00Z");
+    git(root, ["update-ref", "refs/remotes/origin/main", "main"]);
+    expect(readQueue(root, "origin/main")).toMatchObject([{ change: "a", state: "ready" }]);
+  });
+
+  // spec: specfold-integrate#blocked-by-a-parked-question
+  it("blocks a change with an open question", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z", {
+      extra: { "openspec/changes/a/questions.md": question("null") },
+    });
+    expect(queue(root)).toEqual(["a:blocked:blocked: 1 open question"]);
+  });
+
+  // spec: specfold-integrate#blocked-by-a-malformed-questions-file
+  it("blocks a change with a malformed questions file", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z", {
+      extra: { "openspec/changes/a/questions.md": "not a questions file\n" },
+    });
+    expect(queue(root)).toEqual(["a:blocked:blocked: malformed questions.md"]);
+  });
+
+  // spec: specfold-integrate#questions-of-an-archived-change
+  it("reads the questions of an archived change from its archive folder", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z");
+    archiveOnBranch(root, "a", {
+      "openspec/changes/archive/2026-12-05-a/questions.md": question("null"),
+    });
+    expect(queue(root)).toEqual(["a:blocked:blocked: 1 open question"]);
+  });
+
+  // spec: specfold-integrate#dependency-cycle
+  it("blocks every change of a dependency cycle and names the cycle", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z", { deps: ["b"] });
+    finish(root, "b", "2026-03-01T00:00:00Z", { deps: ["a"] });
+    expect(queue(root)).toEqual([
+      "a:blocked:blocked: dependency cycle a -> b -> a",
+      "b:blocked:blocked: dependency cycle a -> b -> a",
+    ]);
+  });
+
+  // spec: specfold-integrate#several-dependencies-waited-for
+  it("names every dependency it waits for", () => {
+    const root = repo();
+    finish(root, "a", "2026-02-01T00:00:00Z", { deps: ["b", "c"] });
+    expect(queue(root)).toEqual(["a:waits:waits for b, c"]);
+  });
+});
