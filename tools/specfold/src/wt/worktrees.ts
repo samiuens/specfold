@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { EnvError } from "../errors.ts";
 import { git, gitSucceeds } from "../git.ts";
 import { globToRegExp } from "../glob.ts";
@@ -37,6 +37,11 @@ const LOCKFILES: [string, string[]][] = [
 
 const posix = (p: string) => p.split(sep).join("/");
 const same = (a: string, b: string) => realpathSync(a) === realpathSync(b);
+
+/** The main checkout: the parent of the absolute git common dir; worktrees of changes live in its `.claude/worktrees/` (Q43). */
+export function mainCheckout(root: string): string {
+  return dirname(git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim());
+}
 
 /** Every worktree of the repository, the main checkout first, from `git worktree list --porcelain`. */
 export function listWorktrees(cwd: string): Worktree[] {
@@ -117,7 +122,7 @@ function listTree(root: string, ref: string, dir: string): string[] {
 
 /** A worktree for a change in the main checkout, on a new branch `feat/<change>` from the default branch, with its claim, included files and setup. */
 export function newWorktree(root: string, change: string, log: (text: string) => void): Outcome {
-  const main = root;
+  const main = mainCheckout(root);
   const branch = `feat/${change}`;
   const start = localBase(root);
   if (start === undefined)
@@ -163,7 +168,8 @@ function notMerged(root: string, base: string, branch: string): string | undefin
 export function cleanWorktrees(root: string, ref?: string): Outcome {
   if (ref !== undefined && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
-  const folder = join(root, WORKTREES);
+  const main = mainCheckout(root);
+  const folder = join(main, WORKTREES);
   /** A folder directly inside `.claude/worktrees/`. */
   const isCandidate = (w: Worktree) => {
     if (!existsSync(folder) || !existsSync(w.path)) return false;
@@ -175,7 +181,7 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
   const lines: string[] = [];
   let ok = true;
   for (const w of candidates) {
-    const rel = posix(relative(realpathSync(root), realpathSync(w.path)));
+    const rel = posix(relative(realpathSync(main), realpathSync(w.path)));
     const reason = w.locked
       ? "locked, probably by a running agent"
       : w.branch === undefined

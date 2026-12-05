@@ -4,7 +4,7 @@ import { plural } from "../findings.ts";
 import { readLimit, readMaxChanges, slots, TOOL_DEFAULT } from "../parallel/limit.ts";
 import { requireConfig } from "../repo.ts";
 import { planBatches, planReady } from "./plan.ts";
-import { cleanWorktrees, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
+import { cleanWorktrees, mainCheckout, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
 
 const SUBCOMMANDS = ["plan", "new", "setup", "clean"];
 
@@ -40,7 +40,7 @@ register({
       const { slots: count } = slots(limit, maxChanges);
       const size = Math.max(1, count);
       const { conflicts, batches, skipped } = values.ready
-        ? planReady(config, io.cwd, size, root)
+        ? planReady(config, io.cwd, size, mainCheckout(root))
         : { ...planBatches(root, size), skipped: [] };
       const changes = batches.reduce((n, b) => n + b.length, 0);
       print(

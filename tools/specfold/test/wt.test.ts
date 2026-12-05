@@ -160,6 +160,25 @@ describe("specfold wt", () => {
     expect(existsSync(join(root, ".specfold/run.json"))).toBe(false);
   });
 
+  // spec: specfold-wt#wt-new-inside-a-linked-worktree
+  it("creates the worktree in the main checkout when run inside a linked one", async () => {
+    const root = originRepo({
+      "openspec/changes/add-export/tasks.md": tasks,
+      "openspec/changes/add-import/tasks.md": tasks,
+    });
+    await run(["wt", "new", "add-export"], root);
+    const linked = join(root, ".claude/worktrees/add-export");
+    const result = await run(["wt", "new", "add-import"], linked);
+    expect(result.code).toBe(0);
+    expect(git(join(root, ".claude/worktrees/add-import"), "branch", "--show-current").trim()).toBe(
+      "feat/add-import",
+    );
+    expect(existsSync(join(linked, ".claude/worktrees"))).toBe(false);
+    // clean from the linked worktree sees the main checkout's worktrees
+    const clean = await run(["wt", "clean"], linked);
+    expect(clean.stdout).toContain("kept .claude/worktrees/add-import: ");
+  });
+
   // spec: specfold-wt#npm-worktree
   it("installs with npm ci from the shared cache and records the index", async () => {
     const root = gateRepo({
