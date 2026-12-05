@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { RUN_FILE, writeClaim } from "../src/queue/claim.ts";
-import { pickNext, takenBranch } from "../src/queue/next.ts";
+import { RUN_FILE, readClaim, writeClaim } from "../src/queue/claim.ts";
+import { inFlight, pickNext, takenBranch } from "../src/queue/next.ts";
 import { requireConfig } from "../src/repo.ts";
 import { commit, gateRepo, git, linkOpenspec, readyChange } from "./gate-helpers.ts";
 import { run, tempDir } from "./helpers.ts";
@@ -157,6 +157,72 @@ describe("next: the pick", () => {
     const root = staleBReadyC();
     git(root, "branch", "plan/b");
     expect(pick(root)).toMatchObject({ action: "run", change: "c" });
+  });
+
+  // spec: specfold-queue#change-worktree-exists
+  it("skips a ready change whose worktree folder exists", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    mkdirSync(join(root, ".claude/worktrees/a"), { recursive: true });
+    expect(pick(root)).toMatchObject({ action: "run", change: "b" });
+  });
+
+  // spec: specfold-queue#only-change-in-a-worktree
+  it("gives none when the only ready change has a worktree folder", () => {
+    const root = repo((base) => ready("a", base));
+    mkdirSync(join(root, ".claude/worktrees/a"), { recursive: true });
+    expect(pick(root)).toMatchObject({
+      action: "none",
+      change: null,
+      reason: "no ready change can start: a has worktree .claude/worktrees/a",
+    });
+  });
+
+  it("names the branch, then the worktree, in inFlight", () => {
+    const root = repo(() => ({}));
+    expect(inFlight(root, "x")).toBeUndefined();
+    mkdirSync(join(root, ".claude/worktrees/x"), { recursive: true });
+    expect(inFlight(root, "x")).toBe("worktree .claude/worktrees/x");
+    git(root, "update-ref", "refs/remotes/origin/feat/x", "HEAD");
+    expect(inFlight(root, "x")).toBe("branch origin/feat/x");
+    git(root, "branch", "feat/x");
+    expect(inFlight(root, "x")).toBe("branch feat/x");
+  });
+
+  /** A linked worktree `.claude/worktrees/<name>` of `root` on a new branch. */
+  function linked(root: string, name: string): string {
+    const dir = join(root, ".claude/worktrees", name);
+    git(root, "worktree", "add", "-q", "-b", `wt/${name}`, dir, "HEAD");
+    return dir;
+  }
+
+  // spec: specfold-queue#claim-in-a-change-worktree
+  it("resumes the claim written into a linked worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    const dir = linked(root, "a");
+    writeClaim(dir, CLAIM);
+    expect(pickNext(requireConfig(dir), dir, readClaim(dir))).toMatchObject({
+      action: "resume",
+      change: "a",
+    });
+  });
+
+  // spec: specfold-queue#main-checkout-holds-no-claim
+  it("runs b in the main checkout while a's claim lives in its worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    writeClaim(linked(root, "a"), CLAIM);
+    expect(readClaim(root)).toBeUndefined();
+    expect(pickNext(requireConfig(root), root, readClaim(root))).toMatchObject({
+      action: "run",
+      change: "b",
+    });
+  });
+
+  // spec: specfold-queue#next-inside-a-linked-worktree
+  it("finds the main checkout's worktrees from inside a linked worktree", () => {
+    const root = repo((base) => ({ ...ready("a", base), ...ready("b", base) }));
+    linked(root, "a");
+    const x = linked(root, "x");
+    expect(pickNext(requireConfig(x), x, readClaim(x))).toMatchObject({ action: "run", change: "b" });
   });
 
   it("gives none with no ready changes", () => {
