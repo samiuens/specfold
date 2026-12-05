@@ -186,4 +186,63 @@ describe("hook: Claude Code", () => {
     );
     expect(result.stderr).not.toContain("not blocking");
   });
+
+  /** A repository with a linked worktree `.claude/worktrees/add-export/` on its own branch. */
+  const withWorktree = () => {
+    const root = gateRepo();
+    const dir = join(root, ".claude/worktrees/add-export");
+    git(root, "worktree", "add", "-q", "-b", "feat/add-export", dir);
+    return { root, dir };
+  };
+  const openspecStub = (root: string) => {
+    write(root, "node_modules/.bin/openspec", "#!/bin/sh\necho '{\"itemFindings\": []}'\n");
+    chmodSync(join(root, "node_modules/.bin/openspec"), 0o755);
+  };
+
+  // spec: specfold-hooks#posttooluse-in-an-entered-worktree
+  it("checks the file of the worktree named by the event's cwd", async () => {
+    const { root, dir } = withWorktree();
+    write(root, "knowledge/decisions/x.md", concept("Decision", "ok"));
+    write(dir, "knowledge/decisions/x.md", "---\ntitle: X\n---\n");
+    const result = await run(
+      ["hook", "claude-post-tool-use"],
+      root,
+      event(dir, "Write", "knowledge/decisions/x.md"),
+    );
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("knowledge/decisions/x.md:1 OKF-2 frontmatter has no non-empty 'type'");
+  });
+
+  // spec: specfold-hooks#stop-in-an-entered-worktree
+  it("runs the stop gate in the worktree named by the event's cwd", async () => {
+    const { root, dir } = withWorktree();
+    openspecStub(dir);
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
+    const files = demoChange();
+    files["openspec/changes/demo/brief.md"] = (files["openspec/changes/demo/brief.md"] as string).replace(
+      "confirmed_by: human:samiuens",
+      "confirmed_by:",
+    );
+    for (const [rel, content] of Object.entries(files)) write(dir, rel, content);
+    writeIndexes(dir);
+    const stdin = JSON.stringify({ hook_event_name: "Stop", cwd: dir });
+    const result = await run(["hook", "claude-stop"], root, stdin);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("block G13 openspec/changes/demo/brief.md");
+  });
+
+  // spec: specfold-hooks#no-cwd-falls-back
+  it("checks the current folder's repository when the event has no cwd", async () => {
+    const { root, dir } = withWorktree();
+    write(root, "knowledge/decisions/x.md", "---\ntitle: X\n---\n");
+    write(dir, "knowledge/decisions/x.md", concept("Decision", "ok"));
+    const stdin = JSON.stringify({
+      hook_event_name: "PostToolUse",
+      tool_name: "Write",
+      tool_input: { file_path: join(root, "knowledge/decisions/x.md") },
+    });
+    const result = await run(["hook", "claude-post-tool-use"], root, stdin);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("knowledge/decisions/x.md:1 OKF-2 frontmatter has no non-empty 'type'");
+  });
 });

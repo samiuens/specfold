@@ -16,11 +16,21 @@ import { isConcept } from "../validate/okf.ts";
 import { localBase } from "./base.ts";
 import { noPush, postToolUse, sessionStartWithReminder, stop } from "./claude.ts";
 
+/** The JSON event Claude Code sends a `claude-*` hook on stdin. */
+export interface HookEvent {
+  cwd?: unknown;
+  tool_name?: unknown;
+  tool_input?: { file_path?: unknown; command?: unknown };
+  [key: string]: unknown;
+}
+
 export interface HookContext {
   config: Config;
   io: Io;
   /** The arguments git passed to the hook. */
   args: string[];
+  /** The parsed stdin event of a `claude-*` hook; undefined for git hooks or an unreadable event. */
+  event?: HookEvent | undefined;
 }
 
 type OwnHook = (ctx: HookContext) => number | Promise<number>;
