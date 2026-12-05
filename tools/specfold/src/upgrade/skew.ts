@@ -19,6 +19,7 @@ const WRITES: Record<string, (positionals: string[], values: Values) => boolean>
   graphify: (p) => p[0] === "setup",
   hooks: (p) => p[0] === "install",
   index: (_p, v) => v.check !== true,
+  integrate: (p) => p[0] === "lock" || p[0] === "unlock",
   init: (_p, v) => v["dry-run"] !== true,
   log: (p) => p[0] === "add",
   migrate: (p) => p[0] !== undefined && p[0] !== "status",

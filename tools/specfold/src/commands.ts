@@ -11,6 +11,7 @@ import "./drift/command.ts";
 import "./graphify/command.ts";
 import "./gate/command.ts";
 import "./hooks/command.ts";
+import "./integrate/command.ts";
 import "./indexes/command.ts";
 import "./init/command.ts";
 import "./log/command.ts";
