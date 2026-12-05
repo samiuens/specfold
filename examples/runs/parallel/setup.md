@@ -50,3 +50,19 @@ wt plan: 2 active changes in 1 batch, 2 slots (parallel.max_changes 2, subagent 
 - **The plan critic found two packet gaps:** a task packet names neither the change's `x-depends-on` (an implementer of `add-tag-filter` would not know that `src/tags.js` must exist) nor the ops of `knowledge.md` (the knowledge group's task only says "listed in `knowledge.md`"). The demo works around both in the task text.
 - **The sample app held an old, unfinished `add-priorities` folder** (a `priority` field on the item); the spec writer replaced it to match the approved brief.
 - **This session could not drive the run.** It was started with spawn depth 1 (the kit's settings before this change), and Claude Code reads the setting at session start, so the run needs a new session in the copy.
+
+## First attempt (stopped, 2026-12-05)
+
+The first `/sf-parallel` session in the copy (started from Orca, with the payload before Q60) stopped before any work. The orchestrator created both worktrees with `wt new`, `add-priorities` and `add-tags` on their `feat/` branches at `97fd55e`, and started two change runners. Each one's first `EnterWorktree(path: .claude/worktrees/<change>)` was refused: "the current working directory … is the repository root, not an isolated worktree — switching is only available to sessions whose working directory is inside a worktree of this repository". Both ended `TAKEN` without changing anything. `add-tag-filter` never started. The orchestrator kept both worktrees as the skill says, `integrate list` printed `no changes to integrate` / `lock: free`, and no question was parked.
+
+A probe from the kit session showed the other path is closed too: a subagent with `isolation: worktree` may not switch into a different worktree either ("would not give this agent write access there"). The earlier hook probe had passed only because its target sat inside the probing session's own worktree. So Q4 cannot work for subagents. Q60 to Q65 replace it: the change runner gets `isolation: worktree` and claims the worktree Claude Code makes for it with `specfold wt claim <change>` (`--resume` after a restart). `wt new` stays for the fallback flow.
+
+**Reset for the second attempt (task 19.3):**
+- Removed both worktrees and the branches `feat/add-priorities` and `feat/add-tags`.
+- Copied the new payload (bundle, skills, `change-runner`) into the copy, ran `agents sync`, ignored `.direnv/`, and committed and pushed `59fc7e6` (`--no-verify`, as above).
+- Smoke-tested `wt claim` by hand in two worktrees named like Claude Code's (`.claude/worktrees/agent-test` and `agent-two` on `worktree-agent-*`):
+  - the first claimed `feat/add-tags` at `origin/main` and wrote `.specfold/run.json`;
+  - in the main checkout, `wt claim` refused, and the second claim was refused because `feat/add-tags` already existed (exit 1 each);
+  - after the first worktree was removed, `wt claim add-tags --resume` switched the second to `feat/add-tags` and deleted its empty `worktree-agent-two` branch.
+
+  Both test worktrees and the branch were removed again, so `git worktree list` shows only the main checkout.
