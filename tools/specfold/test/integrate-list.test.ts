@@ -34,7 +34,12 @@ function commit(root: string, files: Record<string, string>, date?: string, mess
 function repo() {
   const root = tempDir();
   git(root, ["init", "-q", "-b", "main"]);
-  commit(root, { "specfold.yaml": "types: [Decision]\n", "README.md": "x\n" }, "2026-01-01T00:00:00Z", "base");
+  commit(
+    root,
+    { "specfold.yaml": "types: [Decision]\n", "README.md": "x\n" },
+    "2026-01-01T00:00:00Z",
+    "base",
+  );
   git(root, ["update-ref", "refs/remotes/origin/main", "main"]);
   return root;
 }

@@ -46,9 +46,13 @@ describe("integrate lock file", () => {
   // spec: specfold-integrate#lock-shared-by-worktrees
   it("shares the lock between worktrees", () => {
     const root = repo();
-    execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@e.c", "commit", "-q", "--allow-empty", "-m", "x"], {
-      cwd: root,
-    });
+    execFileSync(
+      "git",
+      ["-c", "user.name=T", "-c", "user.email=t@e.c", "commit", "-q", "--allow-empty", "-m", "x"],
+      {
+        cwd: root,
+      },
+    );
     execFileSync("git", ["worktree", "add", "-q", "-b", "other", join(root, "wt")], { cwd: root });
     expect(takeLock(lockPath(root), "a").ok).toBe(true);
     expect(lockPath(join(root, "wt"))).toBe(lockPath(root));
