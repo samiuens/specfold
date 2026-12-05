@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -83,5 +84,50 @@ describe("specfold tasks packet", () => {
       (await run(["tasks", "packet", "add-guest-checkout", "1", "--json"], repo())).stdout,
     );
     expect(data).toMatchObject({ ok: true, group: 1, files: ["src/order/**"], depends: [], scenarios: [] });
+  });
+
+  const git = (root: string, ...args: string[]) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const gitRepo = (branch: string) => {
+    const root = repo();
+    git(root, "init", "-q", "-b", branch);
+    git(root, "add", "-A");
+    git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init");
+    return root;
+  };
+
+  // spec: specfold-tasks#packet-names-the-change-branch
+  // spec: specfold-tasks#base-in-packet-json
+  it("names the change branch as base and adds the base-check rule", async () => {
+    const root = gitRepo("feat/add-guest-checkout");
+    const out = (await run(["tasks", "packet", "add-guest-checkout", "2"], root)).stdout;
+    expect(out).toContain("## Base\n\n`feat/add-guest-checkout`\n");
+    expect(out).toContain("git merge-base --is-ancestor feat/add-guest-checkout HEAD");
+    expect(out).toContain("git reset --hard feat/add-guest-checkout");
+    const data = JSON.parse(
+      (await run(["tasks", "packet", "add-guest-checkout", "2", "--json"], root)).stdout,
+    );
+    expect(data.base).toBe("feat/add-guest-checkout");
+  });
+
+  // spec: specfold-tasks#detached-head
+  it("names HEAD's full commit id when HEAD is detached", async () => {
+    const root = gitRepo("main");
+    const id = git(root, "rev-parse", "HEAD");
+    git(root, "checkout", "-q", "--detach");
+    const out = (await run(["tasks", "packet", "add-guest-checkout", "2"], root)).stdout;
+    expect(out).toContain(`## Base\n\n\`${id}\`\n`);
+  });
+
+  // spec: specfold-tasks#outside-git-names-no-base
+  it("names no base outside git", async () => {
+    const root = repo();
+    const data = JSON.parse(
+      (await run(["tasks", "packet", "add-guest-checkout", "2", "--json"], root)).stdout,
+    );
+    expect(data.base).toBeNull();
+    const out = (await run(["tasks", "packet", "add-guest-checkout", "2"], root)).stdout;
+    expect(out).not.toContain("## Base");
+    expect(out).not.toContain("merge-base");
   });
 });
