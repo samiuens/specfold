@@ -146,7 +146,20 @@ const unmerged = (root: string, base: string, branch: string) =>
     .split("\n")
     .filter((l) => l.startsWith("+")).length;
 
-/** Removes clean worktrees under `.claude/worktrees/` merged into `ref` (default branch by default) and lists the others. */
+/** True when `base`'s tree holds `openspec/changes/archive/<date>-<change>/`: a squash-merged change branch. */
+function archivedOn(root: string, base: string, change: string): boolean {
+  const name = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+  return listTree(root, base, "openspec/changes/archive").some((n) => name.test(n));
+}
+
+/** Why `branch` is not merged into `base`, or undefined when it is; a `feat/<change>` branch also counts once archived there. */
+function notMerged(root: string, base: string, branch: string): string | undefined {
+  if (unmerged(root, base, branch) === 0) return undefined;
+  if (branch.startsWith("feat/") && archivedOn(root, base, branch.slice("feat/".length))) return undefined;
+  return `not merged into ${base}`;
+}
+
+/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (default branch by default) and lists the others. */
 export function cleanWorktrees(root: string, ref?: string): Outcome {
   if (ref !== undefined && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
@@ -158,7 +171,6 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
     return rel !== "" && !rel.startsWith("..") && !rel.includes(sep);
   };
   const candidates = listWorktrees(root).filter(isCandidate);
-  if (candidates.length === 0) return { lines: [`no worktrees under ${WORKTREES}/`], ok: true };
   const base = ref ?? defaultBranch(root, undefined);
   const lines: string[] = [];
   let ok = true;
@@ -170,9 +182,7 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
         ? "no branch"
         : git(w.path, ["status", "--porcelain"]).trim() !== ""
           ? "uncommitted changes"
-          : unmerged(root, base, w.branch) > 0
-            ? `not merged into ${base}`
-            : undefined;
+          : notMerged(root, base, w.branch);
     if (reason) {
       lines.push(`kept ${rel}: ${reason}`);
       ok = false;
@@ -182,5 +192,20 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
     git(root, ["branch", "-D", w.branch as string]);
     lines.push(`removed ${rel} and branch ${w.branch}`);
   }
+  const checkedOut = new Set(listWorktrees(root).map((w) => w.branch));
+  const tasks = git(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads/omp/task/"])
+    .split("\n")
+    .filter(Boolean);
+  for (const branch of tasks) {
+    const reason = checkedOut.has(branch) ? "checked out" : notMerged(root, base, branch);
+    if (reason) {
+      lines.push(`kept ${branch}: ${reason}`);
+      ok = false;
+      continue;
+    }
+    git(root, ["branch", "-D", branch]);
+    lines.push(`removed branch ${branch}`);
+  }
+  if (lines.length === 0) lines.push(`no worktrees under ${WORKTREES}/`);
   return { lines, ok };
 }
