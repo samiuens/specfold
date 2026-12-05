@@ -223,7 +223,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 10.1 Add `"knowledge/index.md"` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`, with a short comment that the upgrade's own `specfold index` follow-up rewrites it (brief Q26)
+- [x] 10.1 Add `"knowledge/index.md"` to `OTHER_FILES` in `tools/specfold/upgrade-fixtures.mjs`, with a short comment that the upgrade's own `specfold index` follow-up rewrites it (brief Q26)
   - Done when: `node tools/specfold/upgrade-fixtures.mjs` exits 0
 - [ ] 10.2 Reword `upgrade/notes/0.9.0.md` (brief Q26): the upgrade moves the root index to OKF v0.3; run `specfold validate`; expect new `unverified` flags, which only a current `human:` verification clears; drop the step that runs `specfold index`
   - Done when: `node tools/specfold/release.mjs notes 0.9.0` prints the points and no longer says to run `specfold index`

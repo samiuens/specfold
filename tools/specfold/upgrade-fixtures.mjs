@@ -27,6 +27,8 @@ const OTHER_FILES = [
   ".claude/settings.unattended.json",
   "openspec/config.yaml",
   "specfold.yaml",
+  // the upgrade's own `specfold index` follow-up rewrites the root index
+  "knowledge/index.md",
 ];
 const OTHER_PREFIXES = [".specfold/", ".claude/skills/", ".claude/commands/", ".agents/skills/openspec-"];
 
