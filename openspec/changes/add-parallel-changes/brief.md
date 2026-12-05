@@ -64,6 +64,7 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q56 | Does a worktree kept only by the Q55 guard make `wt clean` exit 1? | No: it is still listed with its reason, but `wt clean` exits 0 when the guard alone keeps worktrees; other kept worktrees and branches still make it exit 1 | user |
 | Q57 | Messages of `wt new`, `wt clean` and `wt plan --ready` that the specs left open? | As group 3 wrote them, in the existing `wt` style (asked live during apply) | user |
 | Q58 | Which base does `wt clean` use without `--base`? | `origin/HEAD`, else `origin/main`, as `wt new` resolves it, falling back to the local default branch when neither exists (asked live during apply) | user |
+| Q59 | Wording of the `wt clean` guard? | `kept <path>: branch is the base` and `kept <path>: current worktree`; the base reason wins when both apply (confirmed during apply) | user |
 
 ## Out of scope
 
