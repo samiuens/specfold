@@ -230,62 +230,106 @@ agent: implementer
 - [x] 15.2 Run `node scripts/specfold.mjs agents sync` in the kit and `cd template && node scripts/specfold.mjs agents sync` to link `sf-parallel` and `sf-integrate`, generating no `.omp/agents/change-runner.md`
   - Done when: `node scripts/specfold.mjs agents sync --check` in the kit and `cd template && node scripts/specfold.mjs agents sync --check` each exit 0, `git status --porcelain .omp/agents` prints nothing, and `node scripts/specfold.mjs parallel show` names spawn depth 2 from `.claude/settings.json`
 
-## 16. Recorded run: setup and planning
+## 16. Claim an agent worktree
 
 ```yaml
-files: [examples/runs/parallel/setup.md]
-depends: [15]
-scenarios: []
-agent: main-session
+files: [tools/specfold/src/wt/worktrees.ts, tools/specfold/src/wt/command.ts, tools/specfold/test/wt.test.ts, tools/specfold/test/wt-claim.test.ts]
+depends: [3]
+scenarios: [specfold-wt#unknown-subcommand, specfold-wt#resume-outside-claim, specfold-wt#agent-worktree-claimed, specfold-wt#claim-without-a-default-branch, specfold-wt#claim-in-the-main-checkout, specfold-wt#claim-in-a-dirty-worktree, specfold-wt#claim-of-a-change-not-on-the-default-branch, specfold-wt#claimed-branch-exists-locally, specfold-wt#claimed-branch-exists-on-origin, specfold-wt#claimed-branch-resumed, specfold-wt#empty-agent-branch-deleted-on-resume, specfold-wt#agent-branch-with-commits-kept-on-resume, specfold-wt#resumed-branch-held-by-another-worktree, specfold-wt#resume-without-the-branch]
+agent: implementer
 ```
 
-- [x] 16.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
-  - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
-- [x] 16.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
-  - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
+- [ ] 16.1 Add an exported `claimWorktree(root, change, resume, log)` to `wt/worktrees.ts` as openspec/changes/add-parallel-changes/design.md "Change runners claim their agent worktree with `wt claim` (Q60, Q61)" describes: refuse in the main checkout and in a dirty tree, check the change in the start point's tree and the taken branch as `newWorktree` does, `git branch -m feat/<change>` and `git reset --hard <start>`, or with `resume` switch to the existing local `feat/<change>` unless another worktree holds it and delete the left-behind agent branch when it has no commits beyond the start point, else keep it with a line (Q63), then write the claim, copy the included files from the main checkout and run `setupWorktree`, reusing `newWorktree`'s helpers; messages in the existing `wt` style (Q57)
+  - Done when: `npx vitest run test/wt-claim.test.ts` in `tools/specfold` covers specfold-wt#agent-worktree-claimed, specfold-wt#claim-without-a-default-branch, specfold-wt#claim-in-the-main-checkout, specfold-wt#claim-in-a-dirty-worktree, specfold-wt#claim-of-a-change-not-on-the-default-branch, specfold-wt#claimed-branch-exists-locally, specfold-wt#claimed-branch-exists-on-origin, specfold-wt#claimed-branch-resumed, specfold-wt#empty-agent-branch-deleted-on-resume, specfold-wt#agent-branch-with-commits-kept-on-resume, specfold-wt#resumed-branch-held-by-another-worktree and specfold-wt#resume-without-the-branch with linked worktrees made by `git worktree add`, and `npm run check` passes
+- [ ] 16.2 Accept `wt claim <change> [--resume]` in `wt/command.ts`: usage line, the five subcommands in the unknown-subcommand message, one change name, `--resume` only with `claim`, exit 1 on a refusal and 2 on usage or environment errors
+  - Done when: `npx vitest run test/wt.test.ts` covers specfold-wt#unknown-subcommand and specfold-wt#resume-outside-claim, and `npm test` and `npm run check` in `tools/specfold` pass
 
-## 17. Recorded run: run and README
-
-```yaml
-files: [examples/runs/parallel/README.md, examples/README.md]
-depends: [16]
-scenarios: []
-agent: main-session
-```
-
-- [ ] 17.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
-  - Done when: the copy's default branch holds the three archived changes in order, `git worktree list` shows only the main checkout, and `integrate list` prints `no changes to integrate` and `lock: free`
-- [ ] 17.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
-  - Done when: the README holds those sections and `grep -n "runs/parallel" examples/README.md` prints a line
-
-## 18. CI run
+## 17. Change runner claims its agent worktree
 
 ```yaml
-files: [.github/workflows/cli.yml]
-depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+files: [template/.claude/agents/change-runner.md, .claude/agents/change-runner.md, template/.agents/skills/sf-parallel/**, .agents/skills/sf-parallel/**, template/.agents/skills/sf-integrate/**, .agents/skills/sf-integrate/**, template/.agents/skills/sf-run/**, .agents/skills/sf-run/**, docs/workflow.md]
+depends: [10, 11, 12, 13]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 18.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
+- [ ] 17.1 Update `template/.claude/agents/change-runner.md` after openspec/changes/add-parallel-changes/design.md "Change runner contract" and "Agent layer" (Q60, Q61): `isolation: worktree`, `EnterWorktree` dropped from `tools`, the input prompt without a `worktree:` line and with the optional line `resume: yes` (Q62), a Start section whose first command is `node scripts/specfold.mjs wt claim <change>` (with `--resume` when the prompt holds `resume: yes`), `TAKEN` with `expected` and `found` when `wt claim` refuses a taken branch and `FAILED` with `step: claim` on any other refusal; copy it to the kit's `.claude/agents/`
+  - Done when: `grep -c "EnterWorktree" template/.claude/agents/change-runner.md` prints 0, `grep -n "^isolation: worktree$"` and `grep -n "wt claim <change> --resume"` on the file each print a line, `grep -c "worktree: .claude"` on it prints 0, and `diff template/.claude/agents/change-runner.md .claude/agents/change-runner.md` prints nothing
+- [ ] 17.2 Update `template/.agents/skills/sf-parallel/SKILL.md`: no `wt new` (each runner claims its own agent worktree), the runner prompt without a `worktree:` line, a `TAKEN` runner frees its slot for the next change, and the restart rule of the contract (when `feat/<change>` exists, remove the stale agent worktree holding it, found with `git worktree list`, with `git worktree remove`, never forced, then start a fresh runner with `resume: yes`, Q62; a dirty stale worktree is kept untouched and reported like `FAILED` with the dirty path, and the next change is taken, Q64); copy it to the kit's `.agents/skills/`
+  - Done when: `grep -c "wt new"` and `grep -c "worktree: .claude"` on the file each print 0, `grep -n` finds `git worktree remove` and `resume: yes`, `node scripts/check-skills.mjs template/.agents/skills .agents/skills` exits 0, the kit copy is identical (`diff -r`), and `node scripts/specfold.mjs stats` lists `skill sf-parallel` at 60 tokens or fewer
+- [ ] 17.3 Update the orchestrator flow's other mentions: `sf-integrate` rebases `feat/<change>` in the worktree that holds it (`git worktree list`, such as a runner's agent worktree), else in one made with `git worktree add .claude/worktrees/<change> feat/<change>`, never with `wt new`, which refuses an existing branch; `sf-run`'s resume enters the worktree that holds `feat/<change>`, also an agent worktree left by `sf-parallel`, while its own start keeps `wt new` and `EnterWorktree`; `docs/workflow.md` "Several changes at once" says each change runner claims its agent worktree with `specfold wt claim <change>`, and the fallback keeps `wt new`; copy the two skills to the kit
+  - Done when: `grep -c "wt new" template/.agents/skills/sf-integrate/SKILL.md` prints 0, `grep -n "git worktree list"` finds a line in `template/.agents/skills/sf-integrate/SKILL.md` and in `template/.agents/skills/sf-run/SKILL.md`, `grep -n "wt claim" docs/workflow.md` prints a line, `diff -r` of each template skill folder with its kit copy prints nothing, and `node scripts/check-skills.mjs template/.agents/skills .agents/skills` exits 0
+
+## 18. Bundle and generated files for `wt claim`
+
+```yaml
+files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, docs/commands.md, tools/specfold/test/template-manifest.test.ts]
+depends: [15, 16, 17]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 18.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`, as group 15 did
+  - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, `grep -n "wt claim" docs/commands.md` prints a line, `node scripts/specfold.mjs agents sync --check` exits 0, and `npm test` and `npm run check` in `tools/specfold` pass
+
+## 19. Recorded run: setup and planning
+
+```yaml
+files: [examples/runs/parallel/setup.md]
+depends: [18]
+scenarios: []
+agent: main-session
+```
+
+- [x] 19.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
+  - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
+- [x] 19.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
+  - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
+- [ ] 19.3 In the main session with the user: reset the copy after the failed first attempt (Q60): remove the worktrees `.claude/worktrees/add-priorities` and `.claude/worktrees/add-tags` with `git worktree remove` and delete the branches `feat/add-priorities` and `feat/add-tags`, locally and on `origin` if pushed; copy the payload of groups 16-18 into the copy again (`scripts/specfold.mjs`, `.claude/agents/change-runner.md`, the skills `sf-parallel`, `sf-integrate` and `sf-run`); and add a section "First attempt" to `examples/runs/parallel/setup.md` recording that the change runners could not enter the worktrees `wt new` had made, because Claude Code refuses `EnterWorktree` from a subagent, and how the copy was reset
+  - Done when: in the copy `git worktree list` shows only the main checkout, `git branch --list 'feat/*'` and `git ls-remote origin 'refs/heads/feat/*'` print nothing, its `scripts/specfold.mjs` is identical to the kit's `template/scripts/specfold.mjs`, `wt plan --ready` again puts `add-priorities` and `add-tags` in one batch, and `grep -n "First attempt" examples/runs/parallel/setup.md` in the kit prints a line
+
+## 20. Recorded run: run and README
+
+```yaml
+files: [examples/runs/parallel/README.md, examples/README.md]
+depends: [19]
+scenarios: []
+agent: main-session
+```
+
+- [ ] 20.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
+  - Done when: the copy's default branch holds the three archived changes in order, `git worktree list` shows only the main checkout, and `integrate list` prints `no changes to integrate` and `lock: free`
+- [ ] 20.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
+  - Done when: the README holds those sections and `grep -n "runs/parallel" examples/README.md` prints a line
+
+## 21. CI run
+
+```yaml
+files: [.github/workflows/cli.yml]
+depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 21.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
   - Done when: every step exits 0, including `node tools/specfold/upgrade-fixtures.mjs` and `node scripts/specfold.mjs gate --base origin/main --local`
 
-## 19. Knowledge
+## 22. Knowledge
 
 ```yaml
 files: [knowledge/**]
-depends: [18]
+depends: [21]
 scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 19.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
+- [ ] 22.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 19.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
+- [ ] 22.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 19.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md
+- [ ] 22.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md; the Claude Code reference and the agent layer take the corrected facts of openspec/changes/add-parallel-changes/design.md "Claude Code facts" (no `EnterWorktree` from a subagent, `isolation: worktree` makes `.claude/worktrees/agent-<id>`), and `capabilities/specfold-wt.md` covers `wt claim` (Q60, Q61)
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-parallel-changes` reports no K-rule errors
-- [ ] 19.4 Regenerate the indexes and add one log entry
+- [ ] 22.4 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## Workflow follow-up

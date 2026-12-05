@@ -3,15 +3,19 @@
 ## MODIFIED Requirements
 
 ### Requirement: Worktree command
-The CLI SHALL provide `specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]`, run inside a repository with `specfold.yaml`. It SHALL exit with 0 on success, 1 when `new` or `clean` refuses, and 2 on usage or environment errors. `--ready` with another subcommand than `plan` SHALL be a usage error.
+The CLI SHALL provide `specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]`, run inside a repository with `specfold.yaml`. It SHALL exit with 0 on success, 1 when `new`, `claim` or `clean` refuses, and 2 on usage or environment errors. `--ready` with another subcommand than `plan`, and `--resume` with another subcommand than `claim`, SHALL be usage errors.
 
 #### Scenario: Unknown subcommand
 - **WHEN** `specfold wt merge` runs
-- **THEN** the command exits with 2 and names the four subcommands
+- **THEN** the command exits with 2 and names the five subcommands
 
 #### Scenario: Ready outside plan
 - **WHEN** `specfold wt clean --ready` runs
 - **THEN** the command exits with 2 and removes nothing
+
+#### Scenario: Resume outside claim
+- **WHEN** `specfold wt new add-export --resume` runs
+- **THEN** the command exits with 2, and no branch or worktree is created
 
 ### Requirement: Worktree plan
 `wt plan` SHALL read the active changes in `openspec/changes/`, report each pair that shares a capability in its delta specs or whose task groups own overlapping file globs, and print batches of changes that may run in parallel, each holding at least one change and, when slots exist, no more than the slot count of `specfold parallel show`. A change without `tasks.md` SHALL count as overlapping with every other change. Its last line SHALL be the plan summary line.
@@ -174,3 +178,63 @@ For `wt clean`, a branch `feat/<change>` SHALL also count as merged when the tre
 #### Scenario: wt new inside a linked worktree
 - **WHEN** `specfold wt new add-import` runs inside the linked worktree `.claude/worktrees/add-export/` of the main checkout
 - **THEN** the main checkout's `.claude/worktrees/add-import/` exists on branch `feat/add-import`, and `.claude/worktrees/add-export/.claude/worktrees/` does not exist
+
+### Requirement: Claim an agent worktree
+`wt claim <change>`, run in a linked worktree, SHALL rename the worktree's current branch to `feat/<change>`, reset it to `origin/HEAD`, else `origin/main`, write the claim `.specfold/run.json` into that worktree as `wt new` does, copy every gitignored file `.worktreeinclude` matches from the main checkout, and run `wt setup` in it. It SHALL never fetch. When neither start point exists, it SHALL exit with 2, naming both, and change nothing.
+
+#### Scenario: Agent worktree claimed
+- **WHEN** `.claude/worktrees/agent-a1/` is a clean linked worktree on branch `worktree-agent-a1` at an older commit of `origin/main`, `origin/HEAD` does not exist, `.env` is gitignored and named in `.worktreeinclude`, and `specfold wt claim add-export` runs inside it
+- **THEN** that worktree is on branch `feat/add-export` at the commit of `origin/main`, branch `worktree-agent-a1` no longer exists, the worktree holds a copy of `.env`, and its `.specfold/run.json` holds `"change": "add-export"`, `"branch": "feat/add-export"` and a `started_at` with an offset
+
+#### Scenario: Claim without a default branch
+- **WHEN** neither `origin/HEAD` nor `origin/main` exists and `specfold wt claim add-export` runs inside the clean linked worktree `.claude/worktrees/agent-a1/`
+- **THEN** the command exits with 2 naming `origin/HEAD` and `origin/main`, the worktree stays on its branch, and no `.specfold/run.json` is written
+
+### Requirement: Claim refusals
+`wt claim <change>` SHALL refuse with exit 1, changing nothing, when it runs in the main checkout, when the worktree has uncommitted or untracked changes, when the change is not active in the start point's tree, naming the merge of its plan PR as the fix, and, without `--resume`, when `feat/<change>` exists locally or as `origin/feat/<change>`, naming that branch.
+
+#### Scenario: Claim in the main checkout
+- **WHEN** `specfold wt claim add-export` runs in the main checkout
+- **THEN** the command exits with 1 naming the main checkout, the main checkout stays on its branch, and no `.specfold/run.json` is written
+
+#### Scenario: Claim in a dirty worktree
+- **WHEN** the linked worktree `.claude/worktrees/agent-a1/` holds an untracked file `notes.txt` and `specfold wt claim add-export` runs inside it
+- **THEN** the command exits with 1 naming the uncommitted or untracked changes, and the worktree stays on its branch with `notes.txt`
+
+#### Scenario: Claim of a change not on the default branch
+- **WHEN** `openspec/changes/add-export/` exists in the working tree but not in the tree of `origin/main`, `origin/HEAD` does not exist, and `specfold wt claim add-export` runs inside the clean linked worktree `.claude/worktrees/agent-a1/`
+- **THEN** the command exits with 1 naming `origin/main` and saying to merge the plan PR of `add-export` first, and the worktree stays on its branch
+
+#### Scenario: Claimed branch exists locally
+- **WHEN** a local branch `feat/add-export` exists and `specfold wt claim add-export` runs inside the clean linked worktree `.claude/worktrees/agent-a1/`
+- **THEN** the command exits with 1 naming `feat/add-export`, the worktree stays on its branch, and no `.specfold/run.json` is written
+
+#### Scenario: Claimed branch exists on origin
+- **WHEN** only `origin/feat/add-export` exists and `specfold wt claim add-export` runs inside the clean linked worktree `.claude/worktrees/agent-a1/`
+- **THEN** the command exits with 1 naming `origin/feat/add-export`, and no branch `feat/add-export` is created
+
+### Requirement: Resume a claimed branch
+With `--resume`, `wt claim <change>` SHALL switch the worktree to the existing local branch `feat/<change>` instead of renaming and resetting its branch, then write the claim, copy the included files and run `wt setup` as without `--resume`. It SHALL refuse with exit 1, changing nothing, when no local branch `feat/<change>` exists, and when another worktree has it checked out, naming that worktree.
+
+#### Scenario: Claimed branch resumed
+- **WHEN** a local branch `feat/add-export` with a commit of its own is checked out in no worktree, and `specfold wt claim add-export --resume` runs inside the clean linked worktree `.claude/worktrees/agent-b2/`
+- **THEN** that worktree is on branch `feat/add-export` at that commit, and its `.specfold/run.json` holds `"change": "add-export"` and `"branch": "feat/add-export"`
+
+#### Scenario: Resumed branch held by another worktree
+- **WHEN** `.claude/worktrees/agent-a1/` has branch `feat/add-export` checked out and `specfold wt claim add-export --resume` runs inside the clean linked worktree `.claude/worktrees/agent-b2/`
+- **THEN** the command exits with 1 naming `.claude/worktrees/agent-a1`, `.claude/worktrees/agent-b2/` stays on its branch, and no `.specfold/run.json` is written there
+
+#### Scenario: Resume without the branch
+- **WHEN** no local branch `feat/add-export` exists and `specfold wt claim add-export --resume` runs inside the clean linked worktree `.claude/worktrees/agent-b2/`
+- **THEN** the command exits with 1 naming `feat/add-export`, and the worktree stays on its branch
+
+### Requirement: Agent branch after resume
+After `wt claim <change> --resume` switched the worktree to `feat/<change>`, it SHALL delete the branch the worktree was on before when that branch has no commits beyond the start point, and otherwise keep it and print a line naming it as kept.
+
+#### Scenario: Empty agent branch deleted on resume
+- **WHEN** `.claude/worktrees/agent-b2/` is a clean linked worktree on branch `worktree-agent-b2` at the commit of `origin/main`, a local branch `feat/add-export` is checked out in no worktree, and `specfold wt claim add-export --resume` runs inside it
+- **THEN** that worktree is on branch `feat/add-export`, and branch `worktree-agent-b2` no longer exists
+
+#### Scenario: Agent branch with commits kept on resume
+- **WHEN** `.claude/worktrees/agent-b2/` is a clean linked worktree on branch `worktree-agent-b2` with a commit that `origin/main` lacks, a local branch `feat/add-export` is checked out in no worktree, and `specfold wt claim add-export --resume` runs inside it
+- **THEN** that worktree is on branch `feat/add-export`, branch `worktree-agent-b2` still exists with its commit, and the output has a line naming `worktree-agent-b2` as kept
