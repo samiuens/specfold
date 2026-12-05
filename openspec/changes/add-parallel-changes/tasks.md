@@ -272,7 +272,21 @@ agent: implementer
 - [x] 18.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`, as group 15 did
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, `grep -n "wt claim" docs/commands.md` prints a line, `node scripts/specfold.mjs agents sync --check` exits 0, and `npm test` and `npm run check` in `tools/specfold` pass
 
-## 19. Recorded run: setup and planning
+## 19. Attended runs, the ready rule and locked agent worktrees
+
+```yaml
+files: [template/.claude/agents/change-runner.md, .claude/agents/change-runner.md, template/.agents/skills/sf-parallel/**, .agents/skills/sf-parallel/**]
+depends: [17]
+scenarios: []
+agent: implementer
+```
+
+- [ ] 19.1 Update `template/.claude/agents/change-runner.md` after openspec/changes/add-parallel-changes/design.md "Change runner contract" and "Agent layer" (Q67): the input prompt gains the line `run: attended` or `run: unattended`, also named in the description; with `run: unattended` integrate mode keeps today's outward checks against `permissions show --unattended --json`; with `run: attended` it runs them against `permissions show --json`, parks on none set to `ask` (`push`, `open-pr`, a needed force-push under `force-push: ask`) and still reports `force_push` and `merge_method` in `DONE`; copy it to the kit's `.claude/agents/`
+  - Done when: `grep -n` on `template/.claude/agents/change-runner.md` finds each of `run: attended`, `run: unattended`, `permissions show --json` and `permissions show --unattended --json`, `grep -nE "^description:.*run"` on it prints a line, and `diff template/.claude/agents/change-runner.md .claude/agents/change-runner.md` prints nothing
+- [ ] 19.2 Update `template/.agents/skills/sf-parallel/SKILL.md` after openspec/changes/add-parallel-changes/design.md "Change runner contract" and "Agent layer" (Q66-Q68): every runner prompt, also the resume in integrate mode and the restart with `resume: yes`, carries `run: attended` or `run: unattended` as the run is; attended, ask live per `push`, `force-push` and `open-pr` when they are `ask`, right before each action; the merge queue loop takes the first `ready` change whose runner has returned `DONE` in apply mode, the others wait; after a change merged, `git worktree unlock` on that runner's agent worktree (found with `git worktree list`), then `wt clean`; copy it to the kit's `.agents/skills/`
+  - Done when: `grep -n` on `template/.agents/skills/sf-parallel/SKILL.md` finds each of `run: attended`, `run: unattended`, `returned DONE` and `git worktree unlock`, `node scripts/check-skills.mjs template/.agents/skills .agents/skills` exits 0, `diff -r template/.agents/skills/sf-parallel .agents/skills/sf-parallel` prints nothing, and `node scripts/specfold.mjs stats` lists `skill sf-parallel` at 60 tokens or fewer
+
+## 20. Recorded run: setup and planning
 
 ```yaml
 files: [examples/runs/parallel/setup.md]
@@ -281,55 +295,55 @@ scenarios: []
 agent: main-session
 ```
 
-- [x] 19.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
+- [x] 20.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
   - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
-- [x] 19.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
+- [x] 20.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
   - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
-- [x] 19.3 In the main session with the user: reset the copy after the failed first attempt (Q60): remove the worktrees `.claude/worktrees/add-priorities` and `.claude/worktrees/add-tags` with `git worktree remove` and delete the branches `feat/add-priorities` and `feat/add-tags`, locally and on `origin` if pushed; copy the payload of groups 16-18 into the copy again (`scripts/specfold.mjs`, `.claude/agents/change-runner.md`, the skills `sf-parallel`, `sf-integrate` and `sf-run`); and add a section "First attempt" to `examples/runs/parallel/setup.md` recording that the change runners could not enter the worktrees `wt new` had made, because Claude Code refuses `EnterWorktree` from a subagent, and how the copy was reset
+- [x] 20.3 In the main session with the user: reset the copy after the failed first attempt (Q60): remove the worktrees `.claude/worktrees/add-priorities` and `.claude/worktrees/add-tags` with `git worktree remove` and delete the branches `feat/add-priorities` and `feat/add-tags`, locally and on `origin` if pushed; copy the payload of groups 16-18 into the copy again (`scripts/specfold.mjs`, `.claude/agents/change-runner.md`, the skills `sf-parallel`, `sf-integrate` and `sf-run`); and add a section "First attempt" to `examples/runs/parallel/setup.md` recording that the change runners could not enter the worktrees `wt new` had made, because Claude Code refuses `EnterWorktree` from a subagent, and how the copy was reset
   - Done when: in the copy `git worktree list` shows only the main checkout, `git branch --list 'feat/*'` and `git ls-remote origin 'refs/heads/feat/*'` print nothing, its `scripts/specfold.mjs` is identical to the kit's `template/scripts/specfold.mjs`, `wt plan --ready` again puts `add-priorities` and `add-tags` in one batch, and `grep -n "First attempt" examples/runs/parallel/setup.md` in the kit prints a line
 
-## 20. Recorded run: run and README
+## 21. Recorded run: run and README
 
 ```yaml
 files: [examples/runs/parallel/README.md, examples/README.md]
-depends: [19]
+depends: [19, 20]
 scenarios: []
 agent: main-session
 ```
 
-- [ ] 20.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
+- [ ] 21.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
   - Done when: the copy's default branch holds the three archived changes in order, `git worktree list` shows only the main checkout, and `integrate list` prints `no changes to integrate` and `lock: free`
-- [ ] 20.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
+- [ ] 21.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
   - Done when: the README holds those sections and `grep -n "runs/parallel" examples/README.md` prints a line
 
-## 21. CI run
+## 22. CI run
 
 ```yaml
 files: [.github/workflows/cli.yml]
-depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 21.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
+- [ ] 22.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
   - Done when: every step exits 0, including `node tools/specfold/upgrade-fixtures.mjs` and `node scripts/specfold.mjs gate --base origin/main --local`
 
-## 22. Knowledge
+## 23. Knowledge
 
 ```yaml
 files: [knowledge/**]
-depends: [21]
+depends: [22]
 scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 22.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
+- [ ] 23.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 22.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
+- [ ] 23.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 22.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md; the Claude Code reference and the agent layer take the corrected facts of openspec/changes/add-parallel-changes/design.md "Claude Code facts" (no `EnterWorktree` from a subagent, `isolation: worktree` makes `.claude/worktrees/agent-<id>`), and `capabilities/specfold-wt.md` covers `wt claim` (Q60, Q61)
+- [ ] 23.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md; the Claude Code reference and the agent layer take the corrected facts of openspec/changes/add-parallel-changes/design.md "Claude Code facts" (no `EnterWorktree` from a subagent, `isolation: worktree` makes `.claude/worktrees/agent-<id>`), and `capabilities/specfold-wt.md` covers `wt claim` (Q60, Q61)
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-parallel-changes` reports no K-rule errors
-- [ ] 22.4 Regenerate the indexes and add one log entry
+- [ ] 23.4 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## Workflow follow-up
