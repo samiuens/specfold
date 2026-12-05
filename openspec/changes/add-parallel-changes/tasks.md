@@ -209,7 +209,7 @@ scenarios: [specfold-hooks#posttooluse-in-an-entered-worktree, specfold-hooks#st
 agent: implementer
 ```
 
-- [ ] 14.1 For `hook claude-*` names, read the stdin event once in `hooks/command.ts` before `requireConfig`, resolve the root from its `cwd` with the current folder as fallback, and pass the parsed event in `HookContext` (`hooks/run.ts`); make `postToolUse` and `noPush` use it instead of reading stdin and `stop` receive it, as openspec/changes/add-parallel-changes/design.md "Hooks follow the session's worktree (Q42)" describes; git hooks read no stdin and keep resolving from the current folder
+- [x] 14.1 For `hook claude-*` names, read the stdin event once in `hooks/command.ts` before `requireConfig`, resolve the root from its `cwd` with the current folder as fallback, and pass the parsed event in `HookContext` (`hooks/run.ts`); make `postToolUse` and `noPush` use it instead of reading stdin and `stop` receive it, as openspec/changes/add-parallel-changes/design.md "Hooks follow the session's worktree (Q42)" describes; git hooks read no stdin and keep resolving from the current folder
   - Done when: `npx vitest run test/hooks-claude.test.ts` in `tools/specfold` covers specfold-hooks#posttooluse-in-an-entered-worktree, specfold-hooks#stop-in-an-entered-worktree and specfold-hooks#no-cwd-falls-back with a linked worktree made by `git worktree add`, and `npm test` and `npm run check` pass
 
 ## 15. Bundle, generated files and skill links
