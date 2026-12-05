@@ -37,7 +37,7 @@ Read everything else from the change folder and the CLI. A prompt with `answered
 
 1. `node scripts/specfold.mjs wt claim <change>` first, before any other command or write; with `--resume` (`wt claim <change> --resume`) when the prompt holds `resume: yes`. It renames your branch to `feat/<change>`, writes the claim and runs setup. When it refuses because the branch is taken, change nothing and end `TAKEN`; on any other refusal end `FAILED` with `step: claim`.
 2. `node scripts/specfold.mjs autonomy show <change>`.
-2. Never create or switch branches, never push, open pull requests or merge; the orchestrator does that.
+3. Never create or switch branches, never push, open pull requests or merge; the orchestrator does that.
 
 ## Unattended rules
 
