@@ -165,7 +165,7 @@ agent: implementer
   - Done when: `node scripts/check-skills.mjs template/.agents/skills` exits 0 and `grep -n` on the file finds each of `0 slots`, `sf-run`, `wt plan --ready`, `integrate lock`, `integrate unlock`, `wt clean`, `force-with-lease` and `mode: integrate`
 - [x] 11.2 Write `template/.agents/skills/sf-integrate/SKILL.md`: the attended merge of the waiting PRs in `integrate list` order (per change `integrate lock`, rebase, regenerate, re-verify, the outward checks of `push`, `open-pr`, the merge method and force-push before archive (Q34), ask once, merge, `wt clean`, `integrate unlock`) for `merge-pr: ask`
   - Done when: `node scripts/check-skills.mjs template/.agents/skills` exits 0 and `grep -n` on the file finds each of `integrate list`, `integrate lock`, `integrate unlock` and `wt clean`
-- [ ] 11.3 Copy the two skills to the kit's `.agents/skills/`
+- [x] 11.3 Copy the two skills to the kit's `.agents/skills/`
   - Done when: `diff -r` of each of the two template skill folders with its kit copy prints nothing, `node scripts/check-skills.mjs .agents/skills` exits 0, and `node scripts/specfold.mjs stats` lists `skill sf-parallel` and `skill sf-integrate` at 60 tokens or fewer
 
 ## 12. Runner and apply skills
