@@ -124,6 +124,14 @@ Finish setting up a repository made from the template: settings, OpenSpec skills
 specfold init [--profile <full|knowledge>] [--stack <text>] [--source-glob <glob>]... [--tools <list>] [--max-subagents <n>] [--upgrade-workflow] [--require-gate] [--dry-run] [--json]
 ```
 
+## integrate
+
+List the merge queue and take or release its lock.
+
+```sh
+specfold integrate list | lock <change> | unlock <change> | unlock --stale [--json]
+```
+
 ## log
 
 Add a dated entry to the bundle's log.md.
@@ -169,7 +177,7 @@ specfold next [--claim | --release] [--json]
 Set or show your personal limit on subagents running at the same time.
 
 ```sh
-specfold parallel set <n> | show [--json]
+specfold parallel set [<n>] [--changes <n>] | show [--json]
 ```
 
 ## permissions
@@ -265,5 +273,5 @@ specfold verify <path>... [--json]
 Plan, create, set up and clean worktrees for parallel changes and task groups.
 
 ```sh
-specfold wt plan | new <change> | setup | clean [--base <ref>] [--json]
+specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]
 ```
