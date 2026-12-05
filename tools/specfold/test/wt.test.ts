@@ -289,7 +289,7 @@ describe("specfold wt", () => {
     vi.stubEnv("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "2");
     const result = await run(["wt", "plan"], root);
     expect(result.stdout).toBe(
-      "batch 1: add-export\nwt plan: 1 active change in 1 batch, limit 2 (from CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS in the environment)\n",
+      "batch 1: add-export\nwt plan: 1 active change in 1 batch, 1 slot (parallel.max_changes 1, subagent limit 2)\n",
     );
   });
 });

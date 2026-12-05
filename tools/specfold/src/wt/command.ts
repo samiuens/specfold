@@ -1,7 +1,7 @@
 import { register } from "../cli.ts";
 import { UsageError } from "../errors.ts";
 import { plural } from "../findings.ts";
-import { readLimit, TOOL_DEFAULT } from "../parallel/limit.ts";
+import { readLimit, readMaxChanges, slots, TOOL_DEFAULT } from "../parallel/limit.ts";
 import { requireConfig } from "../repo.ts";
 import { planBatches } from "./plan.ts";
 import { cleanWorktrees, newWorktree, type Outcome, setupWorktree } from "./worktrees.ts";
@@ -33,17 +33,18 @@ register({
     };
 
     if (sub === "plan") {
-      const limit = readLimit(root);
-      const value = limit.value ?? TOOL_DEFAULT;
-      const { conflicts, batches } = planBatches(root, value);
+      const limit = readLimit(root).value ?? TOOL_DEFAULT;
+      const maxChanges = readMaxChanges(root).value;
+      const { slots: count } = slots(limit, maxChanges);
+      const { conflicts, batches } = planBatches(root, Math.max(1, count));
       const changes = batches.reduce((n, b) => n + b.length, 0);
       print(
         [
           ...conflicts.map((c) => `conflict: ${c.first} and ${c.second}: ${c.reason}`),
           ...batches.map((b, i) => `batch ${i + 1}: ${b.join(", ")}`),
-          `wt plan: ${plural(changes, "active change")} in ${batches.length} ${batches.length === 1 ? "batch" : "batches"}, limit ${value} (${limit.value === undefined ? `Claude Code's default; set yours with specfold parallel set` : `from ${limit.source}`})`,
+          `wt plan: ${plural(changes, "active change")} in ${batches.length} ${batches.length === 1 ? "batch" : "batches"}, ${plural(count, "slot")} (parallel.max_changes ${maxChanges}, subagent limit ${limit})`,
         ],
-        { ok: true, limit: value, conflicts, batches },
+        { ok: true, limit, maxChanges, slots: count, conflicts, batches, skipped: [] },
       );
       return 0;
     }

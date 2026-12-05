@@ -51,8 +51,8 @@ function conflictOf(a: ActiveChange, b: ActiveChange, repoFiles: () => string[])
   return files ? `both own ${files}` : undefined;
 }
 
-/** Conflicting pairs, and batches of changes that may run in parallel, each at most `limit` long. */
-export function planBatches(root: string, limit: number): { conflicts: Conflict[]; batches: string[][] } {
+/** Conflicting pairs, and batches of changes that may run in parallel, each at most `size` (at least 1) long. */
+export function planBatches(root: string, size: number): { conflicts: Conflict[]; batches: string[][] } {
   const changes = activeChanges(root);
   let files: string[] | undefined;
   const repoFiles = () => {
@@ -74,7 +74,9 @@ export function planBatches(root: string, limit: number): { conflicts: Conflict[
     conflicts.some((c) => (c.first === a && c.second === b) || (c.first === b && c.second === a));
   const batches: string[][] = [];
   for (const { name } of changes) {
-    const batch = batches.find((b) => b.length < limit && b.every((other) => !clash(name, other)));
+    const batch = batches.find(
+      (b) => b.length < Math.max(1, size) && b.every((other) => !clash(name, other)),
+    );
     if (batch) batch.push(name);
     else batches.push([name]);
   }
