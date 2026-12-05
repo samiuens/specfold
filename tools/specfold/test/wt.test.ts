@@ -16,6 +16,14 @@ function stubNpm(): { bin: string; log: string } {
   return { bin, log };
 }
 
+/** A gate repo whose `origin/main` is its `main`, so `wt new` has a start point. */
+function originRepo(files: Record<string, string> = {}): string {
+  const root = gateRepo({ ".gitignore": "node_modules/\n.claude/\n.specfold/wt-index\n", ...files });
+  git(root, "update-ref", "refs/remotes/origin/main", "work");
+  git(root, "branch", "-f", "main", "work");
+  return root;
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -30,7 +38,7 @@ describe("specfold wt", () => {
 
   // spec: specfold-wt#worktree-for-a-change
   it("creates a worktree for an active change with its included files", async () => {
-    const root = gateRepo({
+    const root = originRepo({
       ".gitignore": "node_modules/\n.env\n.specfold/wt-index\n.claude/worktrees/\n",
       ".worktreeinclude": "# copied into new worktrees\n.env\nnode_modules/\n",
       "openspec/changes/add-export/tasks.md": tasks,
@@ -39,17 +47,94 @@ describe("specfold wt", () => {
     const result = await run(["wt", "new", "add-export"], root);
     expect(result).toMatchObject({ code: 0 });
     const path = join(root, ".claude/worktrees/add-export");
-    expect(git(path, "branch", "--show-current").trim()).toBe("add-export");
+    expect(git(path, "branch", "--show-current").trim()).toBe("feat/add-export");
     expect(readFileSync(join(path, ".env"), "utf8")).toBe("TOKEN=1\n");
     expect(result.stdout).toBe(
-      "created .claude/worktrees/add-export on branch add-export\ncopied .env\ninstall: no lockfile found, nothing installed\nindex: 1 (.specfold/wt-index)\n",
+      "created .claude/worktrees/add-export on branch feat/add-export\ncopied .env\ninstall: no lockfile found, nothing installed\nindex: 1 (.specfold/wt-index)\n",
     );
     const again = await run(["wt", "new", "add-export"], root);
     expect(again.code).toBe(1);
-    expect(again.stderr).toContain(".claude/worktrees/add-export already exists; nothing was created");
+    expect(again.stderr).toContain("branch 'feat/add-export' already exists; nothing was created");
     expect((await run(["wt", "new", "add-nothing"], root)).stderr).toContain(
-      "'add-nothing' is not an active change",
+      "'add-nothing' is not an active change in origin/main",
     );
+  });
+
+  // spec: specfold-wt#change-branch-exists-locally
+  it("refuses a change whose branch exists locally", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    git(root, "branch", "feat/add-export", "main");
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("feat/add-export");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
+  });
+
+  // spec: specfold-wt#change-branch-exists-on-origin
+  it("refuses a change whose branch exists on origin only", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    git(root, "update-ref", "refs/remotes/origin/feat/add-export", "main");
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("origin/feat/add-export");
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
+  });
+
+  // spec: specfold-wt#worktree-folder-exists
+  it("refuses a change whose worktree folder exists", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    write(root, ".claude/worktrees/add-export/keep.txt", "x\n");
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain(".claude/worktrees/add-export");
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+  });
+
+  // spec: specfold-wt#change-not-on-the-default-branch
+  it("refuses a change that the default branch lacks and hints at its plan PR", async () => {
+    const root = originRepo();
+    commit(root, { "openspec/changes/add-export/tasks.md": tasks });
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("origin/main");
+    expect(result.stderr).toContain("merge the plan PR of add-export first");
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
+  });
+
+  // spec: specfold-wt#archived-change-refused
+  it("refuses a change the default branch holds only archived", async () => {
+    const root = originRepo({
+      "openspec/changes/archive/2026-12-01-add-export/tasks.md": tasks,
+    });
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(1);
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
+  });
+
+  // spec: specfold-wt#starts-from-the-default-branch
+  it("starts the branch at origin/main without an upstream", async () => {
+    const root = originRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    commit(root, { "src/ahead.ts": "export const a = 1;\n" }, "ahead of origin");
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(0);
+    expect(git(root, "rev-parse", "feat/add-export").trim()).toBe(
+      git(root, "rev-parse", "origin/main").trim(),
+    );
+    expect(() => git(root, "config", "branch.feat/add-export.merge")).toThrow();
+  });
+
+  // spec: specfold-wt#no-default-branch-to-start-from
+  it("exits with 2 without origin/HEAD and origin/main", async () => {
+    const root = gateRepo({ "openspec/changes/add-export/tasks.md": tasks });
+    const result = await run(["wt", "new", "add-export"], root);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("origin/HEAD");
+    expect(result.stderr).toContain("origin/main");
+    expect(git(root, "branch", "--list", "feat/add-export").trim()).toBe("");
+    expect(existsSync(join(root, ".claude/worktrees/add-export"))).toBe(false);
   });
 
   // spec: specfold-wt#npm-worktree
