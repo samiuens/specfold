@@ -44,3 +44,10 @@ For `none`, the reason SHALL be `no ready changes` when `status --ready` lists n
 #### Scenario: Main checkout holds no claim
 - **WHEN** `specfold wt new a` wrote the claim into `.claude/worktrees/a/`, change `b` is ready, and `specfold next` runs in the main checkout
 - **THEN** the action is `run` for `b`
+
+### Requirement: Worktree skip from a linked worktree
+`next` SHALL look for the folder `.claude/worktrees/<change>/` in the main checkout, the parent folder of `git rev-parse --git-common-dir`, wherever it runs, also inside a linked worktree.
+
+#### Scenario: Next inside a linked worktree
+- **WHEN** changes `a` and `b` are ready without dependencies, no branch `feat/a` exists, the main checkout's `.claude/worktrees/a/` exists, and `specfold next` runs inside the linked worktree `.claude/worktrees/x/`, which holds no claim
+- **THEN** `specfold next` gives action `run` for `b`

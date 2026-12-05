@@ -19,7 +19,7 @@ agent: implementer
 ```yaml
 files: [tools/specfold/src/queue/next.ts, tools/specfold/test/queue-next.test.ts]
 depends: []
-scenarios: [specfold-queue#change-worktree-exists, specfold-queue#only-change-in-a-worktree, specfold-queue#run-branch-exists, specfold-queue#remote-run-branch-exists, specfold-queue#ready-change-waiting-for-a-dependency, specfold-queue#claim-in-a-change-worktree, specfold-queue#main-checkout-holds-no-claim]
+scenarios: [specfold-queue#change-worktree-exists, specfold-queue#only-change-in-a-worktree, specfold-queue#run-branch-exists, specfold-queue#remote-run-branch-exists, specfold-queue#ready-change-waiting-for-a-dependency, specfold-queue#claim-in-a-change-worktree, specfold-queue#main-checkout-holds-no-claim, specfold-queue#next-inside-a-linked-worktree]
 agent: implementer
 ```
 
@@ -27,13 +27,15 @@ agent: implementer
   - Done when: `npx vitest run test/queue-next.test.ts` in `tools/specfold` covers specfold-queue#change-worktree-exists and specfold-queue#only-change-in-a-worktree and still passes the existing branch scenarios, and `npm run check` passes
 - [ ] 2.2 Make `next` read `.specfold/run.json` only from the checkout it runs in, a linked worktree counting as its own, with tests that write the claim into a linked worktree by hand
   - Done when: `npx vitest run test/queue-next.test.ts` covers specfold-queue#claim-in-a-change-worktree and specfold-queue#main-checkout-holds-no-claim
+- [ ] 2.3 Make `inFlight` look for `.claude/worktrees/<change>` in the main checkout, the parent of the absolute `git rev-parse --git-common-dir`, with its own helper in `queue/next.ts` (Q44), as openspec/changes/add-parallel-changes/design.md "Worktrees of the main checkout (Q43, Q44)" describes
+  - Done when: `npx vitest run test/queue-next.test.ts` covers specfold-queue#next-inside-a-linked-worktree and still passes every other `next` scenario, and `npm run check` passes
 
 ## 3. Worktree commands
 
 ```yaml
 files: [tools/specfold/src/wt/worktrees.ts, tools/specfold/src/wt/plan.ts, tools/specfold/src/wt/command.ts, tools/specfold/test/wt.test.ts, tools/specfold/test/wt-plan.test.ts]
 depends: [1, 2]
-scenarios: [specfold-wt#unknown-subcommand, specfold-wt#ready-outside-plan, specfold-wt#worktree-for-a-change, specfold-wt#change-branch-exists-locally, specfold-wt#change-branch-exists-on-origin, specfold-wt#worktree-folder-exists, specfold-wt#change-not-on-the-default-branch, specfold-wt#archived-change-refused, specfold-wt#starts-from-the-default-branch, specfold-wt#no-default-branch-to-start-from, specfold-wt#claim-written-into-the-worktree, specfold-wt#merged-and-unmerged, specfold-wt#merged-into-the-change-branch, specfold-wt#unknown-base, specfold-wt#squash-merged-change-branch-removed, specfold-wt#merged-task-branch-deleted, specfold-wt#unmerged-task-branch-kept, specfold-wt#checked-out-task-branch-kept, specfold-wt#two-independent-changes, specfold-wt#shared-capability, specfold-wt#batches-cut-at-the-slots, specfold-wt#no-slot, specfold-wt#summary-line-in-the-singular, specfold-wt#change-in-flight-left-out, specfold-wt#conflict-with-a-change-in-flight, specfold-wt#waiting-change-left-out, specfold-wt#ready-plan-as-json, specfold-wt#plan-as-json-without-ready]
+scenarios: [specfold-wt#unknown-subcommand, specfold-wt#ready-outside-plan, specfold-wt#worktree-for-a-change, specfold-wt#change-branch-exists-locally, specfold-wt#change-branch-exists-on-origin, specfold-wt#worktree-folder-exists, specfold-wt#change-not-on-the-default-branch, specfold-wt#archived-change-refused, specfold-wt#starts-from-the-default-branch, specfold-wt#no-default-branch-to-start-from, specfold-wt#claim-written-into-the-worktree, specfold-wt#merged-and-unmerged, specfold-wt#merged-into-the-change-branch, specfold-wt#unknown-base, specfold-wt#squash-merged-change-branch-removed, specfold-wt#merged-task-branch-deleted, specfold-wt#unmerged-task-branch-kept, specfold-wt#checked-out-task-branch-kept, specfold-wt#two-independent-changes, specfold-wt#shared-capability, specfold-wt#batches-cut-at-the-slots, specfold-wt#no-slot, specfold-wt#summary-line-in-the-singular, specfold-wt#change-in-flight-left-out, specfold-wt#conflict-with-a-change-in-flight, specfold-wt#waiting-change-left-out, specfold-wt#ready-plan-as-json, specfold-wt#plan-as-json-without-ready, specfold-wt#wt-new-inside-a-linked-worktree]
 agent: implementer
 ```
 
@@ -47,6 +49,8 @@ agent: implementer
   - Done when: `npx vitest run test/wt-plan.test.ts` covers specfold-wt#two-independent-changes, specfold-wt#shared-capability, specfold-wt#batches-cut-at-the-slots, specfold-wt#no-slot, specfold-wt#summary-line-in-the-singular and specfold-wt#plan-as-json-without-ready
 - [ ] 3.5 Add `wt plan --ready`: the ready order and archived-dependency test from `tasks/states.ts`, `inFlight` from `queue/next.ts`, conflicts with in-flight changes, `skipped` lines and JSON entries; `--ready` with another subcommand is a usage error
   - Done when: `npx vitest run test/wt-plan.test.ts test/wt.test.ts` covers specfold-wt#change-in-flight-left-out, specfold-wt#conflict-with-a-change-in-flight, specfold-wt#waiting-change-left-out, specfold-wt#ready-plan-as-json, specfold-wt#ready-outside-plan and specfold-wt#unknown-subcommand, and `npm run check` passes
+- [ ] 3.6 Make `wt new`, `wt clean` and `wt plan --ready`'s in-flight check use the main checkout's `.claude/worktrees/` (Q43): one helper in `wt/worktrees.ts` returns the main checkout as the parent of the absolute `git rev-parse --git-common-dir`, `wt plan` passes it as the root to `inFlight`, as openspec/changes/add-parallel-changes/design.md "Worktrees of the main checkout (Q43)" describes
+  - Done when: `npx vitest run test/wt.test.ts test/wt-plan.test.ts` covers specfold-wt#wt-new-inside-a-linked-worktree and still passes every other `wt` scenario, and `npm run check` passes
 
 ## 4. Packet base check and main-session groups
 
@@ -115,9 +119,9 @@ scenarios: []
 agent: main-session
 ```
 
-- [ ] 8.1 In the main session with the user (Q24): create the scratch change `scratch-hook-probe` with `openspec new change scratch-hook-probe`, run `node scripts/specfold.mjs wt new scratch-hook-probe` with the bundled CLI as it is now (the old `wt new`: branch `scratch-hook-probe` from `HEAD`, no claim), start a subagent that runs `EnterWorktree` on that worktree, edits a file there, commits the edit and stops; record in knowledge.md's notes whether `claude-post-tool-use` and `claude-stop` ran against the worktree or the main checkout (openspec/changes/add-parallel-changes/design.md "Risks / Trade-offs", Q19); then remove the worktree, delete the branch `scratch-hook-probe` (`git branch -D scratch-hook-probe`) and delete the scratch change folder
+- [x] 8.1 In the main session with the user (Q24): create the scratch change `scratch-hook-probe` with `openspec new change scratch-hook-probe`, run `node scripts/specfold.mjs wt new scratch-hook-probe` with the bundled CLI as it is now (the old `wt new`: branch `scratch-hook-probe` from `HEAD`, no claim), start a subagent that runs `EnterWorktree` on that worktree, edits a file there, commits the edit and stops; record in knowledge.md's notes whether `claude-post-tool-use` and `claude-stop` ran against the worktree or the main checkout (openspec/changes/add-parallel-changes/design.md "Risks / Trade-offs", Q19); then remove the worktree, delete the branch `scratch-hook-probe` (`git branch -D scratch-hook-probe`) and delete the scratch change folder
   - Done when: knowledge.md's notes record the finding, `git worktree list` and `git branch --list '*scratch-hook-probe*'` name no scratch worktree or branch, and `openspec/changes/scratch-hook-probe/` does not exist
-- [ ] 8.2 If the hooks ran against the main checkout, ask the user how to proceed before any hook command changes, add the answer to brief.md with `spec-writer`, and, when the answer is a fix in `tools/specfold/src/hooks/install.ts`, have `spec-writer` add a new task group for it after the user agrees, never editing that file in this group
+- [x] 8.2 If the hooks ran against the main checkout, ask the user how to proceed before any hook command changes, add the answer to brief.md with `spec-writer`, and, when the answer is a fix in `tools/specfold/src/hooks/install.ts`, have `spec-writer` add a new task group for it after the user agrees, never editing that file in this group
   - Done when: brief.md holds the answer as a decision and `node scripts/specfold.mjs change check add-parallel-changes` exits 0, or knowledge.md's notes say the hooks ran against the worktree and no question was needed
 
 ## 9. Spawn depth
@@ -196,76 +200,88 @@ agent: implementer
 - [ ] 13.3 Write `upgrade/notes/<version>.md` for the next minor version after the latest release in `.release-please-manifest.json` at apply time (0.10.0 when it still reads 0.9.0; add to an existing file): `wt new` now creates `feat/<change>` from the default branch and writes the claim into the worktree; old `<change>` branches keep working with `wt clean`, nothing to migrate
   - Done when: the notes file holds that line and `node tools/specfold/release.mjs check` passes
 
-## 14. Bundle, generated files and skill links
+## 14. Hooks follow the session's worktree
+
+```yaml
+files: [tools/specfold/src/hooks/command.ts, tools/specfold/src/hooks/run.ts, tools/specfold/src/hooks/claude.ts, tools/specfold/test/hooks-claude.test.ts]
+depends: [8]
+scenarios: [specfold-hooks#posttooluse-in-an-entered-worktree, specfold-hooks#stop-in-an-entered-worktree, specfold-hooks#no-cwd-falls-back]
+agent: implementer
+```
+
+- [ ] 14.1 For `hook claude-*` names, read the stdin event once in `hooks/command.ts` before `requireConfig`, resolve the root from its `cwd` with the current folder as fallback, and pass the parsed event in `HookContext` (`hooks/run.ts`); make `postToolUse` and `noPush` use it instead of reading stdin and `stop` receive it, as openspec/changes/add-parallel-changes/design.md "Hooks follow the session's worktree (Q42)" describes; git hooks read no stdin and keep resolving from the current folder
+  - Done when: `npx vitest run test/hooks-claude.test.ts` in `tools/specfold` covers specfold-hooks#posttooluse-in-an-entered-worktree, specfold-hooks#stop-in-an-entered-worktree and specfold-hooks#no-cwd-falls-back with a linked worktree made by `git worktree add`, and `npm test` and `npm run check` pass
+
+## 15. Bundle, generated files and skill links
 
 ```yaml
 files: [scripts/specfold.mjs, template/scripts/specfold.mjs, template/.specfold/manifest.json, docs/commands.md, .claude/skills/**, template/.claude/skills/**, .omp/agents/**, tools/specfold/test/agents-sync.test.ts, tools/specfold/test/init.test.ts, tools/specfold/test/init-profile.test.ts, tools/specfold/test/template-profiles.test.ts, tools/specfold/test/knowledge-profile.test.ts, tools/specfold/test/template-manifest.test.ts]
-depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 14.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`; where a listed test counts the template's skills or roles, update its expectation for `sf-parallel`, `sf-integrate` and `change-runner`, and nothing else
+- [ ] 15.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`; where a listed test counts the template's skills or roles, update its expectation for `sf-parallel`, `sf-integrate` and `change-runner`, and nothing else
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, and `npm test` and `npm run check` in `tools/specfold` pass
-- [ ] 14.2 Run `node scripts/specfold.mjs agents sync` in the kit and `cd template && node scripts/specfold.mjs agents sync` to link `sf-parallel` and `sf-integrate`, generating no `.omp/agents/change-runner.md`
+- [ ] 15.2 Run `node scripts/specfold.mjs agents sync` in the kit and `cd template && node scripts/specfold.mjs agents sync` to link `sf-parallel` and `sf-integrate`, generating no `.omp/agents/change-runner.md`
   - Done when: `node scripts/specfold.mjs agents sync --check` in the kit and `cd template && node scripts/specfold.mjs agents sync --check` each exit 0, `git status --porcelain .omp/agents` prints nothing, and `node scripts/specfold.mjs parallel show` names spawn depth 2 from `.claude/settings.json`
 
-## 15. Recorded run: setup and planning
+## 16. Recorded run: setup and planning
 
 ```yaml
 files: [examples/runs/parallel/setup.md]
-depends: [14]
-scenarios: []
-agent: main-session
-```
-
-- [ ] 15.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
-  - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
-- [ ] 15.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
-  - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
-
-## 16. Recorded run: run and README
-
-```yaml
-files: [examples/runs/parallel/README.md, examples/README.md]
 depends: [15]
 scenarios: []
 agent: main-session
 ```
 
-- [ ] 16.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
+- [ ] 16.1 In the main session with the user (Q24): copy the sample app outside the kit with this branch's payload, as the omp run did, ask the user which remote to use (a scratch GitHub repository for the PR steps, or a bare local remote where they are recorded as skipped), and record the setup in `examples/runs/parallel/setup.md`
+  - Done when: the copy passes `node scripts/specfold.mjs doctor` and `parallel show` there names 2 slots after `parallel set --changes 2`
+- [ ] 16.2 Plan three small ready changes there with the planner and the user: two independent, one declaring `x-depends-on` on one of them, two of them adding a concept to the same knowledge folder so their `index.md` conflicts; merge their plan PRs so `wt new` finds them on the default branch, and add the plan to `setup.md`
+  - Done when: `node scripts/specfold.mjs status --ready` in the copy lists all three and `wt plan --ready` puts the two independent ones in one batch
+
+## 17. Recorded run: run and README
+
+```yaml
+files: [examples/runs/parallel/README.md, examples/README.md]
+depends: [16]
+scenarios: []
+agent: main-session
+```
+
+- [ ] 17.1 In the main session with the user: run `sf-parallel` in the copy: two runners in parallel, the dependent change after its dependency merged, one rebase with a regenerated `index.md` and a re-verify, all three merged in queue order, `wt clean` and `integrate list` empty at the end; note what Orca shows of the worktrees
   - Done when: the copy's default branch holds the three archived changes in order, `git worktree list` shows only the main checkout, and `integrate list` prints `no changes to integrate` and `lock: free`
-- [ ] 16.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
+- [ ] 17.2 Write `examples/runs/parallel/README.md` (setup from `setup.md`, timeline, final messages, the rebase and re-verify, merges, Orca notes, findings) and link it from `examples/README.md`
   - Done when: the README holds those sections and `grep -n "runs/parallel" examples/README.md` prints a line
 
-## 17. CI run
+## 18. CI run
 
 ```yaml
 files: [.github/workflows/cli.yml]
-depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+depends: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 scenarios: []
 agent: implementer
 ```
 
-- [ ] 17.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
+- [ ] 18.1 Run every step of `.github/workflows/cli.yml` locally, each in its working directory, without editing the workflow; a failing step is not fixed here but returned as a split proposal naming the step, its output and the group whose files the fix needs
   - Done when: every step exits 0, including `node tools/specfold/upgrade-fixtures.mjs` and `node scripts/specfold.mjs gate --base origin/main --local`
 
-## 18. Knowledge
+## 19. Knowledge
 
 ```yaml
 files: [knowledge/**]
-depends: [17]
+depends: [18]
 scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 18.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
+- [ ] 19.1 Write the decision `decisions/parallel-changes-and-merge-queue.md` with the considered options from knowledge.md's notes, and the capability card `capabilities/specfold-integrate.md`
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 18.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
+- [ ] 19.2 Write the runbook `runbooks/run-parallel-changes-with-orca.md` from the recorded run
   - Done when: `node scripts/specfold.mjs validate` exits 0
-- [ ] 18.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md
+- [ ] 19.3 Update the cards, the agent layer, the CLI architecture, the Claude Code reference, the two backlog items and the four decisions listed in knowledge.md
   - Done when: `node scripts/specfold.mjs validate` exits 0 and `node scripts/specfold.mjs change check add-parallel-changes` reports no K-rule errors
-- [ ] 18.4 Regenerate the indexes and add one log entry
+- [ ] 19.4 Regenerate the indexes and add one log entry
   - Done when: `node scripts/specfold.mjs index --check` exits 0
 
 ## Workflow follow-up

@@ -148,3 +148,10 @@ For `wt clean`, a branch `feat/<change>` SHALL also count as merged when the tre
 #### Scenario: Checked-out task branch kept
 - **WHEN** `omp/task/AddPrioritiesGroup1` is merged into the default branch and checked out in a worktree outside `.claude/worktrees/`, and `wt clean` runs
 - **THEN** the branch still exists, the output lists it as kept, checked out, and the command exits with 1
+
+### Requirement: Worktrees of the main checkout
+`wt new`, `wt clean` and the in-flight check of `wt plan --ready` SHALL use the folder `.claude/worktrees/` of the main checkout, the parent folder of `git rev-parse --git-common-dir`, wherever the command runs, also inside a linked worktree.
+
+#### Scenario: wt new inside a linked worktree
+- **WHEN** `specfold wt new add-import` runs inside the linked worktree `.claude/worktrees/add-export/` of the main checkout
+- **THEN** the main checkout's `.claude/worktrees/add-import/` exists on branch `feat/add-import`, and `.claude/worktrees/add-export/.claude/worktrees/` does not exist

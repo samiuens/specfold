@@ -47,6 +47,9 @@ Run several ready changes in parallel, each in its own real git worktree, and br
 | Q39 | `change-runner` frontmatter? | `model: opus`, `effort: high`, `maxTurns: 200`; the orchestrator resumes a runner that hits the limit | user |
 | Q40 | Does `wt clean` use the squash rule (Q26) too? | Yes, like `integrate list` | user |
 | Q41 | What is "release" in the fallback flow once the change is merged? | `wt clean` removing the worktree removes its claim; `next --release` only for a run that gives up inside the worktree | user |
+| Q42 | The hook probe found hooks run against the main checkout inside an entered worktree. How is it handled? | The `hook claude-*` commands resolve the repository root from the hook event's `cwd` field and fall back to the current directory; the settings' hook commands stay as they are. A new task group owns `tools/specfold/src/hooks/**` and its tests, with a `specfold-hooks` delta | user |
+| Q43 | Where do `wt new` and `wt clean` put and look for worktrees when run inside a linked worktree? | Always the main checkout's `.claude/worktrees/`, found via `git rev-parse --git-common-dir` | user |
+| Q44 | Does `specfold next`'s worktree skip also use the main checkout's worktrees when run inside a linked worktree? | Yes: it looks for `.claude/worktrees/<change>/` in the main checkout (the parent of `git rev-parse --git-common-dir`), as `wt` does (Q43) | user |
 
 ## Out of scope
 

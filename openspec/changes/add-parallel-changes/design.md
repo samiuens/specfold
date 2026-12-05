@@ -51,6 +51,14 @@ Some work cannot run in a subagent: the hook probe needs a real session entering
 
 The same `git cherry` test as for worktrees decides "merged", so rebased task branches count. A `feat/<change>` branch also counts as merged when the base's tree holds `openspec/changes/archive/<date>-<change>/`, which covers squash merges `git cherry` cannot see (Q26, Q40). `wt clean` and `integrate list` each keep their own copy of this one-call `git ls-tree` check rather than sharing a helper, so groups 3 and 5 own disjoint files and stay parallel (Q35). A branch checked out in any worktree is kept. Kept branches make the exit 1, as kept worktrees do. The "no worktrees" early return moves after the branch pass.
 
+### Hooks follow the session's worktree (Q42)
+
+Claude Code runs every hook command after `cd "$CLAUDE_PROJECT_DIR"`, which stays the main checkout after `EnterWorktree`. The event on stdin carries the session's `cwd`, so `hook` reads it once in `hooks/command.ts` before `requireConfig`, resolves the root from `cwd` (falling back to the current folder), and passes the parsed event in the hook context; `postToolUse` and `noPush` use that event instead of reading stdin again, and `stop` now gets it too. Git hooks (`pre-commit`, `pre-push`, ...) read no stdin event and keep resolving from the current folder.
+
+### Worktrees of the main checkout (Q43, Q44)
+
+`wt new` run inside a linked worktree nested the new worktree inside it. `wt/worktrees.ts` gets one helper that returns the main checkout as the parent of the absolute `git rev-parse --git-common-dir`; `wt new`, `wt clean` and `wt plan --ready` build `.claude/worktrees/` from it, and `wt plan` passes it as the root to `inFlight` from `queue/next.ts`. `inFlight` resolves the main checkout itself with its own helper in `queue/next.ts` (Q44), so `next` run inside a linked worktree sees every change worktree; group 2 cannot use the `wt/` helper, since group 3 depends on it.
+
 ### Merge queue CLI
 
 - Changes are archived at their queue turn, not by the runner (Q20), so a candidate is a `feat/<change>` branch whose change is active with every task ticked, or already archived there (integrated, waiting for its merge), and not merged. `integrate list` reads branches with `git for-each-ref refs/heads/feat/`, change folders with `git ls-tree`, `tasks.md`, `.openspec.yaml` and `questions.md` (the active folder, else the archive folder) with `git show <branch>:<path>`, and "integrated" with `git merge-base --is-ancestor <base> <branch>`. It never checks branches out.
@@ -85,7 +93,7 @@ The orchestrator (`sf-parallel`) and the `change-runner` role speak through thes
 
 ## Risks / Trade-offs
 
-- [Hooks run `cd "$CLAUDE_PROJECT_DIR"`; inside an entered worktree that may be the main checkout, so `claude-stop` and `claude-post-tool-use` would check the wrong tree (Q19)] → a main-session group probes it early on the scratch change `scratch-hook-probe`; if the hooks run against the main checkout, the user is asked, and a fix in `tools/specfold/src/hooks/install.ts` becomes a new task group.
+- [Hooks run `cd "$CLAUDE_PROJECT_DIR"`; inside an entered worktree that is the main checkout, so `claude-stop` and `claude-post-tool-use` check the wrong tree (Q19)] → confirmed by the hook probe (task 8.1) for main sessions and subagents alike, and fixed by Q42: the `hook claude-*` commands read the event from stdin first and take the repository root from its `cwd`, falling back to the current folder; the settings' hook commands stay unchanged, so no `hooks/install.ts` change and no upgrade step is needed.
 - [A long change makes the runner return unfinished] → the orchestrator resumes it with `SendMessage`; after a restart a fresh runner enters the existing worktree.
 - [A crashed integration holds the lock for up to 6 hours] → `integrate list` names the holder; the user may remove a lock early by deleting the file, and `unlock <change>` frees an own lock after a restart.
 - [Squash merges are not recognized as merged by `git cherry`] → the archive folder on the base counts as merged (Q26); the loop still prefers `--rebase`, as `sf-run` already does; a kept worktree is listed, never forced.
