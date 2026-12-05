@@ -1,12 +1,15 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { EnvError } from "../errors.ts";
 import { git, gitSucceeds } from "../git.ts";
 import { globToRegExp } from "../glob.ts";
+import { localBase } from "../hooks/base.ts";
 import { writeIfChanged } from "../hooks/install.ts";
 import { defaultBranch } from "../migrate/repo.ts";
-import { activeChanges } from "./plan.ts";
+import { isoWithOffset } from "../new/command.ts";
+import { writeClaim } from "../queue/claim.ts";
+import { takenBranch } from "../queue/next.ts";
 
 export const WORKTREES = ".claude/worktrees";
 export const INDEX_FILE = ".specfold/wt-index";
@@ -34,6 +37,11 @@ const LOCKFILES: [string, string[]][] = [
 
 const posix = (p: string) => p.split(sep).join("/");
 const same = (a: string, b: string) => realpathSync(a) === realpathSync(b);
+
+/** The main checkout: the parent of the absolute git common dir; worktrees of changes live in its `.claude/worktrees/` (Q43). */
+export function mainCheckout(root: string): string {
+  return dirname(git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim());
+}
 
 /** Every worktree of the repository, the main checkout first, from `git worktree list --porcelain`. */
 export function listWorktrees(cwd: string): Worktree[] {
@@ -97,18 +105,42 @@ function copyIncluded(root: string, target: string): string[] {
   return copied;
 }
 
-/** A worktree for an active change on a branch of the same name, with its included files and setup. */
+/** Entry names directly inside `ref:dir`; none when the folder is missing. */
+function listTree(root: string, ref: string, dir: string): string[] {
+  try {
+    return execFileSync("git", ["ls-tree", "--name-only", `${ref}:${dir}`], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\n")
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** A worktree for a change in the main checkout, on a new branch `feat/<change>` from the default branch, with its claim, included files and setup. */
 export function newWorktree(root: string, change: string, log: (text: string) => void): Outcome {
-  const path = join(root, WORKTREES, change);
-  const rel = posix(relative(root, path));
-  if (!activeChanges(root).some((c) => c.name === change))
-    return { lines: [`'${change}' is not an active change in openspec/changes/`], ok: false };
+  const main = mainCheckout(root);
+  const branch = `feat/${change}`;
+  const start = localBase(root);
+  if (start === undefined)
+    throw new EnvError("no default branch to start from: neither origin/HEAD nor origin/main exists");
+  if (!listTree(root, start, "openspec/changes").includes(change) || change === "archive")
+    return {
+      lines: [`'${change}' is not an active change in ${start}; merge the plan PR of ${change} first`],
+      ok: false,
+    };
+  const taken = takenBranch(root, branch);
+  if (taken) return { lines: [`branch '${taken}' already exists`], ok: false };
+  const path = join(main, WORKTREES, change);
+  const rel = posix(relative(main, path));
   if (existsSync(path)) return { lines: [`${rel} already exists`], ok: false };
-  if (git(root, ["branch", "--list", change]).trim() !== "")
-    return { lines: [`branch '${change}' already exists`], ok: false };
-  git(root, ["worktree", "add", "--quiet", "-b", change, path, "HEAD"]);
-  const lines = [`created ${rel} on branch ${change}`];
-  for (const entry of copyIncluded(root, path)) lines.push(`copied ${entry}`);
+  git(root, ["worktree", "add", "--quiet", "--no-track", "-b", branch, path, start]);
+  writeClaim(path, { change, branch, started_at: isoWithOffset(new Date()) });
+  const lines = [`created ${rel} on branch ${branch}`];
+  for (const entry of copyIncluded(main, path)) lines.push(`copied ${entry}`);
   lines.push(...setupWorktree(path, log).lines);
   return { lines, ok: true };
 }
@@ -119,11 +151,25 @@ const unmerged = (root: string, base: string, branch: string) =>
     .split("\n")
     .filter((l) => l.startsWith("+")).length;
 
-/** Removes clean worktrees under `.claude/worktrees/` merged into `ref` (default branch by default) and lists the others. */
+/** True when `base`'s tree holds `openspec/changes/archive/<date>-<change>/`: a squash-merged change branch. */
+function archivedOn(root: string, base: string, change: string): boolean {
+  const name = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+  return listTree(root, base, "openspec/changes/archive").some((n) => name.test(n));
+}
+
+/** Why `branch` is not merged into `base`, or undefined when it is; a `feat/<change>` branch also counts once archived there. */
+function notMerged(root: string, base: string, branch: string): string | undefined {
+  if (unmerged(root, base, branch) === 0) return undefined;
+  if (branch.startsWith("feat/") && archivedOn(root, base, branch.slice("feat/".length))) return undefined;
+  return `not merged into ${base}`;
+}
+
+/** Removes clean worktrees under `.claude/worktrees/` and local `omp/task/*` branches merged into `ref` (default branch by default) and lists the others. */
 export function cleanWorktrees(root: string, ref?: string): Outcome {
   if (ref !== undefined && !gitSucceeds(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]))
     throw new EnvError(`unknown base '${ref}'; nothing was removed`);
-  const folder = join(root, WORKTREES);
+  const main = mainCheckout(root);
+  const folder = join(main, WORKTREES);
   /** A folder directly inside `.claude/worktrees/`. */
   const isCandidate = (w: Worktree) => {
     if (!existsSync(folder) || !existsSync(w.path)) return false;
@@ -131,21 +177,18 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
     return rel !== "" && !rel.startsWith("..") && !rel.includes(sep);
   };
   const candidates = listWorktrees(root).filter(isCandidate);
-  if (candidates.length === 0) return { lines: [`no worktrees under ${WORKTREES}/`], ok: true };
   const base = ref ?? defaultBranch(root, undefined);
   const lines: string[] = [];
   let ok = true;
   for (const w of candidates) {
-    const rel = posix(relative(realpathSync(root), realpathSync(w.path)));
+    const rel = posix(relative(realpathSync(main), realpathSync(w.path)));
     const reason = w.locked
       ? "locked, probably by a running agent"
       : w.branch === undefined
         ? "no branch"
         : git(w.path, ["status", "--porcelain"]).trim() !== ""
           ? "uncommitted changes"
-          : unmerged(root, base, w.branch) > 0
-            ? `not merged into ${base}`
-            : undefined;
+          : notMerged(root, base, w.branch);
     if (reason) {
       lines.push(`kept ${rel}: ${reason}`);
       ok = false;
@@ -155,5 +198,20 @@ export function cleanWorktrees(root: string, ref?: string): Outcome {
     git(root, ["branch", "-D", w.branch as string]);
     lines.push(`removed ${rel} and branch ${w.branch}`);
   }
+  const checkedOut = new Set(listWorktrees(root).map((w) => w.branch));
+  const tasks = git(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads/omp/task/"])
+    .split("\n")
+    .filter(Boolean);
+  for (const branch of tasks) {
+    const reason = checkedOut.has(branch) ? "checked out" : notMerged(root, base, branch);
+    if (reason) {
+      lines.push(`kept ${branch}: ${reason}`);
+      ok = false;
+      continue;
+    }
+    git(root, ["branch", "-D", branch]);
+    lines.push(`removed branch ${branch}`);
+  }
+  if (lines.length === 0) lines.push(`no worktrees under ${WORKTREES}/`);
   return { lines, ok };
 }
