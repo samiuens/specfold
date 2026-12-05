@@ -1,5 +1,7 @@
 // The pick of `specfold next`: resume the claim, park a stale plan, or run the first ready change that can start.
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { gitSucceeds } from "../git.ts";
 import type { Config } from "../repo.ts";
 import { changeRows, readyOrder } from "../tasks/states.ts";
@@ -22,9 +24,20 @@ export function takenBranch(root: string, name: string): string | undefined {
 }
 
 /**
+ * What holds `change` in flight: its local branch, else its remote branch, else the folder
+ * `.claude/worktrees/<change>` of the main checkout; undefined when none exists.
+ */
+export function inFlight(root: string, change: string): string | undefined {
+  const branch = takenBranch(root, `feat/${change}`);
+  if (branch) return `branch ${branch}`;
+  const folder = join(".claude", "worktrees", change);
+  return existsSync(join(root, folder)) ? `worktree ${folder}` : undefined;
+}
+
+/**
  * The next action: the claim as `resume`; else the first `needs-refresh` change by name without a
  * `plan/<change>` branch as `park`; else the first change in ready order whose dependencies are all
- * archived and that has no `feat/<change>` branch as `run`; else `none`, noting why each ready change waits.
+ * archived and that has no `feat/<change>` branch or worktree as `run`; else `none`, noting why each ready change waits.
  */
 export function pickNext(config: Config, cwd: string, claim: Claim | undefined): NextPick {
   const rows = changeRows(config, cwd);
@@ -52,9 +65,9 @@ export function pickNext(config: Config, cwd: string, claim: Claim | undefined):
       notes.push(`${change} waits for ${dependsOn.join(", ")}`);
       continue;
     }
-    const branch = takenBranch(config.root, `feat/${change}`);
-    if (branch) {
-      notes.push(`${change} has branch ${branch}`);
+    const held = inFlight(config.root, change);
+    if (held) {
+      notes.push(`${change} has ${held}`);
       continue;
     }
     return { action: "run", change, reason: "first ready change with every dependency archived", queue };
