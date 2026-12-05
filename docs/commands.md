@@ -273,5 +273,5 @@ specfold verify <path>... [--json]
 Plan, create, set up and clean worktrees for parallel changes and task groups.
 
 ```sh
-specfold wt plan [--ready] | new <change> | setup | clean [--base <ref>] [--json]
+specfold wt plan [--ready] | new <change> | claim <change> [--resume] | setup | clean [--base <ref>] [--json]
 ```

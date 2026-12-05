@@ -269,7 +269,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 18.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`, as group 15 did
+- [x] 18.1 Rebuild the bundle into both copies, refresh the template manifest with `npx vitest run test/template-manifest.test.ts -u` and regenerate the command reference with `node tools/specfold/docs.mjs`, as group 15 did
   - Done when: `npm run build -w specfold` leaves both copies identical, `node tools/specfold/docs.mjs --check` passes, `grep -n "wt claim" docs/commands.md` prints a line, `node scripts/specfold.mjs agents sync --check` exits 0, and `npm test` and `npm run check` in `tools/specfold` pass
 
 ## 19. Recorded run: setup and planning
