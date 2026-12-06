@@ -178,7 +178,7 @@ describe("change check: command", () => {
     expect(result.code).toBe(0);
     const meta = readFileSync(join(root, META), "utf8");
     expect(meta).toContain(`x-base: ${head}\n`);
-    expect(meta).toMatch(/x-ready: \{ by: human:alice, at: \S+ \}/);
+    expect(meta).toMatch(/x-ready: \{ by: "human:alice", at: "\S+" \}/);
     expect(meta).not.toContain(MARKER);
   });
 

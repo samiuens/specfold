@@ -228,6 +228,17 @@ describe("change check --ready", () => {
     expect(written["x-depends-on"]).toEqual([]);
   });
 
+  // spec: specfold-change-check#marker-readable-by-yaml-1-1-parsers
+  it("--mark quotes the marker's values", async () => {
+    const root = readyRepo();
+    expect(
+      (await run(["change", "check", "demo", "--ready", "--mark", "--by", "human:alice"], root)).code,
+    ).toBe(0);
+    expect(readFileSync(join(root, META), "utf8")).toMatch(
+      /^x-ready: \{ by: "human:alice", at: "\d{4}-\d{2}-\d{2}T[^"]+[+-]\d{2}:\d{2}" \}$/m,
+    );
+  });
+
   // spec: specfold-change-check#marking-a-change-that-is-not-ready
   it("--mark writes nothing for a change that is not ready", async () => {
     const root = readyRepo();
