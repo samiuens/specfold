@@ -8,7 +8,7 @@ import { type CommandContext, type Io, register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
 import { isoWithOffset } from "../new/command.ts";
 import { type Config, requireConfig } from "../repo.ts";
-import { changeDir } from "../tasks/command.ts";
+import { changeDir, readableChange } from "../tasks/command.ts";
 import { addDecisionRow } from "./brief-row.ts";
 import {
   answerText,
@@ -74,13 +74,16 @@ function add(io: Io, values: Values, change: string | undefined): number {
 
 type InboxEntry = { change: string } & Omit<Question, "answer" | "answeredAt" | "covers">;
 
-/** `questions list`: the open questions of every active change, or of `change`, oldest first. */
+/** `questions list`: the open questions of every active change, or of `change` (active or archived), oldest first. */
 function list(io: Io, values: Values, config: Config, change: string | undefined): number {
-  const changes = change === undefined ? activeChangeNames(config) : [change];
+  const changes =
+    change === undefined
+      ? activeChangeNames(config).map((name) => ({ name, folder: name }))
+      : [{ name: change, folder: readableChange(config, change) }];
   const questions: InboxEntry[] = [];
   const errors: FileProblem[] = [];
-  for (const name of changes) {
-    const { open, problems } = openQuestions(config, name);
+  for (const { name, folder } of changes) {
+    const { open, problems } = openQuestions(config, folder);
     errors.push(...problems);
     for (const q of open)
       questions.push({
@@ -193,7 +196,6 @@ register({
     if (extra) throw new UsageError(`questions ${sub} does not take --${extra}`);
     if (sub === "answer") return answer(io, values, change, rest[0], rest[1]);
     const config = requireConfig(io.cwd);
-    if (change !== undefined) changeDir(config, change);
     return list(io, values, config, change);
   },
 });

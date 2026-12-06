@@ -9,7 +9,7 @@ scenarios: [specfold-questions#assumptions-after-the-archive, specfold-questions
 agent: implementer
 ```
 
-- [ ] 1.1 `assumptions list` and `questions list <change>` fall back to the single archived folder of the change; writers still need an active one (#120)
+- [x] 1.1 `assumptions list` and `questions list <change>` fall back to the single archived folder of the change; writers still need an active one (#120)
   - Done when: from `tools/specfold`, `npx vitest run test/assumptions-command.test.ts test/questions-command.test.ts` passes with tests tagged `spec: specfold-questions#assumptions-after-the-archive`, `#questions-of-an-archived-change`, `#no-writing-into-the-archive` and `#archived-twice`
 
 ## 2. Change check
