@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.1](https://github.com/samiuens/specfold/compare/v0.10.0...v0.10.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **cli:** 🐛 quote the values of the `x-ready` marker ([63df241](https://github.com/samiuens/specfold/commit/63df2415d48adf8d894414e43443d2f439afd08b))
+* **cli:** 🐛 read assumptions and questions of an archived change ([f45b73e](https://github.com/samiuens/specfold/commit/f45b73e84a21e41e979f1618ae781534e6ded8d8))
+* **migrate:** 🐛 keep a gap after every step name in status ([83e7e7e](https://github.com/samiuens/specfold/commit/83e7e7e278ce568c5c665c44e36325bcd6e22a7c))
+
 ## [0.10.0](https://github.com/samiuens/specfold/compare/v0.9.0...v0.10.0) (2026-12-05)
 
 
