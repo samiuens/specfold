@@ -45,7 +45,7 @@ scenarios: []
 agent: implementer
 ```
 
-- [ ] 4.1 Rebuild the bundled CLI
+- [x] 4.1 Rebuild the bundled CLI
   - Done when: from `tools/specfold`, `npm run build` leaves `scripts/specfold.mjs` matching the sources, `npm run check` and `npm test` pass
 
 ## 5. Knowledge
