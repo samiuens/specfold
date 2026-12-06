@@ -2,7 +2,7 @@ import { chmodSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commit, concept, demoChange, gateRepo, git, write } from "./gate-helpers.ts";
-import { run } from "./helpers.ts";
+import { run, systemPath } from "./helpers.ts";
 
 const stage = (root: string, files: Record<string, string>) => {
   for (const [rel, content] of Object.entries(files)) write(root, rel, content);
@@ -111,7 +111,7 @@ describe("hook: pre-push and graph refresh", () => {
     const root = gateRepo();
     write(root, "bin/graphify", '#!/bin/sh\necho "$GRAPHIFY_BACKEND $*" > graphify-called\n');
     chmodSync(join(root, "bin/graphify"), 0o755);
-    vi.stubEnv("PATH", `${join(root, "bin")}:/usr/bin:/bin`);
+    vi.stubEnv("PATH", `${join(root, "bin")}:${systemPath()}`);
     await run(["hook", "post-merge"], root);
     expect(existsSync(join(root, "graphify-called"))).toBe(false);
     write(root, "graphify-out/graph.json", "{}\n");
@@ -121,7 +121,7 @@ describe("hook: pre-push and graph refresh", () => {
 
   // spec: specfold-hooks#graphify-missing
   it("exits with 0 and no output when graphify is missing", async () => {
-    vi.stubEnv("PATH", "/usr/bin:/bin");
+    vi.stubEnv("PATH", systemPath());
     for (const hook of ["post-merge", "post-checkout"])
       expect(await run(["hook", hook, "a", "b", "1"], gateRepo())).toEqual({
         code: 0,

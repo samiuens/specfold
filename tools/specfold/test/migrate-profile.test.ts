@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { filesUnder, type InstallOptions, installKit, kitOwned } from "../src/migrate/install.ts";
 import { git } from "./gate-helpers.ts";
-import { run } from "./helpers.ts";
+import { run, systemPath } from "./helpers.ts";
 import { fixtureRepo, TEMPLATE } from "./migrate-helpers.ts";
 
 const KIT_BIN = fileURLToPath(new URL("../../../node_modules/.bin", import.meta.url));
@@ -135,7 +135,7 @@ describe("migrate install: knowledge profile without OpenSpec", () => {
   // spec: specfold-migrate#knowledge-profile-without-openspec
   // spec: specfold-profile#knowledge-install
   it("installs without OpenSpec and writes nothing under openspec/", () => {
-    vi.stubEnv("PATH", "/usr/bin:/bin");
+    vi.stubEnv("PATH", systemPath());
     const root = fixtureRepo("adr-docs");
     const result = install(root, { profile: "knowledge" });
     expect(result.conflicts.filter((c) => c.path !== "git hooks")).toEqual([]);
