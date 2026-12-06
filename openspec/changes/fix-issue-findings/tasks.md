@@ -15,14 +15,14 @@ agent: implementer
 ## 2. Change check
 
 ```yaml
-files: [tools/specfold/src/change/ready.ts, tools/specfold/test/change-check.test.ts, tools/specfold/test/change-refresh.test.ts]
+files: [tools/specfold/src/change/ready.ts, tools/specfold/test/change-ready.test.ts, tools/specfold/test/change-check.test.ts, tools/specfold/test/change-refresh.test.ts]
 depends: []
 scenarios: [specfold-change-check#marker-readable-by-yaml-1-1-parsers, specfold-change-check#marking-a-ready-change]
 agent: implementer
 ```
 
-- [ ] 2.1 `--mark` writes `x-ready` with `by` and `at` in double quotes (#120)
-  - Done when: from `tools/specfold`, `npx vitest run test/change-check.test.ts test/change-refresh.test.ts` passes with a test tagged `spec: specfold-change-check#marker-readable-by-yaml-1-1-parsers`
+- [x] 2.1 `--mark` writes `x-ready` with `by` and `at` in double quotes (#120)
+  - Done when: from `tools/specfold`, `npx vitest run test/change-ready.test.ts test/change-check.test.ts test/change-refresh.test.ts` passes with a test tagged `spec: specfold-change-check#marker-readable-by-yaml-1-1-parsers`
 
 ## 3. Migrate
 

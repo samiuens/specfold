@@ -1,7 +1,7 @@
 // The ready state: a change an agent can implement without the user. see knowledge: /decisions/explicit-ready-marker.md
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse, parseDocument } from "yaml";
+import { parse, parseDocument, Scalar } from "yaml";
 import { effectiveFrame } from "../autonomy/effective.ts";
 import { EnvError } from "../errors.ts";
 import { openspecValidateChange } from "../gate/openspec.ts";
@@ -210,7 +210,7 @@ export function plannedBase(config: Config): string {
   return git(config.root, ["merge-base", ref, "HEAD"]).trim();
 }
 
-/** Writes `x-ready` (and `x-base` when given) into the change's `.openspec.yaml`, keeping its other keys. */
+/** Writes `x-ready` (and `x-base` when given) into the change's `.openspec.yaml`, keeping its other keys; the marker's values are double-quoted. */
 export function writeReadyMarker(
   config: Config,
   change: string,
@@ -220,6 +220,8 @@ export function writeReadyMarker(
   const doc = parseDocument(existsSync(path) ? readFileSync(path, "utf8") : "");
   if (doc.errors[0]) throw new EnvError(`${change}/${META_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
   if (marker.base !== undefined) doc.set("x-base", marker.base);
-  doc.set("x-ready", doc.createNode({ by: marker.by, at: marker.at }, { flow: true }));
+  // Quoted values: YAML 1.1 parsers such as PyYAML reject a plain `by: process:x` inside a flow map.
+  const quoted = (value: string) => Object.assign(new Scalar(value), { type: Scalar.QUOTE_DOUBLE });
+  doc.set("x-ready", doc.createNode({ by: quoted(marker.by), at: quoted(marker.at) }, { flow: true }));
   writeFileSync(path, yamlText(doc));
 }
