@@ -6,7 +6,7 @@ status: draft
 spec: openspec/specs/specfold-questions/spec.md
 resource: ../../openspec/specs/specfold-questions/spec.md
 change: 2026-11-30-add-park-and-question-inbox
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T12:00:00+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:17:09+01:00 }
 sources:
   - id: proposal-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/proposal.md
@@ -27,6 +27,7 @@ The autonomy frame says what an agent may decide alone ([specfold autonomy](/cap
 - **One line, no pipes.** Every text the commands take must be one line, and the `questions` texts must not contain `|`, because the brief's Decisions table splits rows on `|` without escapes ([escaped pipes in brief tables](/backlog/escaped-pipes-in-brief-tables.md)). An answer takes the brief's next free `Q<n>`, a separate sequence from the ids in `questions.md`, so it never collides with the interview's numbering.
 - **A broken file counts as parked.** A malformed `questions.md` parks the change, makes `questions list` exit 1 with `file:line` problems first, and every writing command refuses until it is fixed, so a hand edit cannot silently un-park a change.
 - **Notifications wait.** Telling the user of a new parked question is the backlog item [notify on parked questions](/backlog/notify-on-parked-questions.md).
+- **Lists outlive the archive.** `assumptions list <change>` and `questions list <change>` fall back to the one `openspec/changes/archive/<date>-<change>/` folder, because `sf-apply` writes the PR body after it archives the change. Writing commands still need an active change, and a name archived twice is an error that lists both folders (GitHub issue #120, change `fix-issue-findings`).
 
 # Related
 
