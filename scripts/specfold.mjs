@@ -741,7 +741,7 @@ var require_Scalar = __commonJS({
     var Node = require_Node();
     var toJS = require_toJS();
     var isScalarValue = (value) => !value || typeof value !== "function" && typeof value !== "object";
-    var Scalar4 = class extends Node.NodeBase {
+    var Scalar5 = class extends Node.NodeBase {
       constructor(value) {
         super(identity.SCALAR);
         this.value = value;
@@ -753,12 +753,12 @@ var require_Scalar = __commonJS({
         return String(this.value);
       }
     };
-    Scalar4.BLOCK_FOLDED = "BLOCK_FOLDED";
-    Scalar4.BLOCK_LITERAL = "BLOCK_LITERAL";
-    Scalar4.PLAIN = "PLAIN";
-    Scalar4.QUOTE_DOUBLE = "QUOTE_DOUBLE";
-    Scalar4.QUOTE_SINGLE = "QUOTE_SINGLE";
-    exports.Scalar = Scalar4;
+    Scalar5.BLOCK_FOLDED = "BLOCK_FOLDED";
+    Scalar5.BLOCK_LITERAL = "BLOCK_LITERAL";
+    Scalar5.PLAIN = "PLAIN";
+    Scalar5.QUOTE_DOUBLE = "QUOTE_DOUBLE";
+    Scalar5.QUOTE_SINGLE = "QUOTE_SINGLE";
+    exports.Scalar = Scalar5;
     exports.isScalarValue = isScalarValue;
   }
 });
@@ -769,7 +769,7 @@ var require_createNode = __commonJS({
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var defaultTagPrefix = "tag:yaml.org,2002:";
     function findTagObject(value, tagName, tags) {
       if (tagName) {
@@ -814,7 +814,7 @@ var require_createNode = __commonJS({
           value = value.toJSON();
         }
         if (!value || typeof value !== "object") {
-          const node2 = new Scalar4.Scalar(value);
+          const node2 = new Scalar5.Scalar(value);
           if (ref)
             ref.node = node2;
           return node2;
@@ -825,7 +825,7 @@ var require_createNode = __commonJS({
         onTagObj(tagObj);
         delete ctx.onTagObj;
       }
-      const node = tagObj?.createNode ? tagObj.createNode(ctx.schema, value, ctx) : typeof tagObj?.nodeClass?.from === "function" ? tagObj.nodeClass.from(ctx.schema, value, ctx) : new Scalar4.Scalar(value);
+      const node = tagObj?.createNode ? tagObj.createNode(ctx.schema, value, ctx) : typeof tagObj?.nodeClass?.from === "function" ? tagObj.nodeClass.from(ctx.schema, value, ctx) : new Scalar5.Scalar(value);
       if (tagName)
         node.tag = tagName;
       else if (!tagObj.default)
@@ -1138,7 +1138,7 @@ ${indent}${text3.slice(fold + 1, end2)}`;
 var require_stringifyString = __commonJS({
   "../../node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var foldFlowLines = require_foldFlowLines();
     var getFoldOptions = (ctx, isBlock) => ({
       indentAtStart: isBlock ? ctx.indent.length : ctx.indentAtStart,
@@ -1281,7 +1281,7 @@ ${indent}`) + "'";
         return quotedString(value, ctx);
       }
       const indent = ctx.indent || (ctx.forceBlockIndent || containsDocumentMarker(value) ? "  " : "");
-      const literal3 = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar4.Scalar.BLOCK_FOLDED ? false : type === Scalar4.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value, lineWidth, indent.length);
+      const literal3 = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar5.Scalar.BLOCK_FOLDED ? false : type === Scalar5.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value, lineWidth, indent.length);
       if (!value)
         return literal3 ? "|\n" : ">\n";
       let chomp;
@@ -1336,7 +1336,7 @@ ${indent}`) + "'";
         const foldedValue = value.replace(/\n+/g, "\n$&").replace(/(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?/g, "$1$2").replace(/\n+/g, `$&${indent}`);
         let literalFallback = false;
         const foldOptions = getFoldOptions(ctx, true);
-        if (blockQuote !== "folded" && type !== Scalar4.Scalar.BLOCK_FOLDED) {
+        if (blockQuote !== "folded" && type !== Scalar5.Scalar.BLOCK_FOLDED) {
           foldOptions.onOverflow = () => {
             literalFallback = true;
           };
@@ -1359,7 +1359,7 @@ ${indent}${start}${value}${end}`;
       if (/^[\n\t ,[\]{}#&*!|>'"%@`]|^[?-]$|^[?-][ \t]|[\n:][ \t]|[ \t]\n|[\n\t ]#|[\n\t :]$/.test(value)) {
         return implicitKey || inFlow || !value.includes("\n") ? quotedString(value, ctx) : blockString(item, ctx, onComment, onChompKeep);
       }
-      if (!implicitKey && !inFlow && type !== Scalar4.Scalar.PLAIN && value.includes("\n")) {
+      if (!implicitKey && !inFlow && type !== Scalar5.Scalar.PLAIN && value.includes("\n")) {
         return blockString(item, ctx, onComment, onChompKeep);
       }
       if (containsDocumentMarker(value)) {
@@ -1384,20 +1384,20 @@ ${indent}`);
       const { implicitKey, inFlow } = ctx;
       const ss = typeof item.value === "string" ? item : Object.assign({}, item, { value: String(item.value) });
       let { type } = item;
-      if (type !== Scalar4.Scalar.QUOTE_DOUBLE) {
+      if (type !== Scalar5.Scalar.QUOTE_DOUBLE) {
         if (/[\x00-\x08\x0b-\x1f\x7f-\x9f\u{D800}-\u{DFFF}]/u.test(ss.value))
-          type = Scalar4.Scalar.QUOTE_DOUBLE;
+          type = Scalar5.Scalar.QUOTE_DOUBLE;
       }
       const _stringify = (_type) => {
         switch (_type) {
-          case Scalar4.Scalar.BLOCK_FOLDED:
-          case Scalar4.Scalar.BLOCK_LITERAL:
+          case Scalar5.Scalar.BLOCK_FOLDED:
+          case Scalar5.Scalar.BLOCK_LITERAL:
             return implicitKey || inFlow ? quotedString(ss.value, ctx) : blockString(ss, ctx, onComment, onChompKeep);
-          case Scalar4.Scalar.QUOTE_DOUBLE:
+          case Scalar5.Scalar.QUOTE_DOUBLE:
             return doubleQuotedString(ss.value, ctx);
-          case Scalar4.Scalar.QUOTE_SINGLE:
+          case Scalar5.Scalar.QUOTE_SINGLE:
             return singleQuotedString(ss.value, ctx);
-          case Scalar4.Scalar.PLAIN:
+          case Scalar5.Scalar.PLAIN:
             return plainString(ss, ctx, onComment, onChompKeep);
           default:
             return null;
@@ -1546,7 +1546,7 @@ var require_stringifyPair = __commonJS({
   "../../node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var stringify2 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
@@ -1561,7 +1561,7 @@ var require_stringifyPair = __commonJS({
           throw new Error(msg);
         }
       }
-      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar4.Scalar.BLOCK_FOLDED || key.type === Scalar4.Scalar.BLOCK_LITERAL : typeof key === "object"));
+      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar5.Scalar.BLOCK_FOLDED || key.type === Scalar5.Scalar.BLOCK_LITERAL : typeof key === "object"));
       ctx = Object.assign({}, ctx, {
         allNullValues: false,
         implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1701,19 +1701,19 @@ var require_merge = __commonJS({
   "../../node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var MERGE_KEY = "<<";
     var merge = {
       identify: (value) => value === MERGE_KEY || typeof value === "symbol" && value.description === MERGE_KEY,
       default: "key",
       tag: "tag:yaml.org,2002:merge",
       test: /^<<$/,
-      resolve: () => Object.assign(new Scalar4.Scalar(Symbol(MERGE_KEY)), {
+      resolve: () => Object.assign(new Scalar5.Scalar(Symbol(MERGE_KEY)), {
         addToJSMap: addMergeToJSMap
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar4.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar5.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
       const source = resolveAliasValue(ctx, value);
       if (identity.isSeq(source))
@@ -2020,7 +2020,7 @@ var require_YAMLMap = __commonJS({
     var Collection = require_Collection();
     var identity = require_identity();
     var Pair = require_Pair();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     function findPair(items, key) {
       const k = identity.isScalar(key) ? key.value : key;
       for (const it of items) {
@@ -2087,7 +2087,7 @@ var require_YAMLMap = __commonJS({
         if (prev) {
           if (!overwrite)
             throw new Error(`Key ${_pair.key} already set`);
-          if (identity.isScalar(prev.value) && Scalar4.isScalarValue(_pair.value))
+          if (identity.isScalar(prev.value) && Scalar5.isScalarValue(_pair.value))
             prev.value.value = _pair.value;
           else
             prev.value = _pair.value;
@@ -2185,7 +2185,7 @@ var require_YAMLSeq = __commonJS({
     var stringifyCollection = require_stringifyCollection();
     var Collection = require_Collection();
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var toJS = require_toJS();
     var YAMLSeq = class extends Collection.Collection {
       static get tagName() {
@@ -2242,7 +2242,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           throw new Error(`Expected a valid index, not ${key}.`);
         const prev = this.items[idx];
-        if (identity.isScalar(prev) && Scalar4.isScalarValue(value))
+        if (identity.isScalar(prev) && Scalar5.isScalarValue(value))
           prev.value = value;
         else
           this.items[idx] = value;
@@ -2338,14 +2338,14 @@ var require_string = __commonJS({
 var require_null = __commonJS({
   "../../node_modules/yaml/dist/schema/common/null.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var nullTag = {
       identify: (value) => value == null,
-      createNode: () => new Scalar4.Scalar(null),
+      createNode: () => new Scalar5.Scalar(null),
       default: true,
       tag: "tag:yaml.org,2002:null",
       test: /^(?:~|[Nn]ull|NULL)?$/,
-      resolve: () => new Scalar4.Scalar(null),
+      resolve: () => new Scalar5.Scalar(null),
       stringify: ({ source }, ctx) => typeof source === "string" && nullTag.test.test(source) ? source : ctx.options.nullStr
     };
     exports.nullTag = nullTag;
@@ -2356,13 +2356,13 @@ var require_null = __commonJS({
 var require_bool = __commonJS({
   "../../node_modules/yaml/dist/schema/core/bool.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var boolTag = {
       identify: (value) => typeof value === "boolean",
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
-      resolve: (str3) => new Scalar4.Scalar(str3[0] === "t" || str3[0] === "T"),
+      resolve: (str3) => new Scalar5.Scalar(str3[0] === "t" || str3[0] === "T"),
       stringify({ source, value }, ctx) {
         if (source && boolTag.test.test(source)) {
           const sv = source[0] === "t" || source[0] === "T";
@@ -2407,7 +2407,7 @@ var require_stringifyNumber = __commonJS({
 var require_float = __commonJS({
   "../../node_modules/yaml/dist/schema/core/float.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
     var floatNaN = {
       identify: (value) => typeof value === "number",
@@ -2435,7 +2435,7 @@ var require_float = __commonJS({
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,
       resolve(str3) {
-        const node = new Scalar4.Scalar(parseFloat(str3));
+        const node = new Scalar5.Scalar(parseFloat(str3));
         const dot = str3.indexOf(".");
         if (dot !== -1 && str3[str3.length - 1] === "0")
           node.minFractionDigits = str3.length - dot - 1;
@@ -2526,7 +2526,7 @@ var require_schema = __commonJS({
 var require_schema2 = __commonJS({
   "../../node_modules/yaml/dist/schema/json/schema.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var map = require_map();
     var seq = require_seq();
     function intIdentify(value) {
@@ -2543,7 +2543,7 @@ var require_schema2 = __commonJS({
       },
       {
         identify: (value) => value == null,
-        createNode: () => new Scalar4.Scalar(null),
+        createNode: () => new Scalar5.Scalar(null),
         default: true,
         tag: "tag:yaml.org,2002:null",
         test: /^null$/,
@@ -2594,7 +2594,7 @@ var require_binary = __commonJS({
   "../../node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
     "use strict";
     var node_buffer = __require("buffer");
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var stringifyString = require_stringifyString();
     var binary = {
       identify: (value) => value instanceof Uint8Array,
@@ -2638,15 +2638,15 @@ var require_binary = __commonJS({
         } else {
           throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");
         }
-        type ?? (type = Scalar4.Scalar.BLOCK_LITERAL);
-        if (type !== Scalar4.Scalar.QUOTE_DOUBLE) {
+        type ?? (type = Scalar5.Scalar.BLOCK_LITERAL);
+        if (type !== Scalar5.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
           const n = Math.ceil(str3.length / lineWidth);
           const lines3 = new Array(n);
           for (let i = 0, o = 0; i < n; ++i, o += lineWidth) {
             lines3[i] = str3.substr(o, lineWidth);
           }
-          str3 = lines3.join(type === Scalar4.Scalar.BLOCK_LITERAL ? "\n" : " ");
+          str3 = lines3.join(type === Scalar5.Scalar.BLOCK_LITERAL ? "\n" : " ");
         }
         return stringifyString.stringifyString({ comment, type, value: str3 }, ctx, onComment, onChompKeep);
       }
@@ -2661,7 +2661,7 @@ var require_pairs = __commonJS({
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var YAMLSeq = require_YAMLSeq();
     function resolvePairs(seq, onError) {
       if (identity.isSeq(seq)) {
@@ -2672,7 +2672,7 @@ var require_pairs = __commonJS({
           else if (identity.isMap(item)) {
             if (item.items.length > 1)
               onError("Each pair must have its own sequence indicator");
-            const pair = item.items[0] || new Pair.Pair(new Scalar4.Scalar(null));
+            const pair = item.items[0] || new Pair.Pair(new Scalar5.Scalar(null));
             if (item.commentBefore)
               pair.key.commentBefore = pair.key.commentBefore ? `${item.commentBefore}
 ${pair.key.commentBefore}` : item.commentBefore;
@@ -2815,7 +2815,7 @@ var require_omap = __commonJS({
 var require_bool2 = __commonJS({
   "../../node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     function boolStringify({ value, source }, ctx) {
       const boolObj = value ? trueTag : falseTag;
       if (source && boolObj.test.test(source))
@@ -2827,7 +2827,7 @@ var require_bool2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:Y|y|[Yy]es|YES|[Tt]rue|TRUE|[Oo]n|ON)$/,
-      resolve: () => new Scalar4.Scalar(true),
+      resolve: () => new Scalar5.Scalar(true),
       stringify: boolStringify
     };
     var falseTag = {
@@ -2835,7 +2835,7 @@ var require_bool2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:N|n|[Nn]o|NO|[Ff]alse|FALSE|[Oo]ff|OFF)$/,
-      resolve: () => new Scalar4.Scalar(false),
+      resolve: () => new Scalar5.Scalar(false),
       stringify: boolStringify
     };
     exports.falseTag = falseTag;
@@ -2847,7 +2847,7 @@ var require_bool2 = __commonJS({
 var require_float2 = __commonJS({
   "../../node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
     var floatNaN = {
       identify: (value) => typeof value === "number",
@@ -2875,7 +2875,7 @@ var require_float2 = __commonJS({
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,
       resolve(str3) {
-        const node = new Scalar4.Scalar(parseFloat(str3.replace(/_/g, "")));
+        const node = new Scalar5.Scalar(parseFloat(str3.replace(/_/g, "")));
         const dot = str3.indexOf(".");
         if (dot !== -1) {
           const f = str3.substring(dot + 1).replace(/_/g, "");
@@ -4383,7 +4383,7 @@ var require_compose_collection = __commonJS({
   "../../node_modules/yaml/dist/compose/compose-collection.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
     var resolveBlockMap = require_resolve_block_map();
@@ -4432,7 +4432,7 @@ var require_compose_collection = __commonJS({
       }
       const coll = resolveCollection(CN, ctx, token, onError, tagName, tag);
       const res = tag.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
-      const node = identity.isNode(res) ? res : new Scalar4.Scalar(res);
+      const node = identity.isNode(res) ? res : new Scalar5.Scalar(res);
       node.range = coll.range;
       node.tag = tagName;
       if (tag?.format)
@@ -4447,13 +4447,13 @@ var require_compose_collection = __commonJS({
 var require_resolve_block_scalar = __commonJS({
   "../../node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     function resolveBlockScalar(ctx, scalar2, onError) {
       const start = scalar2.offset;
       const header = parseBlockScalarHeader(scalar2, ctx.options.strict, onError);
       if (!header)
         return { value: "", type: null, comment: "", range: [start, start, start] };
-      const type = header.mode === ">" ? Scalar4.Scalar.BLOCK_FOLDED : Scalar4.Scalar.BLOCK_LITERAL;
+      const type = header.mode === ">" ? Scalar5.Scalar.BLOCK_FOLDED : Scalar5.Scalar.BLOCK_LITERAL;
       const lines3 = scalar2.source ? splitLines(scalar2.source) : [];
       let chompStart = lines3.length;
       for (let i = lines3.length - 1; i >= 0; --i) {
@@ -4515,7 +4515,7 @@ var require_resolve_block_scalar = __commonJS({
           onError(offset - content.length - (crlf ? 2 : 1), "BAD_INDENT", message);
           indent = "";
         }
-        if (type === Scalar4.Scalar.BLOCK_LITERAL) {
+        if (type === Scalar5.Scalar.BLOCK_LITERAL) {
           value += sep25 + indent.slice(trimIndent) + content;
           sep25 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
@@ -4630,7 +4630,7 @@ var require_resolve_block_scalar = __commonJS({
 var require_resolve_flow_scalar = __commonJS({
   "../../node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
     "use strict";
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var resolveEnd = require_resolve_end();
     function resolveFlowScalar(scalar2, strict, onError) {
       const { offset, type, source, end } = scalar2;
@@ -4639,15 +4639,15 @@ var require_resolve_flow_scalar = __commonJS({
       const _onError = (rel, code, msg) => onError(offset + rel, code, msg);
       switch (type) {
         case "scalar":
-          _type = Scalar4.Scalar.PLAIN;
+          _type = Scalar5.Scalar.PLAIN;
           value = plainValue(source, _onError);
           break;
         case "single-quoted-scalar":
-          _type = Scalar4.Scalar.QUOTE_SINGLE;
+          _type = Scalar5.Scalar.QUOTE_SINGLE;
           value = singleQuotedValue(source, _onError);
           break;
         case "double-quoted-scalar":
-          _type = Scalar4.Scalar.QUOTE_DOUBLE;
+          _type = Scalar5.Scalar.QUOTE_DOUBLE;
           value = doubleQuotedValue(source, _onError);
           break;
         /* istanbul ignore next should not happen */
@@ -4852,7 +4852,7 @@ var require_compose_scalar = __commonJS({
   "../../node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
     function composeScalar(ctx, token, tagToken, onError) {
@@ -4870,11 +4870,11 @@ var require_compose_scalar = __commonJS({
       let scalar2;
       try {
         const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
-        scalar2 = identity.isScalar(res) ? res : new Scalar4.Scalar(res);
+        scalar2 = identity.isScalar(res) ? res : new Scalar5.Scalar(res);
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
-        scalar2 = new Scalar4.Scalar(value);
+        scalar2 = new Scalar5.Scalar(value);
       }
       scalar2.range = range;
       scalar2.source = value;
@@ -7327,7 +7327,7 @@ var require_dist = __commonJS({
     var Alias = require_Alias();
     var identity = require_identity();
     var Pair = require_Pair();
-    var Scalar4 = require_Scalar();
+    var Scalar5 = require_Scalar();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
     var cst = require_cst();
@@ -7352,7 +7352,7 @@ var require_dist = __commonJS({
     exports.isScalar = identity.isScalar;
     exports.isSeq = identity.isSeq;
     exports.Pair = Pair.Pair;
-    exports.Scalar = Scalar4.Scalar;
+    exports.Scalar = Scalar5.Scalar;
     exports.YAMLMap = YAMLMap.YAMLMap;
     exports.YAMLSeq = YAMLSeq.YAMLSeq;
     exports.CST = cst;
@@ -10733,7 +10733,7 @@ register({
 });
 
 // src/tasks/command.ts
-import { existsSync as existsSync20, readFileSync as readFileSync18, statSync as statSync5 } from "node:fs";
+import { existsSync as existsSync20, readdirSync as readdirSync5, readFileSync as readFileSync18, statSync as statSync5 } from "node:fs";
 import { join as join23 } from "node:path";
 
 // src/glob.ts
@@ -11477,6 +11477,7 @@ function renderPacket(p) {
 
 // src/tasks/command.ts
 var CHANGE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var DATED = /^\d{4}-\d{2}-\d{2}-/;
 function changeDir(config, change) {
   if (!change) throw new UsageError("missing change name");
   if (!CHANGE_NAME.test(change) || change === "archive")
@@ -11485,6 +11486,22 @@ function changeDir(config, change) {
   if (!existsSync20(dir) || !statSync5(dir).isDirectory())
     throw new EnvError(`unknown change '${change}': no folder openspec/changes/${change}/`);
   return dir;
+}
+function readableChange(config, change) {
+  try {
+    changeDir(config, change);
+    return change;
+  } catch (error) {
+    if (!(error instanceof EnvError)) throw error;
+    const archive = join23(config.root, "openspec", "changes", "archive");
+    const matches = existsSync20(archive) ? readdirSync5(archive, { withFileTypes: true }).filter((e) => e.isDirectory() && DATED.test(e.name) && e.name.slice(11) === change).map((e) => e.name).sort() : [];
+    if (matches.length > 1)
+      throw new EnvError(
+        `change '${change}' was archived ${matches.length} times: ${matches.map((m) => `openspec/changes/archive/${m}/`).join(", ")}`
+      );
+    if (matches.length === 0) throw error;
+    return `archive/${matches[0]}`;
+  }
 }
 function checkChangeTasks(config, change, base) {
   const dir = changeDir(config, change);
@@ -11846,9 +11863,9 @@ function line(values, key) {
   return value;
 }
 var ADD_OPTIONS = ["category", "question", "choice", "reason", "task"];
-function list(io, values, config, change) {
+function list(io, values, config, change, folder) {
   if (values.json && values.markdown) throw new UsageError("--json and --markdown exclude each other");
-  const { entries, problems } = readAssumptions(config, change);
+  const { entries, problems } = readAssumptions(config, folder);
   const assumptions = entries.map(({ line: _, ...a }) => a);
   if (values.json) {
     const errors = problems.length > 0 ? { errors: problems } : {};
@@ -11895,8 +11912,7 @@ register({
       const extra = ADD_OPTIONS.find((key) => values[key] !== void 0);
       if (extra) throw new UsageError(`assumptions list does not take --${extra}`);
       const config2 = requireConfig(io.cwd);
-      changeDir(config2, change);
-      return list(io, values, config2, change);
+      return list(io, values, config2, change, readableChange(config2, change));
     }
     if (values.markdown) throw new UsageError("assumptions add does not take --markdown");
     const category = line(values, "category");
@@ -13096,7 +13112,7 @@ function checkKnowledge(config, bundleRoot, dir, options) {
 
 // src/change/ready.ts
 var import_yaml26 = __toESM(require_dist(), 1);
-import { existsSync as existsSync30, readdirSync as readdirSync5, readFileSync as readFileSync28, writeFileSync as writeFileSync11 } from "node:fs";
+import { existsSync as existsSync30, readdirSync as readdirSync6, readFileSync as readFileSync28, writeFileSync as writeFileSync11 } from "node:fs";
 import { join as join36 } from "node:path";
 
 // src/gate/openspec.ts
@@ -13173,11 +13189,11 @@ import { join as join35 } from "node:path";
 var BUNDLE = "knowledge";
 var DEFAULT_REFRESH_IGNORE = ["knowledge/**/index.md", "knowledge/log.md"];
 var ARCHIVE = "openspec/changes/archive/";
-var DATED = /^\d{4}-\d{2}-\d{2}-/;
+var DATED2 = /^\d{4}-\d{2}-\d{2}-/;
 function inArchiveOf(path, change) {
   if (!path.startsWith(ARCHIVE)) return false;
   const folder = path.slice(ARCHIVE.length).split("/")[0];
-  return folder === change || DATED.test(folder) && folder.replace(DATED, "") === change;
+  return folder === change || DATED2.test(folder) && folder.replace(DATED2, "") === change;
 }
 function expected(commit, change, deps) {
   return [change, ...deps].some(
@@ -13280,12 +13296,12 @@ function dependsOn(meta) {
 function activeChangeNames(config) {
   const dir = changesDir(config);
   if (!existsSync30(dir)) return [];
-  return readdirSync5(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort();
+  return readdirSync6(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort();
 }
 function isArchived(config, change) {
   const dir = join36(changesDir(config), "archive");
   if (!existsSync30(dir)) return false;
-  return readdirSync5(dir).some(
+  return readdirSync6(dir).some(
     (name) => name === change || new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change}$`).test(name)
   );
 }
@@ -13408,7 +13424,8 @@ function writeReadyMarker(config, change, marker2) {
   const doc = (0, import_yaml26.parseDocument)(existsSync30(path) ? readFileSync28(path, "utf8") : "");
   if (doc.errors[0]) throw new EnvError(`${change}/${META_FILE}: ${doc.errors[0].message.split("\n")[0]}`);
   if (marker2.base !== void 0) doc.set("x-base", marker2.base);
-  doc.set("x-ready", doc.createNode({ by: marker2.by, at: marker2.at }, { flow: true }));
+  const quoted = (value) => Object.assign(new import_yaml26.Scalar(value), { type: import_yaml26.Scalar.QUOTE_DOUBLE });
+  doc.set("x-ready", doc.createNode({ by: quoted(marker2.by), at: quoted(marker2.at) }, { flow: true }));
   writeFileSync11(path, yamlText(doc));
 }
 
@@ -13743,7 +13760,7 @@ register({
 import { execFileSync as execFileSync5 } from "node:child_process";
 
 // src/doctor/checks.ts
-import { existsSync as existsSync33, readdirSync as readdirSync6, readFileSync as readFileSync32, statSync as statSync7 } from "node:fs";
+import { existsSync as existsSync33, readdirSync as readdirSync7, readFileSync as readFileSync32, statSync as statSync7 } from "node:fs";
 import { join as join39 } from "node:path";
 var DEFAULT_OPENSPEC_RANGE = ">=1.15 <2";
 var MIN_NODE = "20.19.0";
@@ -13783,7 +13800,7 @@ function hookManagerMentions(root) {
   );
   const husky = join39(root, ".husky");
   if (existsSync33(husky) && statSync7(husky).isDirectory()) {
-    for (const f of readdirSync6(husky)) files.push(join39(husky, f));
+    for (const f of readdirSync7(husky)) files.push(join39(husky, f));
   }
   return files.some(
     (f) => existsSync33(f) && statSync7(f).isFile() && /specfold(\.mjs)? hook/.test(readFileSync32(f, "utf8"))
@@ -14382,11 +14399,11 @@ import { join as join54, relative as relative19, sep as sep19 } from "node:path"
 
 // src/stats/stats.ts
 var import_yaml29 = __toESM(require_dist(), 1);
-import { existsSync as existsSync42, readdirSync as readdirSync9, readFileSync as readFileSync39, statSync as statSync11 } from "node:fs";
+import { existsSync as existsSync42, readdirSync as readdirSync10, readFileSync as readFileSync39, statSync as statSync11 } from "node:fs";
 import { dirname as dirname12, join as join48, relative as relative15, resolve as resolve7, sep as sep15 } from "node:path";
 
 // src/hooks/claude.ts
-import { existsSync as existsSync41, readdirSync as readdirSync8, readFileSync as readFileSync38, statSync as statSync10 } from "node:fs";
+import { existsSync as existsSync41, readdirSync as readdirSync9, readFileSync as readFileSync38, statSync as statSync10 } from "node:fs";
 import { isAbsolute, join as join47, relative as relative14, resolve as resolve6, sep as sep14 } from "node:path";
 
 // src/migrate/relief.ts
@@ -14490,7 +14507,7 @@ import { dirname as dirname11, join as join46 } from "node:path";
 // src/upgrade/source.ts
 import { execFileSync as execFileSync8 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { copyFileSync, existsSync as existsSync38, mkdirSync as mkdirSync8, readdirSync as readdirSync7, readFileSync as readFileSync36, writeFileSync as writeFileSync16 } from "node:fs";
+import { copyFileSync, existsSync as existsSync38, mkdirSync as mkdirSync8, readdirSync as readdirSync8, readFileSync as readFileSync36, writeFileSync as writeFileSync16 } from "node:fs";
 import { join as join45, resolve as resolve4 } from "node:path";
 var tarballName = (version) => `specfold-template-v${version}.tar.gz`;
 function ghLoggedIn(timeoutMs) {
@@ -14544,7 +14561,7 @@ function pathSource(dir) {
       if (!existsSync38(dir)) throw new EnvError(`source.path ${dir} does not exist`);
       const listed = index();
       if (listed) return [...listed.keys()];
-      return readdirSync7(dir).map((f) => /^specfold-template-v(.+)\.tar\.gz$/.exec(f)?.[1]).filter((v) => v !== void 0 && isVersion(v));
+      return readdirSync8(dir).map((f) => /^specfold-template-v(.+)\.tar\.gz$/.exec(f)?.[1]).filter((v) => v !== void 0 && isVersion(v));
     },
     notes: async (version) => index()?.get(version) ?? "",
     download: async (version, to) => {
@@ -14778,7 +14795,7 @@ var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write"]);
 var activeChanges = (root) => {
   const dir = join47(root, "openspec", "changes");
   if (!existsSync41(dir)) return [];
-  return readdirSync8(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync10(join47(dir, d)).isDirectory()).sort();
+  return readdirSync9(dir).filter((d) => d !== "archive" && !d.startsWith(".") && statSync10(join47(dir, d)).isDirectory()).sort();
 };
 var dueSoon = (bundleRoot, now = Date.now()) => listItems(bundleRoot, "commitments").filter((c) => {
   const due = dueDate(c.data.trigger);
@@ -14950,7 +14967,7 @@ function contextItem(root) {
 function skillItems(root) {
   const dir = join48(root, SKILLS_DIR2);
   if (!existsSync42(dir)) return [];
-  return readdirSync9(dir).filter((name) => !name.startsWith(".") && existsSync42(join48(dir, name, "SKILL.md"))).sort().map((name) => {
+  return readdirSync10(dir).filter((name) => !name.startsWith(".") && existsSync42(join48(dir, name, "SKILL.md"))).sort().map((name) => {
     const path = `${SKILLS_DIR2}/${name}/SKILL.md`;
     const data = parseText(path, readFileSync39(join48(root, path), "utf8")).frontmatter?.data;
     const text3 = `${String(data?.name ?? "")}${String(data?.description ?? "")}`;
@@ -14999,7 +15016,7 @@ function estimateFiles(root, paths) {
   const files = /* @__PURE__ */ new Set();
   const add2 = (abs) => {
     if (statSync11(abs).isDirectory()) {
-      for (const name of readdirSync9(abs)) add2(join48(abs, name));
+      for (const name of readdirSync10(abs)) add2(join48(abs, name));
     } else files.add(abs);
   };
   for (const p of paths) add2(resolve7(root, p));
@@ -15091,7 +15108,7 @@ function planSync(config, bundleRoot, id, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/trace/trace.ts
-import { existsSync as existsSync45, readdirSync as readdirSync10 } from "node:fs";
+import { existsSync as existsSync45, readdirSync as readdirSync11 } from "node:fs";
 import { join as join52 } from "node:path";
 
 // src/trace/refs.ts
@@ -15119,7 +15136,7 @@ function scanTestReferences(repoRoot, testGlobs) {
 
 // src/trace/trace.ts
 var CHANGES = join52("openspec", "changes");
-var activeChangeNames2 = (root) => existsSync45(join52(root, CHANGES)) ? readdirSync10(join52(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
+var activeChangeNames2 = (root) => existsSync45(join52(root, CHANGES)) ? readdirSync11(join52(root, CHANGES), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "archive" && !d.name.startsWith(".")).map((d) => d.name).sort() : [];
 var changeSpecs = (root, changeRel) => parseSpecs(root, `${changeRel}/specs`, true);
 function buildTraceIndex(config) {
   const root = config.root;
@@ -16419,7 +16436,7 @@ function writeLimit(root, n) {
 // src/init/init.ts
 var import_yaml33 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync10 } from "node:child_process";
-import { existsSync as existsSync53, mkdirSync as mkdirSync13, readdirSync as readdirSync11, readFileSync as readFileSync48, rmdirSync, rmSync as rmSync4, writeFileSync as writeFileSync23 } from "node:fs";
+import { existsSync as existsSync53, mkdirSync as mkdirSync13, readdirSync as readdirSync12, readFileSync as readFileSync48, rmdirSync, rmSync as rmSync4, writeFileSync as writeFileSync23 } from "node:fs";
 import { dirname as dirname16, join as join59 } from "node:path";
 var OPENSPEC_CONFIG2 = "openspec/config.yaml";
 var DEFAULT_LIMIT = 3;
@@ -16575,7 +16592,7 @@ function planInit(o) {
 function pruneEmpty(root, dir) {
   for (let d = dir; d !== "." && d !== ""; d = dirname16(d)) {
     const abs = join59(root, d);
-    if (!existsSync53(abs) || readdirSync11(abs).length > 0) return;
+    if (!existsSync53(abs) || readdirSync12(abs).length > 0) return;
     rmdirSync(abs);
   }
 }
@@ -16917,8 +16934,9 @@ register({
       return step === null ? "all migration steps are done" : `next: ${NEXT[step]}`;
     };
     if (sub === "status") {
+      const width = Math.max(...STEPS.map((s) => s.length));
       const rows = STEPS.map(
-        (s) => `${state.steps[s] ? "done" : "open"}  ${s.padEnd(9)}${state.steps[s] ?? ""}`.trimEnd()
+        (s) => `${state.steps[s] ? "done" : "open"}  ${s.padEnd(width)}  ${state.steps[s] ?? ""}`.trimEnd()
       );
       print([...rows, next()], {
         steps: state.steps,
@@ -17426,11 +17444,11 @@ function add(io, values, change) {
   return 0;
 }
 function list2(io, values, config, change) {
-  const changes = change === void 0 ? activeChangeNames(config) : [change];
+  const changes = change === void 0 ? activeChangeNames(config).map((name) => ({ name, folder: name })) : [{ name: change, folder: readableChange(config, change) }];
   const questions = [];
   const errors = [];
-  for (const name of changes) {
-    const { open, problems } = openQuestions(config, name);
+  for (const { name, folder } of changes) {
+    const { open, problems } = openQuestions(config, folder);
     errors.push(...problems);
     for (const q of open)
       questions.push({
@@ -17532,7 +17550,6 @@ register({
     if (extra) throw new UsageError(`questions ${sub} does not take --${extra}`);
     if (sub === "answer") return answer(io, values, change, rest[0], rest[1]);
     const config = requireConfig(io.cwd);
-    if (change !== void 0) changeDir(config, change);
     return list2(io, values, config, change);
   }
 });
@@ -17837,7 +17854,7 @@ register({
 });
 
 // src/sync/command.ts
-import { existsSync as existsSync61, readdirSync as readdirSync12, writeFileSync as writeFileSync26 } from "node:fs";
+import { existsSync as existsSync61, readdirSync as readdirSync13, writeFileSync as writeFileSync26 } from "node:fs";
 import { join as join67 } from "node:path";
 var NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var ARCHIVED2 = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -17846,7 +17863,7 @@ function resolveArchived(config, arg) {
   const archive = join67(config.root, "openspec", "changes", "archive");
   if (ARCHIVED2.test(arg) && existsSync61(join67(archive, arg))) return arg;
   if (!NAME.test(arg)) throw new UsageError(`'${arg}' is not a change name or archived change id`);
-  const ids = existsSync61(archive) ? readdirSync12(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
+  const ids = existsSync61(archive) ? readdirSync13(archive).filter((d) => ARCHIVED2.exec(d)?.[2] === arg).sort() : [];
   const newest = ids.at(-1);
   if (newest) return newest;
   if (existsSync61(join67(config.root, "openspec", "changes", arg)))
@@ -18185,7 +18202,7 @@ async function runMigrations(root, from, versions, report) {
 
 // src/upgrade/plan.ts
 var import_yaml37 = __toESM(require_dist(), 1);
-import { existsSync as existsSync63, readdirSync as readdirSync13, readFileSync as readFileSync55, statSync as statSync16 } from "node:fs";
+import { existsSync as existsSync63, readdirSync as readdirSync14, readFileSync as readFileSync55, statSync as statSync16 } from "node:fs";
 import { join as join71 } from "node:path";
 
 // src/upgrade/config.ts
@@ -18387,7 +18404,7 @@ var sameBlock = (content, hash) => hash !== void 0 && [content, `${content}
 `].some((c) => sha256(c) === hash);
 function versionsIn(dir, ext, installed, target) {
   if (!existsSync63(dir)) return [];
-  return readdirSync13(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).filter(
+  return readdirSync14(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).filter(
     (v) => isVersion(v) && (!isVersion(installed) || compareVersions(v, installed) > 0) && compareVersions(v, target) <= 0
   ).sort(compareVersions);
 }
@@ -18909,10 +18926,10 @@ register({
 });
 
 // src/wt/plan.ts
-import { existsSync as existsSync66, readdirSync as readdirSync14, readFileSync as readFileSync58, statSync as statSync18 } from "node:fs";
+import { existsSync as existsSync66, readdirSync as readdirSync15, readFileSync as readFileSync58, statSync as statSync18 } from "node:fs";
 import { join as join74 } from "node:path";
 var CHANGES3 = "openspec/changes";
-var dirs = (path) => existsSync66(path) ? readdirSync14(path).filter((d) => !d.startsWith(".") && statSync18(join74(path, d)).isDirectory()).sort() : [];
+var dirs = (path) => existsSync66(path) ? readdirSync15(path).filter((d) => !d.startsWith(".") && statSync18(join74(path, d)).isDirectory()).sort() : [];
 function activeChanges2(root) {
   return dirs(join74(root, CHANGES3)).filter((d) => d !== "archive").map((name) => {
     const tasks = join74(root, CHANGES3, name, "tasks.md");
