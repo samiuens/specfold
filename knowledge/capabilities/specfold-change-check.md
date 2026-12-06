@@ -6,7 +6,7 @@ status: draft
 change: 2026-11-30-add-refresh-check
 resource: ../../openspec/specs/specfold-change-check/spec.md
 spec: openspec/specs/specfold-change-check/spec.md
-generated: { by: omp/claude-opus-5-5, at: 2026-11-30T17:50:02+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:17:09+01:00 }
 sources:
   - id: proposal-2026-10-26-add-specfold-change-check
     resource: ../../openspec/changes/archive/2026-10-26-add-specfold-change-check/proposal.md
@@ -43,6 +43,7 @@ OpenSpec treats `requires` as advisory and never looks at custom artifacts, so o
 - **A parked change is not ready.** R6 names the heading line of each open question, so `--mark` cannot mark a change that waits for the user ([specfold questions](/capabilities/specfold-questions.md)).
 - **A stale plan is not ready (R7).** For a change that carries `x-ready` or is being marked and has no ticked task, R7 reports one error per path that a commit in `x-base..<default>` changed and the plan covers: a file a group owns outside the knowledge bundle, the main spec of a capability with a delta spec, or a concept in `knowledge.md`. Each error names the commits and why the path counts. Commits of the change and of its dependencies are skipped whole, `knowledge/**/index.md`, `knowledge/log.md` and the globs of `refresh.ignore` in `specfold.yaml` never count, and without `origin/HEAD` or `origin/main` R7 is one warning that it cannot check, which the text output prints as well ([a ready plan goes stale by overlap](/decisions/stale-plan-by-overlap.md)).
 - **`--refresh` clears a stale plan.** With `--ready --mark`, it rewrites `x-base` to the current merge base and `x-ready` to the new actor and time, judging R4 and R7 against the new base. It refuses with exit 1 before the check while the recorded `x-base` is still the merge base, with a hint to merge the default branch first, and acts as `--mark` when no `x-base` is recorded.
+- **The marker quotes its values.** `x-ready` stays a one-line flow map, but `by` and `at` are double-quoted: a plain `by: process:specfold-change` inside a flow map is valid YAML 1.2, but ruamel.yaml, which the common `check-yaml` pre-commit hook uses, rejects it. The CLI reads both forms (GitHub issue #120, change `fix-issue-findings`).
 
 # Related
 

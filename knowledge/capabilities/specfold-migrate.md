@@ -6,7 +6,7 @@ status: draft
 spec: openspec/specs/specfold-migrate/spec.md
 resource: ../../openspec/specs/specfold-migrate/spec.md
 change: 2026-11-15-add-omp-support
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-09T09:58:22+01:00 }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:17:09+01:00 }
 sources:
   - id: proposal-2026-10-27-add-specfold-migrate
     resource: ../../openspec/changes/archive/2026-10-27-add-specfold-migrate/proposal.md
@@ -65,6 +65,7 @@ Bringing an existing repository into the kit touches many files at once ([migrat
 - **Runs before Specfold exists.** The command works from the git root without `specfold.yaml`; only `install` creates it.
 - **One branch, refusals first.** `start` refuses a dirty tree, a detached HEAD and every branch except the default branch and `specfold/migration`; `inventory`, `install` and `mark` refuse off `specfold/migration`. All refusals happen before the first write, and nothing is ever pushed.
 - **Resumable without guessing.** `.specfold/migration/state.json` records each step with the time of its first run; the CLI records `start`, `inventory` and `install`, and `migrate mark` records the steps only the skill can judge (plan approval, convert, seed, report). The file stays out of git through the template's `.gitignore`.
+- **Status keeps a gap.** `migrate status` pads step names to the longest one plus two spaces, so `inventory` no longer runs into its timestamp (GitHub issue #107, change `fix-issue-findings`).
 - **Default branch from git, not from a guess.** `origin/HEAD` wins; without a remote, `main` or `master` count only when exactly one exists, otherwise `--default-branch` is required.
 - **Inventory reads tracked files only.** `git ls-files` keeps ignored and generated files out; kinds follow a fixed first-match order (agent rules, spec tools, ADRs, wiki, README, CONTRIBUTING, docs), and tokens are estimated as characters / 4 until `specfold stats` arrives in M7.
 - **Never overwrite.** Kit-owned files that are missing get written, identical ones skipped, differing ones reported as conflicts (exit 1) while the rest installs. Files the repository owns get a [managed block](/decisions/managed-blocks.md), Claude Code settings get Specfold's hooks merged into their JSON, and an existing `openspec/` keeps its context, rules, specs and active changes while `specfold` becomes the default schema for new changes.

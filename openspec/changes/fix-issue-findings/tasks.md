@@ -57,5 +57,5 @@ scenarios: []
 agent: knowledge-curator
 ```
 
-- [ ] 5.1 Update the capability cards `specfold-questions`, `specfold-change-check` and `specfold-migrate` as knowledge.md lists
+- [x] 5.1 Update the capability cards `specfold-questions`, `specfold-change-check` and `specfold-migrate` as knowledge.md lists
   - Done when: `node scripts/specfold.mjs validate` exits 0 and each card mentions its fix
