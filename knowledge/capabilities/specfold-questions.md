@@ -5,13 +5,17 @@ description: Why agents log assumptions inside the frame and park a change with 
 status: draft
 spec: openspec/specs/specfold-questions/spec.md
 resource: ../../openspec/specs/specfold-questions/spec.md
-change: 2026-11-30-add-park-and-question-inbox
+change: 2026-12-06-fix-issue-findings
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:17:09+01:00 }
 sources:
   - id: proposal-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/proposal.md
   - id: design-2026-11-30-add-park-and-question-inbox
     resource: ../../openspec/changes/archive/2026-11-30-add-park-and-question-inbox/design.md
+  - id: proposal-2026-12-06-fix-issue-findings
+    resource: ../../openspec/changes/archive/2026-12-06-fix-issue-findings/proposal.md
+  - id: design-2026-12-06-fix-issue-findings
+    resource: ../../openspec/changes/archive/2026-12-06-fix-issue-findings/design.md
 ---
 
 # Why

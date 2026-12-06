@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-06
+
+* **Change**: 2026-12-06-fix-issue-findings: created 0, updated 3, deprecated 0
+* **Retro**: fix-issue-findings: 0 answers (nothing came too late, no guesses)
+
 ## 2026-12-05
 
 * **Change**: 2026-12-05-adopt-okf-v0-3: created 5, updated 8, deprecated 1
