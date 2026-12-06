@@ -6,7 +6,7 @@ import { type CommandContext, type Io, register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
 import { isoWithOffset } from "../new/command.ts";
 import { type Config, requireConfig } from "../repo.ts";
-import { changeDir } from "../tasks/command.ts";
+import { changeDir, readableChange } from "../tasks/command.ts";
 import {
   appendEntry,
   type FileProblem,
@@ -72,9 +72,15 @@ function line(values: Record<string, string | boolean | undefined>, key: string)
 const ADD_OPTIONS = ["category", "question", "choice", "reason", "task"] as const;
 
 /** `assumptions list`: one line per assumption, the JSON log, or the PR section with `--markdown`. */
-function list(io: Io, values: CommandContext["values"], config: Config, change: string): number {
+function list(
+  io: Io,
+  values: CommandContext["values"],
+  config: Config,
+  change: string,
+  folder: string,
+): number {
   if (values.json && values.markdown) throw new UsageError("--json and --markdown exclude each other");
-  const { entries, problems } = readAssumptions(config, change);
+  const { entries, problems } = readAssumptions(config, folder);
   const assumptions = entries.map(({ line: _, ...a }) => a);
   if (values.json) {
     const errors = problems.length > 0 ? { errors: problems } : {};
@@ -124,8 +130,7 @@ register({
       const extra = ADD_OPTIONS.find((key) => values[key] !== undefined);
       if (extra) throw new UsageError(`assumptions list does not take --${extra}`);
       const config = requireConfig(io.cwd);
-      changeDir(config, change);
-      return list(io, values, config, change as string);
+      return list(io, values, config, change as string, readableChange(config, change));
     }
     if (values.markdown) throw new UsageError("assumptions add does not take --markdown");
     const category = line(values, "category");

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -300,5 +300,41 @@ describe("specfold assumptions list", () => {
     const r = await run(["assumptions", "list", "my-change", "--json"], dir);
     expect(r.code).toBe(1);
     expect(JSON.parse(r.stdout)).toMatchObject({ ok: false, errors: [{ file: LOG, line: 3 }] });
+  });
+  it("reads the assumptions of an archived change", async () => {
+    // spec: specfold-questions#assumptions-after-the-archive
+    const dir = repo();
+    await add(dir);
+    mkdirSync(join(dir, "openspec/changes/archive"));
+    renameSync(join(dir, CHANGE), join(dir, "openspec/changes/archive/2026-12-02-my-change"));
+    const r = await run(["assumptions", "list", "my-change", "--markdown"], dir);
+    expect(r.code).toBe(0);
+    expect(r.stdout.startsWith("## Assumptions\n")).toBe(true);
+    expect(r.stdout).toContain("**A1**");
+    const json = JSON.parse((await run(["assumptions", "list", "my-change", "--json"], dir)).stdout);
+    expect(json).toMatchObject({ ok: true, change: "my-change" });
+  });
+
+  it("never writes into an archived change", async () => {
+    // spec: specfold-questions#no-writing-into-the-archive
+    const dir = repo();
+    const archived = "openspec/changes/archive/2026-12-02-my-change";
+    mkdirSync(join(dir, "openspec/changes/archive"));
+    renameSync(join(dir, CHANGE), join(dir, archived));
+    const r = await add(dir);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain("unknown change 'my-change'");
+    expect(read(dir, `${archived}/assumptions.md`)).toBeUndefined();
+  });
+
+  it("names every folder of a change archived twice", async () => {
+    // spec: specfold-questions#archived-twice
+    const dir = repo();
+    mkdirSync(join(dir, "openspec/changes/archive/2026-12-01-my-change"), { recursive: true });
+    renameSync(join(dir, CHANGE), join(dir, "openspec/changes/archive/2026-12-02-my-change"));
+    const r = await run(["assumptions", "list", "my-change"], dir);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain("openspec/changes/archive/2026-12-01-my-change/");
+    expect(r.stderr).toContain("openspec/changes/archive/2026-12-02-my-change/");
   });
 });

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { register } from "../cli.ts";
 import { EnvError, UsageError } from "../errors.ts";
@@ -11,6 +11,7 @@ import { checkStatic, type TaskFinding } from "./rules.ts";
 import { knownScenarioIds } from "./scenarios.ts";
 
 const CHANGE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATED = /^\d{4}-\d{2}-\d{2}-/;
 
 /** The active change's folder; a malformed name is a usage error, an unknown change an environment error. */
 export function changeDir(config: Config, change: string | undefined): string {
@@ -21,6 +22,32 @@ export function changeDir(config: Config, change: string | undefined): string {
   if (!existsSync(dir) || !statSync(dir).isDirectory())
     throw new EnvError(`unknown change '${change}': no folder openspec/changes/${change}/`);
   return dir;
+}
+
+/**
+ * The change's folder relative to `openspec/changes/` for read-only commands: the active folder, else the one
+ * `archive/<YYYY-MM-DD>-<change>/`. Writers use `changeDir`, which never resolves the archive.
+ */
+export function readableChange(config: Config, change: string | undefined): string {
+  try {
+    changeDir(config, change);
+    return change as string;
+  } catch (error) {
+    if (!(error instanceof EnvError)) throw error;
+    const archive = join(config.root, "openspec", "changes", "archive");
+    const matches = existsSync(archive)
+      ? readdirSync(archive, { withFileTypes: true })
+          .filter((e) => e.isDirectory() && DATED.test(e.name) && e.name.slice(11) === change)
+          .map((e) => e.name)
+          .sort()
+      : [];
+    if (matches.length > 1)
+      throw new EnvError(
+        `change '${change}' was archived ${matches.length} times: ${matches.map((m) => `openspec/changes/archive/${m}/`).join(", ")}`,
+      );
+    if (matches.length === 0) throw error;
+    return `archive/${matches[0]}`;
+  }
 }
 
 /** Rules T0-T11 for one change; T10 and T11 only when `base` is given. */

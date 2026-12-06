@@ -216,6 +216,22 @@ describe("specfold questions list", () => {
     expect(text.code).toBe(1);
     expect(text.stdout).toContain("openspec/changes/a/questions.md:3");
   });
+
+  it("lists the open questions of an archived change", async () => {
+    // spec: specfold-questions#questions-of-an-archived-change
+    const dir = repo("other");
+    const archived = join(dir, "openspec/changes/archive/2026-12-02-my-change");
+    mkdirSync(archived, { recursive: true });
+    writeFileSync(
+      join(archived, "questions.md"),
+      `# Questions\n\n${section("Q1", "2026-11-30T10:00:00+01:00")}`,
+    );
+    const r = await run(["questions", "list", "my-change", "--json"], dir);
+    expect(r.code).toBe(0);
+    const json = JSON.parse(r.stdout) as { questions: { change: string; id: string }[] };
+    expect(json.questions.map((q) => [q.change, q.id])).toEqual([["my-change", "Q1"]]);
+    expect((await run(["questions", "list"], dir)).stdout).toBe("no open questions\n");
+  });
 });
 
 const BRIEF = `${CHANGE}/brief.md`;
