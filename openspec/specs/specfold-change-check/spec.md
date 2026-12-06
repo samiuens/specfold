@@ -305,3 +305,10 @@ With `--ready --mark --refresh`, the command SHALL replace a recorded `x-base` b
 #### Scenario: Refresh without a new merge base
 - **WHEN** a change's recorded `x-base` is still the merge base of HEAD with `origin/main` and `--ready --mark --refresh --json` runs
 - **THEN** the command exits with 1, stdout parses as JSON with `"ok": false`, `"errors": 0`, `"warnings": 0`, `"findings": []`, `"marked": false` and a `message` saying to merge the default branch first, and `.openspec.yaml` is unchanged
+
+### Requirement: Ready marker format
+`--mark` SHALL write `x-ready` as a one-line flow map with `by` and `at` in double quotes, so YAML 1.1 parsers such as the one behind the `check-yaml` pre-commit hook accept it. Reading `x-ready` SHALL accept quoted and plain values.
+
+#### Scenario: Marker readable by YAML 1.1 parsers
+- **WHEN** `--ready --mark --by human:alice` marks a ready change
+- **THEN** `.openspec.yaml` has the line `x-ready: { by: "human:alice", at: "<timestamp>" }` with both values in double quotes
