@@ -33,7 +33,7 @@ scenarios: [specfold-migrate#gap-after-the-longest-step-name, specfold-migrate#r
 agent: implementer
 ```
 
-- [ ] 3.1 `migrate status` pads step names to the longest one plus two spaces (#107)
+- [x] 3.1 `migrate status` pads step names to the longest one plus two spaces (#107)
   - Done when: from `tools/specfold`, `npx vitest run test/migrate.test.ts` passes with a test tagged `spec: specfold-migrate#gap-after-the-longest-step-name`
 
 ## 4. Bundle

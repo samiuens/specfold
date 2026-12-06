@@ -107,8 +107,9 @@ describe("migrate steps", () => {
     expect(inv.stdout).toContain("inventory: 7 sources, about");
     await run(["migrate", "mark", "plan"], root);
     const status = await run(["migrate", "status"], root);
-    expect(status.stdout).toMatch(/^done {2}start {4}\d{4}-/);
-    expect(status.stdout).toContain("done  inventory");
+    expect(status.stdout).toMatch(/^done {2}start {6}\d{4}-/);
+    // spec: specfold-migrate#gap-after-the-longest-step-name
+    expect(status.stdout).toMatch(/^done {2}inventory {2}\d{4}-/m);
     expect(status.stdout).toContain("done  plan");
     expect(status.stdout).toContain("open  install\n");
     expect(status.stdout).toContain("next: specfold migrate install --from <template folder>\n");

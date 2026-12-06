@@ -69,8 +69,9 @@ register({
     };
 
     if (sub === "status") {
+      const width = Math.max(...STEPS.map((s) => s.length));
       const rows = STEPS.map((s) =>
-        `${state.steps[s] ? "done" : "open"}  ${s.padEnd(9)}${state.steps[s] ?? ""}`.trimEnd(),
+        `${state.steps[s] ? "done" : "open"}  ${s.padEnd(width)}  ${state.steps[s] ?? ""}`.trimEnd(),
       );
       print([...rows, next()], {
         steps: state.steps,
