@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commit, git, write } from "./gate-helpers.ts";
-import { run, tempDir } from "./helpers.ts";
+import { run, systemPath, tempDir } from "./helpers.ts";
 
 /** The knowledge-profile fixture as a git repository on branch `work`, branched from `main`. */
 function knowledgeRepo(): string {
@@ -13,7 +13,7 @@ function knowledgeRepo(): string {
 
 beforeEach(() => {
   // OpenSpec is nowhere on the PATH: no command may need it in the knowledge profile
-  vi.stubEnv("PATH", "/usr/bin:/bin");
+  vi.stubEnv("PATH", systemPath());
 });
 afterEach(() => vi.unstubAllEnvs());
 

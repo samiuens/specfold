@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { git, write } from "./gate-helpers.ts";
-import { run, tempDir } from "./helpers.ts";
+import { run, systemPath, tempDir } from "./helpers.ts";
 import { TEMPLATE } from "./migrate-helpers.ts";
 
 const KIT_BIN = fileURLToPath(new URL("../../../node_modules/.bin", import.meta.url));
@@ -73,7 +73,7 @@ describe("specfold init: profile", () => {
 
   // spec: specfold-init#knowledge-profile-skips-openspec
   it("does not run openspec init for the knowledge profile", async () => {
-    vi.stubEnv("PATH", "/usr/bin:/bin");
+    vi.stubEnv("PATH", systemPath());
     const root = templateRepo({ "specfold.yaml": settingsWith("knowledge") }, ["openspec"]);
     const result = await run(["init", "--json"], root);
     expect(result.code).toBe(0);

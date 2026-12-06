@@ -1,6 +1,6 @@
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { afterEach } from "vitest";
 import { main } from "../src/cli.ts";
 import "../src/commands.ts";
@@ -39,4 +39,23 @@ export function tempDir(fixture?: string): string {
   temps.push(dir);
   if (fixture) cpSync(new URL(`./fixtures/${fixture}`, import.meta.url), dir, { recursive: true });
   return dir;
+}
+
+/** The PATH the tests started with, before any `vi.stubEnv`. */
+const ORIGINAL_PATH = process.env.PATH ?? "";
+
+/**
+ * A PATH with only the system tools: `/usr/bin:/bin` behind a folder linking `git` and `node` from the original
+ * PATH, so a test can hide OpenSpec or graphify where git is not in `/usr/bin` (NixOS).
+ */
+export function systemPath(): string {
+  const bin = join(tempDir(), "bin");
+  mkdirSync(bin);
+  for (const tool of ["git", "node"]) {
+    const found = ORIGINAL_PATH.split(delimiter)
+      .map((dir) => join(dir, tool))
+      .find((path) => existsSync(path));
+    if (found) symlinkSync(found, join(bin, tool));
+  }
+  return `${bin}:/usr/bin:/bin`;
 }

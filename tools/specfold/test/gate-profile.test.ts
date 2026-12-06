@@ -1,14 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commit, concept, gateRepo, write } from "./gate-helpers.ts";
-import { run } from "./helpers.ts";
+import { run, systemPath } from "./helpers.ts";
 
 const KNOWLEDGE =
   "profile: knowledge\ntypes: [Term, Decision, Reference, Capability]\nsource_globs: ['src/**']\n";
 
 beforeEach(() => {
   // no OpenSpec anywhere: the knowledge profile must not need it
-  vi.stubEnv("PATH", "/usr/bin:/bin");
+  vi.stubEnv("PATH", systemPath());
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -87,7 +87,7 @@ describe("gate: G19 source changes need knowledge", () => {
 
   // spec: specfold-gate#full-profile
   it("never runs in the full profile", async () => {
-    vi.stubEnv("PATH", `${KIT_BIN}:/usr/bin:/bin`);
+    vi.stubEnv("PATH", `${KIT_BIN}:${systemPath()}`);
     const root = gateRepo();
     commit(root, { "src/app.ts": "export const app = 2;\n" });
     const result = await run(["gate", "--base", "main", "--json"], root);
